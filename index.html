@@ -164,8 +164,11 @@
     </div>
     <div id="fechReview" style="margin-top:12px"></div>
     <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd)">
-      <p class="hint" style="margin-bottom:6px"><b>Ou suba os XMLs das CT-e</b> — lê o Valor Total do Serviço (oficial) e extrai os componentes de custo como colunas dinâmicas:</p>
-      <input type="file" id="xmlInput" multiple accept=".xml" onchange="onXmlFiles(this)" style="width:auto">
+      <p class="hint" style="margin-bottom:6px"><b>Ou suba os XMLs das CT-e</b> — lê o Valor Total do Serviço (oficial) e extrai os componentes de custo como colunas dinâmicas. Aceita <b>.xml soltos, .zip (inclusive zip dentro de zip, como o do Google Drive) ou uma pasta inteira</b>. Não duplica: CT-e já importadas (chave de acesso) e NFs que já estão no sistema são reconhecidas, e as canceladas são ignoradas.</p>
+      <div class="toolbar" style="gap:14px;flex-wrap:wrap">
+        <label class="hint">Arquivos (.xml / .zip): <input type="file" id="xmlInput" multiple accept=".xml,.zip" onchange="onXmlFiles(this)" style="width:auto"></label>
+        <label class="hint">ou uma pasta: <input type="file" id="xmlDirInput" webkitdirectory directory multiple onchange="onXmlFiles(this)" style="width:auto"></label>
+      </div>
       <div id="xmlReview" style="margin-top:8px"></div>
     </div>
   </div>
@@ -8238,71 +8241,236 @@ async function aplicarFech(){
 }
 
 // ===== CT-e via XML: total oficial + componentes (com complementares) =====
+// Aceita .xml soltos, .zip (inclusive zip dentro de zip, como o export do Google Drive) e pasta inteira.
+// Não duplica: reconhece CT-e já importadas pela chave de acesso, casa por NF/nº do CT-e com o que já está no sistema,
+// ignora canceladas (pasta "Canceladas" ou evento 110111) e separa entrada/devolução (tomador ≠ remetente).
 let XMLF=null;
 function parseCteXml(text){
   const doc=new DOMParser().parseFromString(text,'text/xml');
+  if(doc.getElementsByTagName('parsererror').length) throw new Error('XML inválido');
+  const rootName=doc.documentElement?doc.documentElement.localName:'';
   const first=t=>{const e=doc.getElementsByTagNameNS('*',t);return e.length?e[0].textContent.trim():'';};
+  if(rootName==='procEventoCTe'||rootName==='eventoCTe'){
+    return {kind:'evento',tpEvento:first('tpEvento'),chave:first('chCTe').replace(/\D/g,'')};
+  }
+  if(rootName!=='cteProc'&&rootName!=='CTe') return {kind:'outro'};
   const total=parseFloat(first('vTPrest')||first('vRec')||'0')||0;
   let carrier=''; const em=doc.getElementsByTagNameNS('*','emit'); if(em.length){const xn=em[0].getElementsByTagNameNS('*','xNome'); carrier=xn.length?xn[0].textContent.trim():'';}
   const cteNum=first('nCT'); const tpCTe=first('tpCTe')||'0';
-  const dh=first('dhEmi')||first('dEmi'); const month=dh?(+dh.slice(5,7)||0):0;
+  const dh=first('dhEmi')||first('dEmi'); const month=dh?(+dh.slice(5,7)||0):0; const issue=dh?dh.slice(0,10):'';
   let ownChave=''; const inf=doc.getElementsByTagNameNS('*','infCte'); if(inf.length){const id=inf[0].getAttribute('Id')||''; const m=id.match(/(\d{44})/); if(m)ownChave=m[1];}
-  let nf=''; const nfe=doc.getElementsByTagNameNS('*','infNFe');
-  if(nfe.length){const ch=nfe[0].getElementsByTagNameNS('*','chave'); if(ch.length){const k=ch[0].textContent.replace(/\D/g,''); if(k.length===44)nf=String(parseInt(k.slice(25,34),10)||'');}}
-  if(!nf){const infn=doc.getElementsByTagNameNS('*','infNF'); if(infn.length){const nd=infn[0].getElementsByTagNameNS('*','nDoc'); if(nd.length)nf=String(parseInt(nd[0].textContent.replace(/\D/g,''),10)||'');}}
+  const nfs=[];
+  const nfe=doc.getElementsByTagNameNS('*','infNFe');
+  for(let i=0;i<nfe.length;i++){const ch=nfe[i].getElementsByTagNameNS('*','chave'); if(ch.length){const k=ch[0].textContent.replace(/\D/g,''); if(k.length===44){const n=String(parseInt(k.slice(25,34),10)||''); if(n&&nfs.indexOf(n)<0)nfs.push(n);}}}
+  const infn=doc.getElementsByTagNameNS('*','infNF');
+  for(let i=0;i<infn.length;i++){const nd=infn[i].getElementsByTagNameNS('*','nDoc'); if(nd.length){const n=String(parseInt(nd[0].textContent.replace(/\D/g,''),10)||''); if(n&&nfs.indexOf(n)<0)nfs.push(n);}}
   let origChave=''; const cc=doc.getElementsByTagNameNS('*','infCteComp'); if(cc.length){const ch=cc[0].getElementsByTagNameNS('*','chCTe'); if(ch.length)origChave=ch[0].textContent.replace(/\D/g,'');}
   const comp={}; const cs=doc.getElementsByTagNameNS('*','Comp');
   for(let i=0;i<cs.length;i++){const xn=cs[i].getElementsByTagNameNS('*','xNome'); const vc=cs[i].getElementsByTagNameNS('*','vComp'); if(xn.length&&vc.length){const nm=xn[0].textContent.trim(); comp[nm]=(comp[nm]||0)+(parseFloat(vc[0].textContent)||0);}}
-  return {ownChave,tpCTe,nf,origChave,total:Math.round(total*100)/100,carrier,cteNum,month,comp};
+  // documento (CNPJ/CPF) de um bloco: remetente, expedidor, recebedor, destinatário ou tomador (toma4)
+  const docOf=tag=>{const el=doc.getElementsByTagNameNS('*',tag)[0]; if(!el)return ''; for(const c of el.children){if(c.localName==='CNPJ'||c.localName==='CPF')return c.textContent.trim();} return '';};
+  const remDoc=docOf('rem'); let tomaDoc='';
+  const t3=doc.getElementsByTagNameNS('*','toma3'); const t4=doc.getElementsByTagNameNS('*','toma4');
+  if(t3.length){const k=first('toma'); tomaDoc=docOf({'0':'rem','1':'exped','2':'receb','3':'dest'}[k]||'rem');}
+  else if(t4.length){for(const c of t4[0].children){if(c.localName==='CNPJ'||c.localName==='CPF'){tomaDoc=c.textContent.trim();break;}}}
+  return {kind:'cte',ownChave,tpCTe,nf:nfs[0]||'',nfs,origChave,total:Math.round(total*100)/100,carrier,cteNum,month,issue,comp,remDoc,tomaDoc};
+}
+
+// ---- leitor de ZIP sem dependências (deflate via DecompressionStream) ----
+async function zipInflate(u8){
+  if(typeof DecompressionStream==='undefined') throw new Error('Este navegador não descompacta zip. Extraia o zip e suba a pasta.');
+  const ds=new DecompressionStream('deflate-raw');
+  return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer());
+}
+function zipList(u8){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength); let eocd=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--){ if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;} }
+  if(eocd<0) throw new Error('ZIP inválido (sem diretório central)');
+  const n=dv.getUint16(eocd+10,true); let off=dv.getUint32(eocd+16,true);
+  if(n===0xFFFF||off===0xFFFFFFFF) throw new Error('ZIP64 não suportado');
+  const out=[]; const td=new TextDecoder('utf-8');
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(off,true)!==0x02014b50) break;
+    const flags=dv.getUint16(off+8,true), method=dv.getUint16(off+10,true), csize=dv.getUint32(off+20,true);
+    const nl=dv.getUint16(off+28,true), el=dv.getUint16(off+30,true), cl=dv.getUint16(off+32,true), lho=dv.getUint32(off+42,true);
+    const name=td.decode(u8.subarray(off+46,off+46+nl));
+    out.push({name,flags,method,csize,lho});
+    off+=46+nl+el+cl;
+  }
+  return out;
+}
+async function zipRead(u8,e){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  const nl=dv.getUint16(e.lho+26,true), el=dv.getUint16(e.lho+28,true); const s=e.lho+30+nl+el;
+  const raw=u8.subarray(s,s+e.csize);
+  if(e.method===0) return raw;
+  if(e.method===8) return await zipInflate(raw);
+  throw new Error('Compressão de ZIP não suportada (método '+e.method+')');
+}
+// percorre arquivos/pasta/zip (recursivo) e chama onXml(caminho, texto) para cada .xml
+async function walkCteInputs(files,onXml,onErr){
+  const td=new TextDecoder('utf-8'); let cnt=0;
+  const tick=async()=>{ if(++cnt%150===0) await new Promise(r=>setTimeout(r,0)); };
+  async function walkZip(u8,base,depth){
+    if(depth>5){onErr(base+': zip aninhado demais');return;}
+    let list; try{list=zipList(u8);}catch(ex){onErr(base+': '+ex.message);return;}
+    for(const e of list){
+      if(e.name.endsWith('/')||(e.flags&1))continue;
+      const low=e.name.toLowerCase();
+      if(low.endsWith('.xml')){ try{ onXml(base+'/'+e.name,td.decode(await zipRead(u8,e))); }catch(ex){onErr(e.name+': '+ex.message);} await tick(); }
+      else if(low.endsWith('.zip')){ try{ await walkZip(await zipRead(u8,e),base+'/'+e.name,depth+1); }catch(ex){onErr(e.name+': '+ex.message);} }
+    }
+  }
+  for(const f of files){
+    const path=f.webkitRelativePath||f.name; const low=f.name.toLowerCase();
+    if(low.endsWith('.xml')){ try{ onXml(path,await f.text()); }catch(ex){onErr(path+': '+ex.message);} await tick(); }
+    else if(low.endsWith('.zip')){ try{ await walkZip(new Uint8Array(await f.arrayBuffer()),path,0); }catch(ex){onErr(path+': '+ex.message);} }
+  }
+}
+
+// ---- classificação: o que é novo, o que já está no sistema, o que não deve ser aplicado ----
+function planCteImport(items,canc,rows){
+  const P={novas:[],atualiza:[],complSoma:[],jaNoSistema:[],canceladas:[],entrada:[],conflitos:[],multiNF:[],semNF:[],complRevisar:[],dupLote:0,cancSemReemissao:[]};
+  const nfAll={}, chaveRow={}, cancNum={};
+  rows.forEach((r,i)=>{ const k=normNF(r.nf); if(k)(nfAll[k]=nfAll[k]||[]).push(i); if(r.cteChaves)for(const c of r.cteChaves)chaveRow[c]=i; });
+  for(const ch in canc){ const n=normNF(ch.slice(25,34)); if(n)cancNum[n]=1; }
+  const seen={}; const valid=[];
+  for(const it of items){
+    if(seen[it.ownChave]){P.dupLote++;continue;} seen[it.ownChave]=1;
+    if(canc[it.ownChave]){P.canceladas.push(it);continue;}
+    if(it.ownChave in chaveRow){P.jaNoSistema.push(it);continue;}
+    valid.push(it);
+  }
+  const isCompl=it=>it.tpCTe==='1'||!!it.origChave;
+  const principais=[], compls=[];
+  for(const it of valid){
+    if(it.tomaDoc&&it.remDoc&&it.tomaDoc!==it.remDoc){P.entrada.push(it);continue;}   // Sanbox é destinatária (entrada/devolução)
+    if(isCompl(it)){compls.push(it);continue;}
+    if(it.nfs.length>1){P.multiNF.push(it);continue;}
+    if(!it.nf){P.semNF.push(it);continue;}
+    principais.push(it);
+  }
+  // várias CT-e "normais" na mesma NF (ex.: dois transportadores) não são somadas: vão para revisão
+  const porNF={}; for(const it of principais)(porNF[it.nf]=porNF[it.nf]||[]).push(it);
+  const grupos={};
+  for(const nf in porNF){ if(porNF[nf].length>1){for(const it of porNF[nf])P.conflitos.push({it,motivo:'Mais de uma CT-e para a mesma NF no arquivo',nf}); } else grupos[nf]={main:porNF[nf][0],compl:[]}; }
+  const nfDaChave={}; for(const nf in grupos)nfDaChave[grupos[nf].main.ownChave]=nf;
+  for(const c in chaveRow)nfDaChave[c]=normNF(rows[chaveRow[c]].nf);
+  for(const it of compls){
+    const nf=it.nf||nfDaChave[it.origChave]||'';
+    if(nf&&grupos[nf]){grupos[nf].compl.push(it);continue;}                              // original está no mesmo lote
+    const ri=it.origChave in chaveRow?chaveRow[it.origChave]:-1;
+    if(ri>=0){P.complSoma.push({it,ri});continue;}                                       // original já veio de XML: soma
+    P.complRevisar.push({it,motivo:'Complementar sem a CT-e original importada por XML (não dá para saber se o sistema já inclui o valor)'});
+  }
+  const reemitidas={};
+  for(const nf in grupos){
+    const g=grupos[nf], m=g.main; const total=Math.round((m.total+g.compl.reduce((s,x)=>s+x.total,0))*100)/100;
+    const comp={}; for(const x of [m].concat(g.compl))for(const k in x.comp)comp[k]=(comp[k]||0)+x.comp[k];
+    const chaves=[m.ownChave].concat(g.compl.map(x=>x.ownChave));
+    const idxs=nfAll[nf]||[];
+    if(!idxs.length){P.novas.push({nf,it:m,total,comp,chaves,compl:g.compl.length});continue;}
+    // escolhe a linha: mesmo nº de CT-e > linha que não é "aguardando CT-e" > primeira
+    let ri=idxs.find(i=>normNF(rows[i].cteNum)&&normNF(rows[i].cteNum)===normNF(m.cteNum));
+    if(ri==null)ri=idxs.find(i=>!rows[i].ressarcNovo); if(ri==null)ri=idxs[0];
+    const r=rows[ri]; const rNum=normNF(r.cteNum), mNum=normNF(m.cteNum);
+    if(r.cteFonte==='xml'&&(r.cteChaves||[]).length){P.conflitos.push({it:m,nf,motivo:'NF já tem outra CT-e importada por XML (chave diferente)',ri,sis:r.cte,sisNum:r.cteNum});continue;}
+    if(rNum&&rNum===mNum){P.atualiza.push({nf,ri,it:m,total,comp,chaves,tipo:'mesma CT-e'});continue;}
+    if(rNum&&cancNum[rNum]){P.atualiza.push({nf,ri,it:m,total,comp,chaves,tipo:'reemissão (a do sistema foi cancelada)'});reemitidas[ri]=1;continue;}
+    if(!rNum&&!(r.cte>0)){P.atualiza.push({nf,ri,it:m,total,comp,chaves,tipo:'preenche linha sem CT-e'});continue;}
+    P.conflitos.push({it:m,nf,motivo:'NF já tem outra CT-e no sistema (nº diferente, não cancelada)',ri,sis:r.cte,sisNum:r.cteNum});
+  }
+  rows.forEach((r,i)=>{ const n=normNF(r.cteNum); if(n&&cancNum[n]&&!reemitidas[i]&&r.cteFonte!=='xml')P.cancSemReemissao.push(i); });
+  return P;
+}
+function cteStats(P,extra){
+  const novasPorTransp={}; for(const n of P.novas){const k=n.it.carrier||'(sem nome)'; const o=novasPorTransp[k]||(novasPorTransp[k]={n:0,v:0}); o.n++; o.v+=n.total;}
+  return Object.assign({novasPorTransp},extra||{});
 }
 async function onXmlFiles(input){
   const files=[...input.files]; if(!files.length)return;
-  prog('Lendo '+files.length+' XML(s) de CT-e...');
-  const items=[]; let err=0;
-  for(const file of files){ try{const c=parseCteXml(await file.text()); if(!c.total){err++;continue;} items.push(c);}catch(ex){err++;} }
-  const chaveToNF={};
-  for(const r of store.rows){ if(r.cteChaves)for(const ch of r.cteChaves){chaveToNF[ch]=normNF(r.nf);} }
-  for(const it of items){ if(it.nf && it.ownChave)chaveToNF[it.ownChave]=it.nf; }
-  const agg={}; const pending=[]; const seen=new Set();
-  for(const it of items){
-    let nf=it.nf || chaveToNF[it.origChave] || '';
-    if(!nf){ pending.push(it); continue; }
-    if(it.ownChave){ if(seen.has(it.ownChave))continue; seen.add(it.ownChave); }
-    let e=agg[nf]; if(!e){e=agg[nf]={total:0,comp:{},carrier:it.carrier,month:it.month,chaves:[],compl:0};}
-    e.total+=it.total; for(const k in it.comp){e.comp[k]=(e.comp[k]||0)+it.comp[k];}
-    if(it.ownChave)e.chaves.push(it.ownChave);
-    if(it.tpCTe==='1')e.compl++;
-  }
-  const idx={}; store.rows.forEach(r=>{const k=normNF(r.nf); if(k)idx[k]=r.cte||0;});
-  let match=0,div=0,ins=0,sumNew=0,compl=0;
-  for(const nf in agg){const v=agg[nf]; v.total=Math.round(v.total*100)/100; compl+=v.compl; if(nf in idx){match++; if(Math.abs(idx[nf]-v.total)>0.01)div++;}else{ins++;sumNew+=v.total;}}
-  XMLF={agg,pending,stats:{ok:items.length,err,n:Object.keys(agg).length,match,div,ins,sumNew,compl,pend:pending.length}};
+  prog('Lendo arquivos de CT-e (xml / zip / pasta)...');
+  const items=[], canc={}, errs=[]; let lidos=0, outros=0;
+  const onXml=(path,text)=>{
+    lidos++; if(lidos%200===0)prog('Lendo CT-e... '+lidos+' XMLs');
+    let c; try{c=parseCteXml(text);}catch(ex){errs.push(path+': '+ex.message);return;}
+    if(c.kind==='evento'){ if(c.tpEvento==='110111'&&c.chave)canc[c.chave]=1; return; }
+    if(c.kind!=='cte'){outros++;return;}
+    if(!c.ownChave||!c.total){errs.push(path+': sem chave/valor');return;}
+    if(/cancelad/i.test(path))canc[c.ownChave]=1;
+    items.push(c);
+  };
+  try{ await walkCteInputs(files,onXml,m=>errs.push(m)); }catch(ex){ errs.push(String(ex&&ex.message||ex)); }
+  const P=planCteImport(items,canc,store.rows);
+  XMLF={P,errs,stats:{lidos,cte:items.length,outros,canc:Object.keys(canc).length},skip:{}};
   renderXmlReview();
+  prog('CT-e lidas: '+items.length+' · confira o resumo e clique em "Aplicar XMLs".');
 }
+function xmlCsvNaoAplicadas(){
+  if(!XMLF)return; const P=XMLF.P; const L=[['motivo','transportadora','nº CT-e','chave','NF','valor','NF no sistema: valor','NF no sistema: nº CT-e']];
+  const add=(motivo,it,extra)=>L.push([motivo,it.carrier,it.cteNum,it.ownChave,(it.nfs||[]).join(' '),String(it.total).replace('.',','),extra&&extra.sis!=null?String(extra.sis).replace('.',','):'',extra&&extra.sisNum||'']);
+  P.entrada.forEach(it=>add('Entrada/devolução (Sanbox é destinatária)',it));
+  P.conflitos.forEach(c=>add(c.motivo,c.it,c));
+  P.multiNF.forEach(it=>add('CT-e com várias NFs (rateio não definido)',it));
+  P.semNF.forEach(it=>add('CT-e sem NF vinculada',it));
+  P.complRevisar.forEach(c=>add(c.motivo,c.it));
+  P.canceladas.forEach(it=>add('Cancelada (ignorada)',it));
+  const csv='\ufeff'+L.map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='cte_nao_aplicadas.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function xmlToggleTransp(k,on){ if(!XMLF)return; if(on)delete XMLF.skip[k]; else XMLF.skip[k]=1; renderXmlReview(); }
 function renderXmlReview(){
-  const s=XMLF.stats;
-  let html='<div class="hint" style="margin:6px 0">'+s.ok+' CT-e lidas'+(s.err?(' · '+s.err+' com erro'):'')+' → '+s.n+' NFs. No sistema: '+s.match+' · divergentes: '+s.div+' · novas: '+s.ins+' ('+brl(s.sumNew)+')'+(s.compl?(' · '+s.compl+' complementares somadas'):'')+(s.pend?(' · <b style="color:#ffb020">'+s.pend+' complementares sem original (pendentes)</b>'):'')+'.</div>';
-  if(s.pend){ html+='<div class="hint" style="margin-bottom:6px">As pendentes vinculam quando você subir o XML da CT-e original delas (o mapa fica salvo).</div>'; }
-  html+='<div class="row"><button onclick="XMLF=null;document.getElementById(\'xmlReview\').innerHTML=\'\';document.getElementById(\'xmlInput\').value=\'\';">Cancelar</button><div class="spacer"></div><button class="primary" onclick="aplicarXmlFech()">✅ Aplicar XMLs</button></div>';
+  const P=XMLF.P, s=XMLF.stats; const st=cteStats(P);
+  const li=(n,t)=>n?('<li><b>'+n+'</b> '+t+'</li>'):'';
+  const dv=P.atualiza.filter(a=>store.rows[a.ri]&&Math.abs((store.rows[a.ri].cte||0)-a.total)>0.01);
+  const dvDelta=dv.reduce((x,a)=>x+a.total-(store.rows[a.ri].cte||0),0); const reem=P.atualiza.filter(a=>a.tipo.indexOf('reemiss')===0).length;
+  let html='<div class="hint" style="margin:6px 0"><b>'+s.cte+' CT-e lidas</b> ('+s.lidos+' arquivos XML'+(s.outros?(' · '+s.outros+' de outro tipo'):'')+(XMLF.errs.length?(' · <b style="color:#ffb020">'+XMLF.errs.length+' com erro</b>'):'')+').</div>';
+  html+='<ul class="hint" style="margin:4px 0 8px 18px;line-height:1.6">'
+    +li(P.jaNoSistema.length,'já importadas antes (mesma chave de acesso) — ignoradas, nada duplica')
+    +li(P.dupLote,'repetidas dentro dos arquivos — contadas uma vez')
+    +li(P.canceladas.length,'canceladas — ignoradas')
+    +li(P.atualiza.length,'NFs que já estão no sistema — serão <b>atualizadas</b> (valor oficial + componentes; sem criar linha nova)'+(dv.length?(' · <b>'+dv.length+'</b> com valor diferente do sistema (Δ '+brl(dvDelta)+')'):'')+(reem?(' · '+reem+' são reemissão de CT-e cancelada'):''))
+    +li(P.complSoma.length,'complementares somadas à CT-e original já importada')
+    +li(P.novas.length,'NFs <b>novas</b> ('+brl(P.novas.reduce((a,n)=>a+n.total,0))+') — escolha as transportadoras abaixo')
+    +li(P.entrada.length,'de entrada/devolução (Sanbox é destinatária) — <b>não aplicadas</b>')
+    +li(P.conflitos.length,'em conflito com CT-e diferente da mesma NF — <b>não aplicadas</b>, revisar')
+    +li(P.multiNF.length,'com várias NFs numa só CT-e — <b>não aplicadas</b> (sem regra de rateio)')
+    +li(P.semNF.length,'sem NF vinculada — <b>não aplicadas</b>')
+    +li(P.complRevisar.length,'complementares sem original por XML — <b>não aplicadas</b>')
+    +'</ul>';
+  if(P.cancSemReemissao.length)html+='<div class="hint" style="margin-bottom:6px;color:#ffb020">⚠ '+P.cancSemReemissao.length+' linhas do sistema apontam para CT-e cancelada e não há reemissão neste lote.</div>';
+  const ks=Object.keys(st.novasPorTransp).sort((a,b)=>st.novasPorTransp[b].v-st.novasPorTransp[a].v);
+  if(ks.length){
+    html+='<div class="hint" style="margin:6px 0 4px"><b>NFs novas por transportadora</b> (desmarque o que não quer inserir):</div><div class="tbl-wrap"><table><thead><tr><th class="l">Inserir</th><th class="l">Transportadora</th><th>NFs</th><th>Valor CT-e</th></tr></thead><tbody>'
+      +ks.map(k=>'<tr><td class="l"><input type="checkbox" '+(XMLF.skip[k]?'':'checked')+' onchange="xmlToggleTransp(decodeURIComponent(\''+encodeURIComponent(k)+'\'),this.checked)"></td><td class="l">'+k.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</td><td>'+st.novasPorTransp[k].n+'</td><td>'+brl(st.novasPorTransp[k].v)+'</td></tr>').join('')
+      +'</tbody></table></div>';
+  }
+  if(XMLF.errs.length)html+='<details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Ver erros ('+XMLF.errs.length+')</summary><div class="hint">'+XMLF.errs.slice(0,30).map(e=>e.replace(/&/g,'&amp;').replace(/</g,'&lt;')).join('<br>')+'</div></details>';
+  html+='<div class="row" style="margin-top:8px"><button onclick="XMLF=null;document.getElementById(\'xmlReview\').innerHTML=\'\';document.getElementById(\'xmlInput\').value=\'\';document.getElementById(\'xmlDirInput\').value=\'\';">Cancelar</button><button onclick="xmlCsvNaoAplicadas()">⬇ Baixar lista das não aplicadas (CSV)</button><div class="spacer"></div><button class="primary" onclick="aplicarXmlFech()">✅ Aplicar XMLs</button></div>';
   document.getElementById('xmlReview').innerHTML=html;
 }
 async function aplicarXmlFech(){
-  if(!XMLF||!XMLF.agg){alert('Suba os XMLs primeiro.');return;}
-  const pend=XMLF.stats.pend;
-  const rows=store.rows; const idx={}; rows.forEach((r,i)=>{const k=normNF(r.nf); if(k&&!(k in idx))idx[k]=i;});
-  let upd=0,ins=0;
-  for(const nf in XMLF.agg){const info=XMLF.agg[nf]; const val=info.total;
-    if(nf in idx){const r=rows[idx[nf]];
-      if(Math.abs((r.cte||0)-val)>0.01 && r.cteOrig==null)r.cteOrig=r.cte;
-      r.cte=val; r.cteFonte='xml'; r.comp=info.comp; r.cteChaves=info.chaves; upd++;
-    }else{
-      rows.push({nf:nf,order:'',month:info.month||0,carrier:info.carrier,cte:val,tms:0,status:'',margin:'',inserted:true,cteFonte:'xml',comp:info.comp,cteChaves:info.chaves}); idx[nf]=rows.length-1; ins++;
-    }
+  if(!XMLF||!XMLF.P){alert('Suba os XMLs primeiro.');return;}
+  const P=XMLF.P, rows=store.rows; let upd=0,ins=0,soma=0,pulou=0;
+  const merge=(r,comp,chaves)=>{ r.comp=Object.assign({},r.comp||{}); for(const k in comp)r.comp[k]=(r.comp[k]||0)+comp[k]; r.cteChaves=(r.cteChaves||[]).concat(chaves.filter(c=>(r.cteChaves||[]).indexOf(c)<0)); };
+  for(const a of P.atualiza){
+    const r=rows[a.ri]; if(!r)continue;
+    if(Math.abs((r.cte||0)-a.total)>0.01&&r.cteOrig==null)r.cteOrig=r.cte;
+    r.cte=a.total; r.cteFonte='xml'; r.comp=a.comp; r.cteChaves=a.chaves.slice();
+    if(a.it.cteNum)r.cteNum=a.it.cteNum; if(!r.issue&&a.it.issue)r.issue=a.it.issue; if(!r.carrier&&a.it.carrier)r.carrier=a.it.carrier; upd++;
+  }
+  for(const c of P.complSoma){ const r=rows[c.ri]; if(!r)continue; r.cte=Math.round(((r.cte||0)+c.it.total)*100)/100; r.cteFonte='xml'; merge(r,c.it.comp,[c.it.ownChave]); soma++; }
+  const nfJa={}; rows.forEach(r=>{const k=normNF(r.nf); if(k)nfJa[k]=1;});
+  for(const n of P.novas){
+    if(XMLF.skip[n.it.carrier||'(sem nome)']){pulou++;continue;}
+    if(nfJa[n.nf]){pulou++;continue;}                                         // trava final contra duplicar NF
+    rows.push({nf:n.nf,order:'',month:n.it.month||0,issue:n.it.issue||'',carrier:n.it.carrier,cteNum:n.it.cteNum,cte:n.total,tms:0,status:'',margin:'',inserted:true,cteFonte:'xml',comp:n.comp,cteChaves:n.chaves.slice()}); nfJa[n.nf]=1; ins++;
   }
   store.rows=rows; store.updated=new Date().toISOString(); applySkuMap();
-  XMLF=null; document.getElementById('xmlReview').innerHTML=''; document.getElementById('xmlInput').value='';
+  const naoAp=P.entrada.length+P.conflitos.length+P.multiNF.length+P.semNF.length+P.complRevisar.length;
+  XMLF=null; document.getElementById('xmlReview').innerHTML=''; document.getElementById('xmlInput').value=''; document.getElementById('xmlDirInput').value='';
   ['fMonth','lCarrier','lCanal','lUf','lMotivo'].forEach(id=>{const el=document.getElementById(id);if(el)el.dataset.built='';});
-  prog('XMLs aplicados: '+upd+' NFs atualizadas, '+ins+' novas'+(pend?(' · '+pend+' complementares pendentes (sem original)'):'')+'. Componentes gravados.');
+  prog('XMLs aplicados: '+upd+' NFs atualizadas, '+ins+' novas'+(soma?(' · '+soma+' complementares somadas'):'')+(pulou?(' · '+pulou+' novas puladas'):'')+(naoAp?(' · '+naoAp+' CT-e não aplicadas (entrada/conflito/sem NF)'):'')+'. Componentes gravados.');
   render(); await autoBackup();
 }
 function renderCteCustos(rows){
