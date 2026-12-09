@@ -847,7 +847,7 @@ async function exportarFonte() {
   } catch (e) {}
 }
 /* cópia completa da base do painel (documentos + anexos) num arquivo JSON, para importar no site do GitHub (Firebase) */
-const SBX_COLS = ['transportadoras', 'tabelas', 'taxas', 'fontes', 'regrasFreteCli', 'config', 'historico', 'pedidos', 'ctes', 'entregasIp', 'faturas', 'contestacoes', 'cteAjustes', 'cteManual', 'cteServ', 'duasTransp', 'entregaManual', 'amzAjuste', 'amzRepasse', 'amzLiquidacao', 'cobrRuns', 'cobranca', 'ipRuns', 'kondadoRuns', 'kondadoImport', 'marcadorMkt', 'marcadorNF', 'nfSituacao', 'notionTrat', 'pedidoAjustes', 'portalEntregas', 'portalRuns', 'regrasRuns', 'tratFila', 'tratManual', 'tratRuns', 'tarefas', 'intelipostCot', 'nfEntrada', 'nfse', 'recuperados', 'reembolsoAmazon', 'regrasAmazon', 'driveImport'];
+const SBX_COLS = ['transportadoras', 'tabelas', 'taxas', 'fontes', 'regrasFreteCli', 'config', 'historico', 'pedidos', 'ctes', 'entregasIp', 'faturas', 'contestacoes', 'cteAjustes', 'cteManual', 'cteServ', 'duasTransp', 'entregaManual', 'amzAjuste', 'amzRepasse', 'amzLiquidacao', 'cobrRuns', 'cobranca', 'ipRuns', 'kondadoRuns', 'kondadoImport', 'marcadorMkt', 'marcadorNF', 'nfSituacao', 'notionTrat', 'pedidoAjustes', 'portalEntregas', 'portalRuns', 'regrasRuns', 'tratFila', 'tratManual', 'tratRuns', 'tarefas', 'intelipostCot', 'nfEntrada', 'nfse', 'recuperados', 'reembolsoAmazon', 'regrasAmazon', 'driveImport', 'tinySituacao', 'difalGuias', 'produtosCat', 'prazoAdicional', 'pzAnalise'];
 const SBX_SUB = new Set(['pedidos', 'ctes', 'tabelas']);
 async function exportarBase(btn) {
   if (!db || readOnly) return;
