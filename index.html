@@ -699,6 +699,14 @@ details.info .pop { position: absolute; right: 0; top: 28px; z-index: 20; width:
 .alrc-i.warn { border-left-color: var(--warn); background: var(--warn-soft); background: color-mix(in srgb, var(--warn-soft) 45%, var(--surface)); } .alrc-i.warn .an { color: var(--warn); }
 .alrc-i.bad:hover { background: var(--bad-soft); } .alrc-i.warn:hover { background: var(--warn-soft); }
 .alrc-sem { margin-top: 6px; }
+.kpis.k5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ctr-k { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ctr-k > div { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.ctr-k span { font-size: 12.5px; font-weight: 600; color: var(--muted); } .ctr-k b { font: 700 24px/1.2 var(--f-display); font-variant-numeric: tabular-nums; } .ctr-k b.ok { color: var(--ok); } .ctr-k b.warn { color: var(--warn); } .ctr-k small { font-size: 12px; color: var(--muted); }
+.ctr-bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--surface-2); margin-top: 4px; min-width: 90px; }
+.ctr-bar i { display: block; height: 100%; } .ctr-bar .b-rec { background: var(--ok); } .ctr-bar .b-apr { background: var(--accent); } .ctr-bar .b-emc { background: var(--accent-mid); } .ctr-bar .b-nao { background: var(--line-strong); }
+.ctr-tab td.ctr-obs { max-width: 280px; white-space: normal; font-size: 12.5px; } .ctr-tab td.ctr-obs > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 900px) { .kpis.k5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ctr-k { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cnl { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
 .cnl-i { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid var(--line-strong); border-radius: 8px; background: var(--surface); }
 .cnl-i .lbl { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -854,7 +862,7 @@ async function exportarFonte() {
   } catch (e) {}
 }
 /* cópia completa da base do painel (documentos + anexos) num arquivo JSON, para importar no site do GitHub (Firebase) */
-const SBX_COLS = ['transportadoras', 'tabelas', 'taxas', 'fontes', 'regrasFreteCli', 'config', 'historico', 'pedidos', 'ctes', 'entregasIp', 'faturas', 'contestacoes', 'cteAjustes', 'cteManual', 'cteServ', 'duasTransp', 'entregaManual', 'amzAjuste', 'amzRepasse', 'amzLiquidacao', 'cobrRuns', 'cobranca', 'ipRuns', 'kondadoRuns', 'kondadoImport', 'marcadorMkt', 'marcadorNF', 'nfSituacao', 'notionTrat', 'pedidoAjustes', 'portalEntregas', 'portalRuns', 'regrasRuns', 'tratFila', 'tratManual', 'tratRuns', 'tarefas', 'intelipostCot', 'nfEntrada', 'nfse', 'recuperados', 'reembolsoAmazon', 'regrasAmazon', 'driveImport', 'tinySituacao', 'difalGuias', 'produtosCat', 'prazoAdicional', 'pzAnalise', 'prazoAdicionalPdf'];
+const SBX_COLS = ['transportadoras', 'tabelas', 'taxas', 'fontes', 'regrasFreteCli', 'config', 'historico', 'pedidos', 'ctes', 'entregasIp', 'faturas', 'contestacoes', 'cteAjustes', 'cteManual', 'cteServ', 'duasTransp', 'entregaManual', 'amzAjuste', 'amzRepasse', 'amzLiquidacao', 'cobrRuns', 'cobranca', 'ipRuns', 'kondadoRuns', 'kondadoImport', 'marcadorMkt', 'marcadorNF', 'nfSituacao', 'notionTrat', 'pedidoAjustes', 'portalEntregas', 'portalRuns', 'regrasRuns', 'tratFila', 'tratManual', 'tratRuns', 'tarefas', 'intelipostCot', 'nfEntrada', 'nfse', 'recuperados', 'reembolsoAmazon', 'regrasAmazon', 'driveImport', 'tinySituacao', 'difalGuias', 'produtosCat', 'prazoAdicional', 'pzAnalise', 'prazoAdicionalPdf', 'contestHist', 'contestObs'];
 const SBX_SUB = new Set(['pedidos', 'ctes', 'tabelas']);
 async function exportarBase(btn) {
   if (!db || readOnly) return;
@@ -3954,6 +3962,9 @@ function subscribeConc() {
   const watchParts = (col, key) => db.collection(col).onSnapshot(snap => { const all = []; snap.docs.forEach(d => { if (d.exists) all.push(...(d.data().itens || [])); }); AUX[key] = all; CC.key = ''; VG.key = ''; scheduleRender(); }, () => { AUX[key] = []; scheduleRender(); });
   watchParts('intelipostCot', 'ipCot'); watchParts('entregasIp', 'ipEnt');
   db.collection('cteManual').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists && d.data().pedido) m.set(d.id, d.data()); }); AUX.cteMan = m; AUX.cteManKey = [...m.values()].map(x => x.atualizadoEm || '').sort().join(); CC.key = ''; VG.key = ''; scheduleRender(); }, () => { AUX.cteMan = new Map(); });
+  db.collection('contestHist').onSnapshot(snap => { AUX.ctHist = snap.docs.filter(d => d.exists).map(d => Object.assign({ _id: d.id }, d.data())); if (modulo === 'contest') scheduleRender(); }, () => {});
+  db.collection('contestLotes').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); }); AUX.ctLotes = m; if (modulo === 'contest') scheduleRender(); }, () => {});
+  db.collection('contestObs').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) { const x = d.data(); m.set(x.transp || d.id, x); } }); AUX.ctObs = m; if (modulo === 'contest') scheduleRender(); }, () => {});
   db.collection('contestacoes').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) { const x = d.data(); m.set(x.chave || d.id, x); } }); AUX.ctst = m; AUX.ctstKey = [...m.values()].map(x => (x.status || '') + (x.valorRec || '') + (x.atualizadoEm || '')).sort().join(); scheduleRender(); }, () => { AUX.ctst = new Map(); });
   db.collection('kondadoImport').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); }); AUX.kddImp = m; AUX.kddKey = [...m.keys()].sort().join(); VG.key = ''; CC.key = ''; scheduleRender(); }, () => { AUX.kddImp = new Map(); });
   db.collection('kondadoRuns').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); }); AUX.kddRuns = m; if (modulo === 'conc') { const e = $('#ccKddSt'); if (e) e.outerHTML = kddStatus(); } }, () => { AUX.kddRuns = new Map(); });
@@ -4330,7 +4341,7 @@ async function buildConc() {
     // contestações registradas no painel (Frete › Contestações) valem para o CT-e que não está na planilha de recuperados
     const ctsP = links.filter(c => !recPorChave.has(c.chave) && !recPorChave.has('n' + digits(c.nCT) + '|' + digits(c.cnpj))).map(c => AUX.ctst && AUX.ctst.get(c.chave)).filter(Boolean);
     const recuperado = recs.reduce((s, x) => s + (Number(x.valor_recuperado) || 0), 0) + ctsP.filter(d => d.status === 'recuperada' || d.status === 'parcial').reduce((s, d) => s + (Number(d.valorRec) || 0), 0);
-    const emContest = recs.filter(x => /aberta|analise/i.test(norm(x.status))).reduce((s, x) => s + (Number(x.valor_contestado) || 0), 0) + ctsP.filter(d => d.status === 'enviada').reduce((s, d) => s + (Number(d.valor) || 0), 0);
+    const emContest = recs.filter(x => /aberta|analise/i.test(norm(x.status))).reduce((s, x) => s + (Number(x.valor_contestado) || 0), 0) + ctsP.filter(d => d.status === 'enviada' || d.status === 'aprovada').reduce((s, d) => s + (Number(d.status === 'aprovada' ? d.valorAprov || d.valor : d.valor) || 0), 0);
     const diasEnvio = r.dtEnvio ? dias(r.dtEnvio, hoje) : null;
     // pedido cancelado depois do envio, com CT-e: o frete pago pelo cliente é devolvido (o Tiny não zera o valor_frete)
     // cancelado antes do envio com CT-e emitido também devolve o frete ao cliente
@@ -4361,9 +4372,9 @@ async function buildConc() {
     if (divL.length) {
       const ds = divL.map(l => (AUX.ctst && AUX.ctst.get(l.c.chave)) || null);
       const sts = ds.map(d => (d && CT_ST[d.status] ? d.status : 'triar'));
-      sts.forEach((k, i) => { acPor[k === 'triar' ? 'aberto' : k === 'contestar' ? 'aEnviar' : k === 'enviada' ? 'contest' : k === 'recuperada' || k === 'parcial' ? 'rec' : k === 'negada' ? 'neg' : 'aceito'] += divL[i].acima; });
+      sts.forEach((k, i) => { acPor[k === 'triar' ? 'aberto' : k === 'contestar' ? 'aEnviar' : k === 'enviada' || k === 'aprovada' ? 'contest' : k === 'recuperada' || k === 'parcial' ? 'rec' : k === 'negada' ? 'neg' : 'aceito'] += divL[i].acima; });
       ctInfo = { rec: ds.reduce((a, d) => a + (d && (d.status === 'recuperada' || d.status === 'parcial') ? Number(d.valorRec) || 0 : 0), 0), mot: (ds.find(d => d && (d.motivo || d.obs)) || {}).motivo || (ds.find(d => d && d.obs) || {}).obs || '' };
-      if ((st === 'acima' || st === 'cubagem') && !sts.includes('triar')) st = sts.some(k => k === 'contestar' || k === 'enviada') ? 'emContest' : sts.includes('negada') ? 'negada' : sts.includes('parcial') ? 'recParcial' : sts.includes('recuperada') ? 'recuperado' : 'aceito';
+      if ((st === 'acima' || st === 'cubagem') && !sts.includes('triar')) st = sts.some(k => k === 'contestar' || k === 'enviada' || k === 'aprovada') ? 'emContest' : sts.includes('negada') ? 'negada' : sts.includes('parcial') ? 'recParcial' : sts.includes('recuperada') ? 'recuperado' : 'aceito';
     }
     const semEfeito = st === 'semCteEsperado' || st === 'ajusteNF' || st === 'cancSemCte' || st === 'substituida';
     // pedidos de complemento (enviados antes da base) só entram se o CT-e foi emitido dentro da base
@@ -4830,8 +4841,8 @@ const ctPct = y => y.esperado > 0 ? 100 * y.valor / y.esperado : null;
 const CT_PCT = { ate5: 'Até 5%', p5a10: 'De 5% a 10%', p10a20: 'De 10% a 20%', p20a50: 'De 20% a 50%', acima50: 'Acima de 50%', integral: 'Indevido / sem recotação' };
 const ctPctFx = y => { const p = ctPct(y); return p == null ? 'integral' : p <= 5 ? 'ate5' : p <= 10 ? 'p5a10' : p <= 20 ? 'p10a20' : p <= 50 ? 'p20a50' : 'acima50'; };
 const CT = { pcts: new Set(), de: '', ate: '', mes: '', transps: new Set(), sts: new Set(), tipos: new Set(), iniciado: false, q: '', sel: new Set(), vis: [] };
-const CT_ST = { triar: ['A triar', 'warn', 1], contestar: ['A enviar', 'acc', 2], enviada: ['Em contestação', '', 3], parcial: ['Recuperado parcial', 'ok', 4], recuperada: ['Recuperado', 'ok', 5], negada: ['Negado', 'bad', 6], aceito: ['Aceito · não contestar', '', 7] };
-const CT_TIPO = { reemissao: 'Possível duplicidade/reemissão', indevido: 'CT-e indevido', acima: 'Cobrado a mais', cubagem: 'Cubagem divergente', pesoMargem: 'Divergência de peso dentro da margem', fatValor: 'Fatura ≠ XML', fatCancelado: 'CT-e cancelado faturado', fatDuplicado: 'Em outra fatura' };
+const CT_ST = { triar: ['A triar', 'warn', 1], contestar: ['A enviar', 'acc', 2], enviada: ['Em contestação', '', 3], aprovada: ['Aprovado · a abater', 'acc', 3.5], parcial: ['Recuperado parcial', 'ok', 4], recuperada: ['Recuperado', 'ok', 5], negada: ['Negado', 'bad', 6], aceito: ['Aceito · não contestar', '', 7] };
+const CT_TIPO = { reemissao: 'Possível duplicidade/reemissão', indevido: 'CT-e indevido', acima: 'Cobrado a mais', cubagem: 'Cubagem divergente', pesoMargem: 'Divergência de peso dentro da margem', fatValor: 'Fatura ≠ XML', fatCancelado: 'CT-e cancelado faturado', fatDuplicado: 'Em outra fatura', semDiv: 'Sem diferença pela tabela vigente' };
 const ctDoc = ch => (AUX.ctst && AUX.ctst.get(ch)) || null;
 // id do documento: a chave do CT-e; itens de fatura sem chave de 44 dígitos (ex.: "n:NFS-e 226827") têm espaço/barra, que o banco não aceita no id
 const ctId = ch => String(ch).replace(/[^A-Za-z0-9_\-.~:@+]/g, '_');
@@ -4851,7 +4862,9 @@ function ctLinhas() {
       if (l.acima > 0) tipos.push(l.fonte === 'indevido' ? 'indevido' : l.fonte === 'reemissao' ? 'reemissao' : 'acima');
       if (cubLinha(x, l)) tipos.push('cubagem');
       else if (l.herdaIda && l.acima > 0) { const il = (x.cteLines || []).find(o => o.c.chave === l.herdaIda.chave); if (il && cubLinha(x, il)) tipos.push('cubagem'); }
-      if (!tipos.length) continue;
+      const d0 = ctDoc(l.c.chave);
+      if (!tipos.length && !(d0 && ['enviada', 'aprovada', 'parcial', 'recuperada', 'negada'].includes(d0.status) && l.esperado != null)) continue;
+      if (!tipos.length) tipos.push('semDiv');
       // retorno (devolução, reversa, reentrega) só herda o marcador de peso quando foi cobrado com o valor da ida
       if (x.pesoFx && TIPOS_PESO.has(l.tipo) && (l.tipo === 'normal' || l.herdaIda) && !tipos.includes('cubagem')) tipos.push('pesoMargem');
       const dif = l.esperado != null ? l.valor - l.esperado : null;
@@ -4878,6 +4891,10 @@ function ctLinhas() {
       valorEnviado: Number(d.valor) || 0, valorRec: Number(d.valorRec) || 0 };
     out.push(y2); porCh.set(y2.chave, y2);
   }
+  // CT-e com várias NFs: uma linha por NF na tela; totais do CT-e (gValor…) para gravar e somar uma vez por CT-e
+  { const g = new Map(); for (const y of out) { const o = g.get(y.chave); if (o) o.push(y); else g.set(y.chave, [y]); }
+    for (const ys of g.values()) { const v = ys.reduce((a, y) => a + (y.valor || 0), 0), c = ys.reduce((a, y) => a + (y.valorCte || 0), 0), e = ys.some(y => y.esperado == null) ? null : ys.reduce((a, y) => a + y.esperado, 0);
+      ys.forEach((y, k) => { y.gValor = v; y.gCte = c; y.gEsp = e; y.gN = ys.length; y.gFirst = k === 0; }); } }
   return out;
 }
 // motivo da contestação: frases curtas e diretas, uma por divergência (cubagem, cada taxa, valor da fatura…), separadas por "; "
@@ -4939,12 +4956,119 @@ function ctMotivoTxt(y) {
   if (y.tipos.includes('fatDuplicado')) p.push(`CT-e cobrado em mais de uma fatura (${y.fatDif ? [y.fat && y.fat.numero].concat(y.fatDif.outras).filter(Boolean).join(', ') : ''})`);
   return p.join('; ');
 }
+/* ---------- Contestações: resumo geral por transportadora (CEO), histórico manual anterior à base e observações ----------
+   contestHist/{id}: {transp, mes 'AAAA-MM', fatura, chamado, qtd, contestado, aprovado (a abater), recuperado, naoRec (encerrado sem recuperar), obs} — só meses anteriores ao início da base
+   contestObs/{transp}: {texto, quando, quem, anteriores: [{texto, quando, quem}]} */
+const CTR = { aberto: '' };
+const ctNum = v => Number(v) || 0;
+function ctResumoDados(todas) {
+  const T = new Map(); const get = t => T.get(t) || T.set(t, { t, n: 0, cont: 0, emc: 0, apr: 0, rec: 0, nao: 0, tri: 0, nTri: 0, chTri: [], meses: new Map(), ch: [] }).get(t);
+  const addM = (o, m, k, v) => { const x = o.meses.get(m) || o.meses.set(m, { m, n: 0, cont: 0, emc: 0, apr: 0, rec: 0, nao: 0, tri: 0, nTri: 0, chTri: [], man: false, ch: [] }).get(m); x[k] += v; return x; };
+  const mesCte = (d, y) => { const c = String(d.chave || ''); if (/^\d{44}$/.test(c)) return '20' + c.slice(2, 4) + '-' + c.slice(4, 6); return (y.emissao || d.enviadoEm || '').slice(0, 7) || '—'; };
+  // pelos registros de contestação (um por CT-e), não pela conciliação: inclui CT-e substituídos/anulados e os aceitos depois do envio
+  const porCh = new Map(todas.filter(y => y.gFirst !== false).map(y => [y.chave, y]));
+  for (const d of (AUX.ctst ? AUX.ctst.values() : [])) { if (d.naoEnviado) continue; const y = porCh.get(d.chave) || {};
+    const enviado = !!d.enviadoEm || ['enviada', 'aprovada', 'parcial', 'recuperada', 'negada'].includes(d.status); if (!enviado) continue;
+    const t = d.transp || y.transp; if (!t) continue;
+    const o = get(t), m = mesCte(d, y), env = ctNum(d.valor) || y.gValor || 0; o.n++; o.cont += env; o.ch.push(d.chave); addM(o, m, 'n', 1).ch.push(d.chave); addM(o, m, 'cont', env);
+    if (d.status === 'enviada') { o.emc += env; addM(o, m, 'emc', env); }
+    else if (d.status === 'aprovada') { const a = Math.min(env, ctNum(d.valorAprov) || env); o.apr += a; o.nao += env - a; addM(o, m, 'apr', a); addM(o, m, 'nao', env - a); }
+    else if (d.status === 'negada' || d.status === 'aceito') { o.nao += env; addM(o, m, 'nao', env); }
+    else if (!['recuperada', 'parcial'].includes(d.status)) { o.emc += env; addM(o, m, 'emc', env); }
+    else { const r = ctNum(d.valorRec); o.rec += r; o.nao += Math.max(0, env - r); addM(o, m, 'rec', r); addM(o, m, 'nao', Math.max(0, env - r)); } }
+  { const sum = new Map(); for (const d of (AUX.ctst ? AUX.ctst.values() : [])) if (d.lote && !d.naoEnviado) { const o = sum.get(d.lote) || sum.set(d.lote, { v: 0, t: d.transp, ch: d.chave }).get(d.lote); o.v += ctNum(d.valor); }
+    for (const [id, L] of (AUX.ctLotes || new Map())) { if (L.contestadoChamado == null) continue; const o = sum.get(id); if (!o || !o.t) continue; const dif = ctNum(L.contestadoChamado) - o.v; if (Math.abs(dif) < 0.01) continue; const tt = get(o.t), m = mesCte({ chave: o.ch }, {}); tt.cont += dif; tt.nao += dif; addM(tt, m, 'cont', dif); addM(tt, m, 'nao', dif); } }
+  for (const y of todas) { if (y.gFirst === false || y.st !== 'triar' || !y.transp) continue; const o = get(y.transp), v = y.gValor ?? y.valor ?? 0, m = mesCte({ chave: y.chave }, y);
+    o.tri += v; o.nTri++; o.chTri.push(y.chave); const x = addM(o, m, 'tri', v); x.nTri++; x.chTri.push(y.chave); }
+  for (const h of (AUX.ctHist || [])) { const o = get(h.transp), c = ctNum(h.contestado), r = ctNum(h.recuperado), a = ctNum(h.aprovado), n = ctNum(h.naoRec), e = Math.max(0, c - r - a - n);
+    o.n += ctNum(h.qtd); o.cont += c; o.rec += r; o.apr += a; o.nao += n; o.emc += e;
+    const x = addM(o, h.mes || '—', 'cont', c); x.n += ctNum(h.qtd); x.rec += r; x.apr += a; x.nao += n; x.emc += e; x.man = true; }
+  CTR.dados = T; return [...T.values()].filter(o => o.cont > 0 || o.tri > 0).sort((a, b) => (trNome(a.t) || '').localeCompare(trNome(b.t) || '', 'pt-BR'));
+}
+function ctResumoHTML(todas) {
+  const L = ctResumoDados(todas); if (!L.length && !(AUX.ctHist || []).length) return '';
+  const tot = L.reduce((s, o) => { for (const k of ['n', 'cont', 'emc', 'apr', 'rec', 'nao', 'tri', 'nTri']) s[k] += o[k]; return s; }, { n: 0, cont: 0, emc: 0, apr: 0, rec: 0, nao: 0, tri: 0, nTri: 0 });
+  const pc = (a, b) => b ? pctFmt(100 * a / b) : '—';
+  const barra = o => { const w = v => o.cont ? (100 * v / o.cont).toFixed(1) + '%' : '0'; return `<span class="ctr-bar" title="Recuperado ${fmtBRL(o.rec)} · Aprovado ${fmtBRL(o.apr)} · Em contestação ${fmtBRL(o.emc)} · Não recuperado ${fmtBRL(o.nao)}"><i class="b-rec" style="width:${w(o.rec)}"></i><i class="b-apr" style="width:${w(o.apr)}"></i><i class="b-emc" style="width:${w(o.emc)}"></i><i class="b-nao" style="width:${w(o.nao)}"></i></span>`; };
+  const obsDe = t => (AUX.ctObs && AUX.ctObs.get(t)) || null;
+  const ed = !readOnly;
+  const linha = o => { const ob = obsDe(o.t), ab = CTR.aberto === o.t;
+    return `<tr class="grp click${ab ? ' exp' : ''}" data-ctr-t="${esc(o.t)}"><td><span class="chev">›</span>${esc(trNome(o.t))}</td><td class="r">${o.tri ? fmtBRL(o.tri) : '<span class="muted">—</span>'}${o.nTri ? `<div class="small"><button type="button" class="link" data-ctr-foco="${esc(o.t)}||tri" title="Mostrar na lista os CT-e a triar">${INT.format(o.nTri)} CT-e</button></div>` : ''}</td><td class="r">${fmtBRL(o.cont)}<div class="small">${o.ch.length ? `<button type="button" class="link" data-ctr-foco="${esc(o.t)}|" title="Mostrar estes CT-e na lista abaixo">${INT.format(o.n)} CT-e</button>` : `<span class="muted">${INT.format(o.n)} CT-e</span>`}</div></td><td class="r">${fmtBRL(o.emc)}</td><td class="r">${fmtBRL(o.apr)}</td><td class="r"><b>${fmtBRL(o.rec)}</b></td><td class="r">${fmtBRL(o.nao)}</td><td class="r">${pc(o.rec, o.cont)}${barra(o)}</td>
+      <td class="ctr-obs">${ob && ob.texto ? `<span title="${esc(ob.texto)}">${esc(ob.texto)}</span><div class="small muted">${ob.quando ? fmtDate(ob.quando.slice(0, 10)) : ''}</div>` : '<span class="muted small">—</span>'}${ed ? ` <button type="button" class="link" data-ctr-obs="${esc(o.t)}" title="Editar observação">✎</button>` : ''}</td></tr>`
+      + (ab ? [...o.meses.values()].sort((a, b) => a.m.localeCompare(b.m)).map(x => `<tr class="sub click" data-ctr-mes="${esc(o.t)}|${esc(x.m)}" title="Ver por fatura"><td>${x.m === '—' ? '—' : mesTxt(x.m)}${x.man ? ' <span class="chip">manual</span>' : ''}</td><td class="r">${x.tri ? fmtBRL(x.tri) : '<span class="muted">—</span>'}${x.nTri ? `<div class="small"><button type="button" class="link" data-ctr-foco="${esc(o.t)}|${esc(x.m)}|tri" title="Mostrar na lista os CT-e a triar">${INT.format(x.nTri)} CT-e</button></div>` : ''}</td><td class="r">${fmtBRL(x.cont)}${x.n ? `<div class="small">${x.ch.length ? `<button type="button" class="link" data-ctr-foco="${esc(o.t)}|${esc(x.m)}" title="Mostrar estes CT-e na lista abaixo">${INT.format(x.n)} CT-e</button>` : `<span class="muted">${INT.format(x.n)} CT-e</span>`}</div>` : ''}</td><td class="r">${fmtBRL(x.emc)}</td><td class="r">${fmtBRL(x.apr)}</td><td class="r">${fmtBRL(x.rec)}</td><td class="r">${fmtBRL(x.nao)}</td><td class="r">${pc(x.rec, x.cont)}</td><td></td></tr>`).join('') : ''); };
+  const H = AUX.ctHist || [];
+  return `<div class="box">
+    <div class="khead"><h2>Resumo das contestações · todo o histórico</h2>${info('Todas as contestações já enviadas, por transportadora, sem os filtros abaixo. A triar = divergências ainda sem decisão (não entram no contestado). Contestado = valor enviado. Em contestação = sem resposta. Aprovado = aceito pela transportadora, aguardando o abatimento na fatura. Recuperado = conferido na fatura. Não recuperado = negado, aceito depois do envio ou parte não aprovada. Meses anteriores ao início da base vêm do histórico manual. Clique na transportadora para ver por mês (mês de emissão do CT-e), no mês para ver por fatura e no número de CT-e para filtrar a lista abaixo.')}</div>
+    <div class="ctr-k"><div><span>Contestado</span><b>${BRL0.format(tot.cont)}</b></div><div><span>Recuperado</span><b class="ok">${BRL0.format(tot.rec)}</b><small>${pc(tot.rec, tot.cont)} do contestado</small></div><div><span>A receber</span><b class="warn">${BRL0.format(tot.apr + tot.emc)}</b><small>aprovado ${BRL0.format(tot.apr)} · em contestação ${BRL0.format(tot.emc)}</small></div><div><span>Não recuperado</span><b>${BRL0.format(tot.nao)}</b><small>${pc(tot.nao, tot.cont)} do contestado</small></div></div>
+    <div class="legend-st small"><span><i class="sw" style="background:var(--ok)"></i>Recuperado</span><span><i class="sw" style="background:var(--accent)"></i>Aprovado</span><span><i class="sw" style="background:var(--accent-mid)"></i>Em contestação</span><span><i class="sw" style="background:var(--line-strong)"></i>Não recuperado</span></div>
+    <div class="tablebox"><table class="gtable ctr-tab"><thead><tr><th>Transportadora</th><th class="r" title="Divergências ainda sem decisão (contestar ou aceitar). Não entram no contestado.">A triar</th><th class="r">Contestado</th><th class="r">Em contestação</th><th class="r">Aprovado · a abater</th><th class="r">Recuperado</th><th class="r">Não recuperado</th><th class="r">% recuperado</th><th>Observação</th></tr></thead><tbody>
+      ${L.map(linha).join('')}
+      <tr class="tot"><td>Total</td><td class="r">${fmtBRL(tot.tri)}</td><td class="r">${fmtBRL(tot.cont)}</td><td class="r">${fmtBRL(tot.emc)}</td><td class="r">${fmtBRL(tot.apr)}</td><td class="r">${fmtBRL(tot.rec)}</td><td class="r">${fmtBRL(tot.nao)}</td><td class="r">${pc(tot.rec, tot.cont)}</td><td></td></tr>
+    </tbody></table></div>
+    <details class="hist" style="margin-top:4px"><summary>Histórico anterior à base (${INT.format(H.length)} lançamento${H.length === 1 ? '' : 's'} manuais, antes de ${fmtDate(BASE_INI())})</summary>
+      <div style="padding:0 12px 12px">${ed ? '<div class="toolbar" style="margin-bottom:8px"><span class="grow small muted">Valores informados à mão, só para histórico (sem pedidos nem CT-e na base).</span><button type="button" id="ctrHistNovo">Adicionar lançamento</button></div>' : ''}
+      ${H.length ? `<div class="tablebox"><table><thead><tr><th>Transportadora</th><th>Mês</th><th>Fatura / chamado</th><th class="r">CT-e</th><th class="r">Contestado</th><th class="r">Aprovado</th><th class="r">Recuperado</th><th class="r">Não recuperado</th><th>Observação</th></tr></thead><tbody>
+        ${H.slice().sort((a, b) => trNome(a.transp).localeCompare(trNome(b.transp)) || String(a.mes).localeCompare(String(b.mes))).map(h => `<tr class="${ed ? 'click' : ''}" ${ed ? `data-ctr-hist="${esc(h._id)}"` : ''}><td>${esc(trNome(h.transp))}</td><td>${h.mes ? mesTxt(h.mes) : '—'}</td><td>${esc([h.fatura, h.chamado].filter(Boolean).join(' · ') || '—')}</td><td class="r">${h.qtd ? INT.format(h.qtd) : '—'}</td><td class="r">${fmtBRL(ctNum(h.contestado))}</td><td class="r">${fmtBRL(ctNum(h.aprovado))}</td><td class="r">${fmtBRL(ctNum(h.recuperado))}</td><td class="r">${fmtBRL(ctNum(h.naoRec))}</td><td class="small">${esc(h.obs || '')}</td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="small muted">Nenhum lançamento.</div>'}</div></details>
+  </div>`;
+}
+// pop-up do mês: contestações agrupadas por fatura (chamado), como a transportadora trata
+function ctrFatDe(d, y) { const L = d.lote && AUX.ctLotes ? AUX.ctLotes.get(d.lote) : null; return String((L && L.fatura) || (y && y.fat && y.fat.numero) || (d.abatFatura && /\d{4,}/.test(d.abatFatura) ? d.abatFatura.match(/\d{4,}/)[0] : '') || d.pacote || '—'); }
+function openCtrMes(t, m) {
+  const porCh = new Map((CT.vis0 || []).filter(y => y.gFirst !== false).map(y => [y.chave, y]));
+  const G = new Map(); const g = k => G.get(k) || G.set(k, { fat: k, cham: new Set(), pac: new Set(), n: 0, cont: 0, apr: 0, rec: 0, nao: 0, emc: 0, sts: new Set(), man: false, lotes: new Set() }).get(k);
+  for (const d of (AUX.ctst ? AUX.ctst.values() : [])) { if (d.naoEnviado || (d.transp || '') !== t) continue; const y = porCh.get(d.chave);
+    if (!(d.enviadoEm || ['enviada', 'aprovada', 'parcial', 'recuperada', 'negada'].includes(d.status))) continue;
+    const c = String(d.chave || ''); const mm = /^\d{44}$/.test(c) ? '20' + c.slice(2, 4) + '-' + c.slice(4, 6) : ((y && y.emissao) || d.enviadoEm || '').slice(0, 7); if (mm !== m) continue;
+    const o = g(ctrFatDe(d, y)), v = ctNum(d.valor); o.n++; o.cont += v; if (d.chamado) o.cham.add(d.chamado); if (d.pacote) o.pac.add(d.pacote); if (d.lote) o.lotes.add(d.lote); o.sts.add(CT_ST[d.status] ? CT_ST[d.status][0] : d.status);
+    if (d.status === 'aprovada') { const a = Math.min(v, ctNum(d.valorAprov) || v); o.apr += a; o.nao += v - a; } else if (d.status === 'recuperada' || d.status === 'parcial') { const r = ctNum(d.valorRec); o.rec += r; o.nao += Math.max(0, v - r); } else if (d.status === 'negada' || d.status === 'aceito') o.nao += v; else o.emc += v; }
+  for (const o of G.values()) for (const id of o.lotes) { const L = AUX.ctLotes && AUX.ctLotes.get(id); if (L && L.contestadoChamado != null) { const dif = ctNum(L.contestadoChamado) - o.cont; if (Math.abs(dif) > 0.009) { o.cont += dif; o.nao += dif; o.ajCh = dif; } } }
+  for (const h of (AUX.ctHist || [])) { if (h.transp !== t || h.mes !== m) continue; const o = g(h.fatura || 'lançamento manual'); o.man = true; if (h.chamado) o.cham.add(h.chamado); const c = ctNum(h.contestado), r = ctNum(h.recuperado), a = ctNum(h.aprovado), n = ctNum(h.naoRec);
+    o.n += ctNum(h.qtd); o.cont += c; o.rec += r; o.apr += a; o.nao += n; o.emc += Math.max(0, c - r - a - n); if (h.obs) o.obs = h.obs; }
+  const L = [...G.values()].sort((a, b) => a.fat.localeCompare(b.fat, 'pt-BR', { numeric: true })); const S = k => L.reduce((s, o) => s + o[k], 0);
+  openDrawer(`${trNome(t)} · ${mesTxt(m)} · por fatura`, L.length ? `<div class="tablebox"><table class="gtable"><thead><tr><th>Fatura</th><th>Chamado</th><th class="r">CT-e</th><th class="r">Contestado</th><th class="r">Em contestação</th><th class="r">Aprovado</th><th class="r">Recuperado</th><th class="r">Não recuperado</th><th>Situação</th></tr></thead><tbody>
+    ${L.map(o => `<tr><td><b>${esc(o.fat)}</b>${o.man ? ' <span class="chip">manual</span>' : ''}${o.pac.size && !o.pac.has(o.fat) ? `<div class="small muted">${esc([...o.pac].join(', '))}</div>` : ''}</td><td>${esc([...o.cham].join(' · ') || '—')}</td><td class="r">${o.n ? INT.format(o.n) : '—'}</td><td class="r">${fmtBRL(o.cont)}${o.ajCh ? `<div class="small muted" title="Valor contestado no chamado, informado no lançamento do resultado">chamado (CT-e ${fmtBRL(o.cont - o.ajCh)})</div>` : ''}</td><td class="r">${fmtBRL(o.emc)}</td><td class="r">${fmtBRL(o.apr)}</td><td class="r"><b>${fmtBRL(o.rec)}</b></td><td class="r">${fmtBRL(o.nao)}</td><td class="small">${esc([...o.sts].join(', ') || (o.man ? 'manual' : ''))}${o.obs ? `<div class="muted">${esc(o.obs)}</div>` : ''}</td></tr>`).join('')}
+    <tr class="tot"><td>Total</td><td></td><td class="r">${INT.format(S('n'))}</td><td class="r">${fmtBRL(S('cont'))}</td><td class="r">${fmtBRL(S('emc'))}</td><td class="r">${fmtBRL(S('apr'))}</td><td class="r">${fmtBRL(S('rec'))}</td><td class="r">${fmtBRL(S('nao'))}</td><td></td></tr></tbody></table></div>
+    <div class="small muted">Fatura: a informada no lançamento do resultado (rateio) ou a fatura importada do CT-e; sem isso, o pacote da contestação. Mês = emissão do CT-e.</div>` : '<div class="empty"><strong>Sem contestações neste mês</strong></div>', null);
+}
+function openCtrObs(t) {
+  const ob = (AUX.ctObs && AUX.ctObs.get(t)) || {}; const ant = (ob.anteriores || []).slice(0, 10);
+  openDrawer(`Observação · ${trNome(t)}`, `<div class="form"><div class="field wide"><label for="ctrObsTx">Situação das contestações com ${esc(trNome(t))}</label><textarea id="ctrObsTx" rows="4" maxlength="400" placeholder="ex.: abatimento aprovado para a fatura de 16/12 · aguardando">${esc(ob.texto || '')}</textarea><span class="hint">Aparece no resumo para o CEO. A anterior fica no histórico desta transportadora.</span></div></div>
+    ${ant.length ? `<h3 style="margin-top:8px">Anteriores</h3><ul class="small" style="margin:4px 0 0;padding-left:18px">${ant.map(a => `<li>${a.quando ? fmtDate(a.quando.slice(0, 10)) + ' · ' : ''}${esc(a.texto)}</li>`).join('')}</ul>` : ''}`, async () => {
+    const tx = $('#ctrObsTx').value.trim(); if (tx === (ob.texto || '')) return true;
+    const anteriores = ob.texto ? [{ texto: ob.texto, quando: ob.quando || '', quem: ob.quem || null }].concat(ant).slice(0, 20) : ant;
+    const ok = await saveDoc('contestObs', ctId(t), { transp: t, texto: tx, quando: new Date().toISOString(), quem: myId || null, anteriores }, ['alterou a observação das contestações', `${trNome(t)}: ${tx || '(sem observação)'}`]);
+    if (ok) toast('Observação salva.'); return ok;
+  });
+}
+function openCtrHist(id) {
+  const h = id ? (AUX.ctHist || []).find(x => x._id === id) : { transp: '', mes: '' }; if (!h) return;
+  const mesMax = (() => { const [y, m] = BASE_MES().split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`; })();
+  const nf = (idf, lb, v) => numFld(idf, lb, v == null || v === '' ? null : v);
+  openDrawer(id ? 'Editar lançamento do histórico' : 'Novo lançamento do histórico', `<div class="form"><fieldset><legend>Contestação anterior à base</legend>
+    <div class="field"><label for="chT">Transportadora</label><select id="chT"><option value="">Escolha…</option>${[...S.trans.values()].sort((a, b) => a.nome.localeCompare(b.nome)).map(c => `<option value="${esc(c._id)}"${c._id === h.transp ? ' selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></div>
+    <div class="field"><label for="chM">Mês</label><input id="chM" type="month" max="${mesMax}" value="${esc(h.mes || '')}"><span class="hint">Até ${mesTxt(mesMax)}</span></div>
+    ${fld('chF', 'Fatura (opcional)', h.fatura || '')}${fld('chC', 'Chamado / protocolo (opcional)', h.chamado || '')}
+    ${nf('chQ', 'Quantidade de CT-e', h.qtd)}${nf('chV', 'Valor contestado (R$)', h.contestado)}${nf('chA', 'Aprovado · a abater (R$)', h.aprovado)}${nf('chR', 'Recuperado (R$)', h.recuperado)}${nf('chN', 'Não recuperado · encerrado (R$)', h.naoRec)}
+    <div class="field wide"><label for="chO">Observação</label><input id="chO" maxlength="250" value="${esc(h.obs || '')}"></div>
+    ${id ? '<div class="field wide"><button class="link" id="chDel" style="color:var(--bad)">Excluir lançamento</button></div>' : ''}</fieldset></div>`, async () => {
+    const v = k => numOrNull($('#' + k).value); const d = { transp: $('#chT').value, mes: $('#chM').value, fatura: $('#chF').value.trim(), chamado: $('#chC').value.trim(), qtd: v('chQ'), contestado: v('chV') || 0, aprovado: v('chA') || 0, recuperado: v('chR') || 0, naoRec: v('chN') || 0, obs: $('#chO').value.trim() };
+    if (!d.transp || !/^\d{4}-\d{2}$/.test(d.mes)) { toast('Informe a transportadora e o mês.'); return false; }
+    if (d.mes >= BASE_MES()) { toast(`Só meses anteriores ao início da base (${fmtDate(BASE_INI())}). Depois disso vale o que está registrado por CT-e.`); return false; }
+    if (!(d.contestado > 0)) { toast('Informe o valor contestado.'); return false; }
+    if (d.aprovado + d.recuperado + d.naoRec > d.contestado + 0.01) { toast('Aprovado + recuperado + não recuperado passa do contestado.'); return false; }
+    const ok = await saveDoc('contestHist', id || newId('ch'), d, [id ? 'editou lançamento do histórico de contestações' : 'lançou histórico de contestações', `${trNome(d.transp)} · ${mesTxt(d.mes)} · contestado ${fmtBRL(d.contestado)} · recuperado ${fmtBRL(d.recuperado)}${d.obs ? ' · ' + d.obs : ''}`]);
+    if (ok) toast('Lançamento salvo.'); return ok;
+  }, () => { const b = $('#chDel'); if (b) b.addEventListener('click', async e => { e.preventDefault(); try { await db.collection('contestHist').doc(id).delete(); await logHist('contestHist', id, 'excluiu lançamento do histórico de contestações', `${trNome(h.transp)} · ${h.mes} · ${fmtBRL(ctNum(h.contestado))}`); toast('Lançamento excluído.'); closeDrawer(); } catch (err) { toast(errMsg(err)); } }); });
+}
+
+const ctCiclo = t => { const c = S.trans.get(t) || {}; return Number(c.cicloFatDias) > 0 ? Number(c.cicloFatDias) : 35; };
 function renderCT() {
   const el = $('#ct');
   if (!db) { el.innerHTML = `<div class="empty"><strong>${P.bootDone ? 'Base indisponível' : 'Carregando…'}</strong></div>`; return; }
   if (!P.loadedMeta || !AUX.ctesLoaded) { el.innerHTML = '<div class="empty"><strong>Carregando…</strong>Lendo os CT-e da base.</div>'; return; }
   if (!ensureConc()) { el.innerHTML = '<div class="empty"><strong>Calculando…</strong>Conferindo os CT-e com a recotação.</div>'; return; }
-  const todas = ctLinhas();
+  const todas = ctLinhas(); CT.vis0 = todas;
   const yD = y => DT.base === 'cte' || !y.x ? (y.emissao || '') : dtRow(y.x, DT.base);
   dtSync(CT);
   const meses = [...new Set(todas.map(y => yD(y).slice(0, 7)).filter(m => m && m >= BASE_MES()))].sort();
@@ -4953,14 +5077,17 @@ function renderCT() {
   CT.mesesDisp = meses;
   const per = !CT.de && !CT.ate ? 'todo o período' : CT.mes ? mesTxt(CT.mes) : `${fmtDate(CT.de)} a ${fmtDate(CT.ate)}`;
   const q = norm(CT.q);
-  const base = todas.filter(y => (!CT.de || yD(y) >= CT.de) && (!CT.ate || yD(y) <= CT.ate) && (!CT.transps.size || CT.transps.has(y.transp)) && (!CT.tipos.size || y.tipos.some(t => CT.tipos.has(t))) && (!CT.pcts.size || CT.pcts.has(ctPctFx(y))));
-  const rows = base.filter(y => (!CT.sts.size || CT.sts.has(y.st)) && (!q || String(y.nf).includes(q) || String(y.nCT).includes(q) || norm(y.x.r.pedido).includes(q) || (y.fat && norm(y.fat.numero) === q)))
+  const foco = CT.foco || null;
+  const base = todas.filter(y => foco ? foco.ch.has(y.chave) : (!CT.de || yD(y) >= CT.de) && (!CT.ate || yD(y) <= CT.ate) && (!CT.transps.size || CT.transps.has(y.transp)) && (!CT.tipos.size || y.tipos.some(t => CT.tipos.has(t))) && (!CT.pcts.size || CT.pcts.has(ctPctFx(y))));
+  const rows = base.filter(y => (!CT.sts.size || CT.sts.has(y.st)) && (!q || String(y.nf).includes(q) || String(y.nCT).includes(q) || norm(y.x.r.pedido).includes(q) || (y.fat && norm(y.fat.numero) === q) || (y.d && y.d.pacote && norm(y.d.pacote) === q) || (y.d && y.d.abatFatura && norm(y.d.abatFatura).includes(q))))
     .sort((a, b) => (CT_ST[a.st][2] - CT_ST[b.st][2]) || trNome(a.transp).localeCompare(trNome(b.transp)) || b.valor - a.valor);
   CT.vis = rows; CT.sel = new Set([...CT.sel].filter(ch => rows.some(y => y.chave === ch)));
   const S_ = (arr, f) => arr.reduce((s, y) => s + (f(y) || 0), 0);
   const by = st => base.filter(y => y.st === st);
-  const triar = by('triar'), aEnviar = by('contestar'), enviadas = by('enviada'), recs = base.filter(y => y.st === 'recuperada' || y.st === 'parcial'), negadas = by('negada'), aceitos = by('aceito');
-  const contestadoTot = S_(enviadas.concat(recs, negadas), y => y.valorEnviado || y.valor);
+  const triar = by('triar'), aEnviar = by('contestar'), enviadas = by('enviada'), aprovadas = by('aprovada'), recs = base.filter(y => y.st === 'recuperada' || y.st === 'parcial'), negadas = by('negada'), aceitos = by('aceito');
+  const u1 = a => a.filter(y => y.gFirst !== false); // uma vez por CT-e (valores gravados são do CT-e inteiro)
+  const contestadoTot = S_(u1(enviadas.concat(aprovadas, recs, negadas)), y => y.valorEnviado || y.gValor);
+  CT.mudados = u1(enviadas).filter(y => y.valorEnviado && Math.abs(y.valorEnviado - y.gValor) > 0.009);
   const transps = [...new Set(todas.map(y => y.transp))].map(id => [id, trNome(id)]).sort((a, b) => a[1].localeCompare(b[1]));
   // por transportadora: quanto há para enviar
   const porT = new Map(); for (const y of aEnviar) { const o = porT.get(y.transp) || { n: 0, v: 0 }; o.n++; o.v += y.valor; porT.set(y.transp, o); }
@@ -4968,12 +5095,12 @@ function renderCT() {
   const sk = new Map(); for (const y of base.filter(y => y.tipos.includes('cubagem') || y.tipos.includes('pesoMargem'))) for (const it of (y.x.r.itens || [])) { const o = sk.get(it.sku) || { sku: it.sku, n: 0, excesso: 0, dims: it.dims, peso: it.peso }; o.n++; o.excesso += Math.max(0, y.pesoCobr - (y.pesoTax || 0)) / Math.max(1, (y.x.r.itens || []).length); sk.set(it.sku, o); }
   const topSku = [...sk.values()].sort((a, b) => b.n - a.n || b.excesso - a.excesso).slice(0, 10);
   const ed = !readOnly;
-  const chipTipos = y => y.tipos.map(t => `<span class="chip ${t === 'cubagem' || t === 'pesoMargem' ? 'warn' : 'bad'}">${CT_TIPO[t]}</span>`).join(' ') + (y.herdaIda ? ` <span class="chip" title="${esc(`Cobrado com ${y.herdaIda.pct === 100 ? 'o mesmo valor' : y.herdaIda.pct + '% do valor'} do CT-e de ida ${y.herdaIda.nCT} (${fmtBRL(y.herdaIda.valorIda)}); peso cobrado na ida ${fmtNum(y.herdaIda.pesoIda)} kg`)}">Valor da ida · CT-e ${esc(String(y.herdaIda.nCT))}</span>` : '');
+  const chipTipos = y => y.tipos.map(t => `<span class="chip ${t === 'semDiv' ? 'ok' : t === 'cubagem' || t === 'pesoMargem' ? 'warn' : 'bad'}">${CT_TIPO[t]}</span>`).join(' ') + (y.herdaIda ? ` <span class="chip" title="${esc(`Cobrado com ${y.herdaIda.pct === 100 ? 'o mesmo valor' : y.herdaIda.pct + '% do valor'} do CT-e de ida ${y.herdaIda.nCT} (${fmtBRL(y.herdaIda.valorIda)}); peso cobrado na ida ${fmtNum(y.herdaIda.pesoIda)} kg`)}">Valor da ida · CT-e ${esc(String(y.herdaIda.nCT))}</span>` : '');
   const acoes = y => !ed ? '' : y.st === 'triar' ? `<button type="button" class="link" data-ct-dec="contestar" data-ct-ch="${esc(y.chave)}">Contestar</button> · <button type="button" class="link" data-ct-dec="aceito" data-ct-ch="${esc(y.chave)}">Aceitar</button>`
-    : `<button type="button" class="link" data-ct-edit="${esc(y.chave)}">${y.st === 'enviada' ? 'Registrar resposta' : 'Alterar'}</button>`;
+    : `<button type="button" class="link" data-ct-edit="${esc(y.chave)}">${y.st === 'enviada' ? 'Registrar resposta' : y.st === 'aprovada' ? 'Confirmar na fatura' : 'Alterar'}</button>`;
   const fatTxt = y => y.fat ? `${esc(y.fat.numero)}${y.fat.status || y.fat.situacao ? `<div class="small muted">${esc(y.fat.status || y.fat.situacao)}</div>` : ''}` : '<span class="muted">—</span>';
   const pesoTxt = y => (y.tipos.includes('cubagem') || y.tipos.includes('pesoMargem')) ? `${fmtNum(y.pesoCobr)} kg<div class="small muted">tabela ${fmtNum(y.pesoTax)} kg</div>` : `<span class="muted small">${fmtNum(y.pesoCobr)} kg</span>`;
-  const resTxt = y => y.st === 'recuperada' || y.st === 'parcial' ? fmtBRL(y.valorRec) : y.st === 'enviada' ? `<span class="small muted">enviado ${fmtDate((y.d.enviadoEm || '').slice(0, 10))}</span>` : y.d.motivo ? `<span class="small muted" title="${esc(y.d.motivo)}">${esc(String(y.d.motivo).slice(0, 40))}</span>` : '';
+  const resTxt = y => y.st === 'aprovada' ? `${fmtBRL(ctNum(y.d.valorAprov) || y.valorEnviado || y.gValor)}<div class="small muted">aprovado ${fmtDate((y.d.aprovadoEm || '').slice(0, 10))}${y.d.abatFatura ? ' · ' + esc(y.d.abatFatura) : ''}${y.d.lote ? ' · rateado' : ''}</div>` : y.st === 'recuperada' || y.st === 'parcial' ? fmtBRL(y.valorRec) + (y.d.lote ? '<div class="small muted">rateado</div>' : '') : y.st === 'enviada' ? `<span class="small muted">enviado ${fmtDate((y.d.enviadoEm || '').slice(0, 10))}</span>` : y.d.motivo ? `<span class="small muted" title="${esc(y.d.motivo)}">${esc(String(y.d.motivo).slice(0, 40))}</span>` : '';
   const todosSel = rows.length && rows.every(y => CT.sel.has(y.chave));
   el.innerHTML = `
   <div class="vg-head"><div class="ph"><h2>Contestações · ${esc(per)} · <span class="muted" style="font-weight:400">${DT_POR[DT.base]}</span></h2>${info('CT-e com cobrado a mais (valor acima da recotação mais a tolerância) ou peso cobrado acima do peso taxado pela NF e pelas medidas dos SKUs. Fluxo: triar (contestar ou aceitar) › gerar a contestação por transportadora (planilha padrão Sanbox) › registrar a resposta. O valor recuperado entra na Conciliação e na Visão geral pelo CT-e (competência). Período pela emissão do CT-e.')}</div></div>
@@ -4987,18 +5114,24 @@ function renderCT() {
       ${multiSel('ctPct', '% a mais sobre a recotação', Object.entries(CT_PCT), CT.pcts)}
     </div>
   </section>
-  <div class="kpis">
+  ${ctResumoHTML(todas)}
+  <div class="kpis k5">
     ${kpiCard({ lbl: 'A triar', val: BRL0.format(S_(triar, y => y.valor)), sub: `${INT.format(triar.length)} CT-e · decidir contestar ou aceitar`, cls: triar.length ? 'warn' : '', inf: 'Diferença (CT-e − recotação) dos CT-e ainda sem decisão. Na cubagem sem cobrado a mais, a diferença pode ser zero: confira o peso.' })}
     ${kpiCard({ lbl: 'A enviar', val: BRL0.format(S_(aEnviar, y => y.valor)), sub: `${INT.format(aEnviar.length)} CT-e marcados para contestar`, cls: aEnviar.length ? 'hl' : '', inf: 'CT-e marcados para contestar que ainda não saíram numa planilha de contestação.' })}
-    ${kpiCard({ lbl: 'Em contestação', val: BRL0.format(S_(enviadas, y => y.valorEnviado || y.valor)), sub: `${INT.format(enviadas.length)} CT-e aguardando resposta`, inf: 'Enviados à transportadora, sem resposta registrada.' })}
-    ${kpiCard({ lbl: 'Recuperado', val: BRL0.format(S_(recs, y => y.valorRec)), sub: `${pctFmt(contestadoTot ? 100 * S_(recs, y => y.valorRec) / contestadoTot : null)} do contestado · negado ${BRL0.format(S_(negadas, y => y.valorEnviado || y.valor))} · aceito ${BRL0.format(S_(aceitos, y => y.valor))}`, cls: recs.length ? 'ok' : '', inf: 'Valor que a transportadora reconheceu (desconto na fatura, crédito ou ressarcimento). Percentual sobre o total já enviado. Aceito = diferença que a Sanbox decidiu não contestar.' })}
+    ${(() => { const atual = S_(enviadas, y => y.valor), env = S_(u1(enviadas), y => y.valorEnviado || y.gValor), mud = CT.mudados.length;
+      return kpiCard({ lbl: 'Em contestação', val: BRL0.format(atual), sub: `${INT.format(enviadas.length)} CT-e aguardando resposta${mud ? ` · enviado ${BRL0.format(env)} (${INT.format(mud)} recalculado${mud > 1 ? 's' : ''})` : ''}`, cls: mud ? 'warn' : '', inf: 'Diferença recalculada pela tabela vigente na emissão de cada CT-e (inclui versões de tabela cadastradas depois do envio, como a da Alfa de 17/11/2026). Quando o valor mudou desde o envio, o valor enviado aparece embaixo e em cada linha.' }); })()}
+    ${(() => { const venc = u1(aprovadas).filter(y => y.d.aprovadoEm && dias(y.d.aprovadoEm.slice(0, 10), todayISO()) > ctCiclo(y.transp)).length;
+      return kpiCard({ lbl: 'Aprovado · a abater', val: BRL0.format(S_(u1(aprovadas), y => ctNum(y.d.valorAprov) || y.valorEnviado || y.gValor)), sub: `${INT.format(u1(aprovadas).length)} CT-e aceitos, aguardando a fatura${venc ? ` · <b>${INT.format(venc)} além do ciclo de faturamento</b>` : ''}`, cls: venc ? 'warn' : aprovadas.length ? 'hl' : '', inf: 'A transportadora aceitou a contestação (integral ou parcial) e vai abater numa fatura. Quando conferir o abatimento na fatura, mude para Recuperado. Alerta: aprovação há mais tempo que o ciclo de faturamento da transportadora (padrão 35 dias).' }); })()}
+    ${kpiCard({ lbl: 'Recuperado', val: BRL0.format(S_(u1(recs), y => y.valorRec)), sub: `${pctFmt(contestadoTot ? 100 * S_(u1(recs), y => y.valorRec) / contestadoTot : null)} do contestado · negado ${BRL0.format(S_(u1(negadas), y => y.valorEnviado || y.gValor))} · aceito ${BRL0.format(S_(aceitos, y => y.valor))}`, cls: recs.length ? 'ok' : '', inf: 'Valor que a transportadora reconheceu (desconto na fatura, crédito ou ressarcimento). Percentual sobre o total já enviado. Aceito = diferença que a Sanbox decidiu não contestar.' })}
   </div>
+  ${CT.mudados.length ? `<div class="callout warn small" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="grow" style="flex:1 1 280px">${INT.format(CT.mudados.length)} CT-e em contestação mudaram de valor com a tabela vigente: enviado ${fmtBRL(S_(CT.mudados, y => y.valorEnviado))} → atual ${fmtBRL(S_(CT.mudados, y => y.gValor))}.</span>${ed ? '<button type="button" class="primary" id="ctAtuEnv">Atualizar valor enviado</button>' : ''}</div>` : ''}
   ${porT.size ? `<div class="box"><h3 style="margin:0 0 8px">Gerar contestação · padrão Sanbox</h3><div class="ct-gen">${[...porT].sort((a, b) => b[1].v - a[1].v).map(([t, o]) => `<div class="ct-gen-i"><b>${esc(trNome(t))}</b><span class="small muted">${INT.format(o.n)} CT-e · ${fmtBRL(o.v)}</span>${ed ? `<button type="button" class="primary" data-ct-gerar="${esc(t)}">Gerar planilha</button>` : ''}</div>`).join('')}</div><div class="small muted" style="margin-top:6px">A planilha (.xlsx) traz um resumo e uma linha por CT-e com chave, NF, valor cobrado, valor pela tabela, diferença, motivo, pesos e componentes; na cubagem, as medidas dos SKUs. Depois do download, os CT-e passam para "Em contestação".</div></div>` : ''}
   <div class="box">
-    <div class="filters"><input class="grow" type="search" id="ctQ" value="${esc(CT.q)}" placeholder="Buscar NF, CT-e, pedido ou nº da fatura" aria-label="Buscar"></div>
-    <div class="pager" style="margin:0 0 8px"><span>${INT.format(rows.length)} CT-e · diferença ${fmtBRL(S_(rows, y => y.valor))}</span><span style="display:inline-flex;gap:8px;flex-wrap:wrap">${ed && CT.sel.size ? `<span class="small">${INT.format(CT.sel.size)} selecionado(s):</span><button type="button" class="primary" id="ctLoteSt">Alterar situação</button>` : ''}<button id="ctExport">Exportar CSV</button></span></div>
+    ${foco ? `<div class="callout small" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span class="grow" style="flex:1 1 260px">Filtro do resumo: <b>${esc(trNome(foco.t))}${foco.tri ? ' · a triar' : ''}${foco.m ? ' · ' + esc(mesTxt(foco.m)) : ' · todo o histórico'}</b> · ${INT.format(new Set(base.map(y => y.chave)).size)} de ${INT.format(foco.ch.size)} CT-e na lista${new Set(base.map(y => y.chave)).size < foco.ch.size ? ' (os demais foram substituídos ou anulados e saíram da conciliação)' : ''}. Os filtros de período, situação e divergência acima ficam sem efeito.</span><button type="button" class="link" id="ctFocoX">Limpar filtro do resumo</button></div>` : ''}
+    <div class="filters"><input class="grow" type="search" id="ctQ" value="${esc(CT.q)}" placeholder="Buscar NF, CT-e, pedido, nº da fatura ou pacote (CONT-…)" aria-label="Buscar"></div>
+    <div class="pager" style="margin:0 0 8px"><span>${INT.format(rows.length)} CT-e · diferença ${fmtBRL(S_(rows, y => y.valor))}</span><span style="display:inline-flex;gap:8px;flex-wrap:wrap">${ed && CT.sel.size ? `<span class="small">${INT.format(CT.sel.size)} selecionado(s):</span><button type="button" class="primary" id="ctLoteSt">Alterar situação / lançar resultado</button>` : ''}<button id="ctExport">Exportar CSV</button></span></div>
     ${rows.length ? `<div class="tablebox cc-scroll"><table class="ptable cctab"><thead><tr>${ed ? `<th><input type="checkbox" id="ctSelAll" aria-label="Selecionar todos"${todosSel ? ' checked' : ''}></th>` : ''}<th>Situação</th><th>Transportadora</th><th>CT-e</th><th class="r">NF</th><th>Divergência</th><th class="r">Valor CT-e</th><th class="r">Recotação</th><th class="r">Diferença</th><th class="r" title="Cobrado a mais ÷ recotação (valor esperado)">% a mais</th><th class="r">Peso cobrado</th><th>Fatura</th><th>Resultado / motivo</th><th>Ação</th></tr></thead><tbody>
-      ${rows.map(y => `<tr>${ed ? `<td><input type="checkbox" data-ct-sel="${esc(y.chave)}"${CT.sel.has(y.chave) ? ' checked' : ''} aria-label="Selecionar CT-e ${esc(y.nCT)}"></td>` : ''}<td><span class="chip ${CT_ST[y.st][1]}">${CT_ST[y.st][0]}</span></td><td>${esc(trNome(y.transp))}</td><td>${esc(y.nCT)}${y.l.tipo !== 'normal' ? ` <span class="chip acc">${TIPO_LINHA[y.l.tipo]}</span>` : ''}<div class="small muted">${fmtDate(y.emissao)}</div></td><td class="r"><button type="button" class="link" data-ct-nf="${esc(String(y.nf))}">${esc(String(y.nf))}</button></td><td>${chipTipos(y)}</td><td class="r">${fmtBRL(y.valorCte)}</td><td class="r">${y.esperado != null ? fmtBRL(y.esperado) : '—'}${y.fonte === 'manual' ? '<div class="small"><span class="chip acc">manual</span></div>' : y.fonte === 'fatura' ? `<div class="small muted">${y.tipos.includes('fatValor') ? 'valor do XML' : 'não deveria cobrar'}</div>` : ''}</td><td class="r"><b${y.valor > 0 ? ' style="color:var(--bad)"' : ''}>${fmtBRL(y.valor)}</b></td>${(() => { const pc = ctPct(y); return pc == null ? `<td class="r" data-sort="99999"><span class="small muted">${y.esperado === 0 ? 'integral' : '—'}</span></td>` : `<td class="r" data-sort="${pc}">${pctFmt(pc)}</td>`; })()}<td class="r">${pesoTxt(y)}</td><td>${fatTxt(y)}</td><td>${resTxt(y)}</td><td class="ed-only nowrap">${acoes(y)}</td></tr>`).join('')}
+      ${rows.map(y => `<tr>${ed ? `<td><input type="checkbox" data-ct-sel="${esc(y.chave)}"${CT.sel.has(y.chave) ? ' checked' : ''} aria-label="Selecionar CT-e ${esc(y.nCT)}"></td>` : ''}<td><span class="chip ${CT_ST[y.st][1]}">${CT_ST[y.st][0]}</span></td><td>${esc(trNome(y.transp))}</td><td>${esc(y.nCT)}${y.l.tipo !== 'normal' ? ` <span class="chip acc">${TIPO_LINHA[y.l.tipo]}</span>` : ''}<div class="small muted">${fmtDate(y.emissao)}</div></td><td class="r"><button type="button" class="link" data-ct-nf="${esc(String(y.nf))}">${esc(String(y.nf))}</button></td><td>${chipTipos(y)}</td><td class="r">${fmtBRL(y.valorCte)}</td><td class="r">${y.esperado != null ? fmtBRL(y.esperado) : '—'}${y.fonte === 'manual' ? '<div class="small"><span class="chip acc">manual</span></div>' : y.fonte === 'fatura' ? `<div class="small muted">${y.tipos.includes('fatValor') ? 'valor do XML' : 'não deveria cobrar'}</div>` : ''}</td><td class="r"><b${y.valor > 0 ? ' style="color:var(--bad)"' : ''}>${fmtBRL(y.valor)}</b>${y.gN > 1 && y.gFirst ? `<div class="small muted" title="CT-e com ${y.gN} NFs: diferença do CT-e inteiro">CT-e ${fmtBRL(y.gValor)}</div>` : ''}${y.gFirst !== false && y.valorEnviado && Math.abs(y.valorEnviado - y.gValor) > 0.009 ? `<div class="small muted" title="Valor da diferença no envio da contestação${y.d.pacote ? ' (' + esc(y.d.pacote) + ')' : ''}; o atual usa a tabela vigente">enviado ${fmtBRL(y.valorEnviado)}</div>` : ''}</td>${(() => { const pc = ctPct(y); return pc == null ? `<td class="r" data-sort="99999"><span class="small muted">${y.esperado === 0 ? 'integral' : '—'}</span></td>` : `<td class="r" data-sort="${pc}">${pctFmt(pc)}</td>`; })()}<td class="r">${pesoTxt(y)}</td><td>${fatTxt(y)}</td><td>${resTxt(y)}</td><td class="ed-only nowrap">${acoes(y)}</td></tr>`).join('')}
     </tbody></table></div>` : '<div class="empty"><strong>Nenhum CT-e no filtro</strong>Mude o período, a situação ou a transportadora.</div>'}
   </div>
   ${topSku.length ? `<div class="box"><h3 style="margin:0 0 4px">SKUs mais frequentes na cubagem divergente</h3><div class="small muted" style="margin-bottom:8px">Antes de contestar a cubagem, confira se as medidas e o peso do cadastro estão certos: se o erro for do cadastro, a cobrança da transportadora pode estar correta.</div><div class="tablebox"><table class="ptable"><thead><tr><th>SKU</th><th class="r">CT-e</th><th>Medidas no cadastro (A × L × C cm)</th><th class="r">Peso no cadastro</th><th class="r">Excesso médio cobrado</th></tr></thead><tbody>${topSku.map(s => `<tr><td><b>${esc(s.sku)}</b></td><td class="r">${INT.format(s.n)}</td><td>${esc(s.dims || '—')}</td><td class="r">${fmtNum(s.peso)} kg</td><td class="r">${fmtNum(Math.round(s.excesso / s.n * 10) / 10)} kg</td></tr>`).join('')}</tbody></table></div></div>` : ''}
@@ -5009,8 +5142,11 @@ async function ctSalvar(chaves, dados, hist) {
   for (const ch of chaves) {
     const y = CT.vis.find(z => z.chave === ch) || ctLinhas().find(z => z.chave === ch); if (!y) continue;
     const ant = ctDoc(ch) || {};
-    const doc = Object.assign({ chave: ch, nCT: String(y.nCT), nf: Number(y.nf) || String(y.nf), transp: y.transp, tipos: y.tipos, valorCte: Math.round(y.valorCte * 100) / 100, esperado: y.esperado == null ? null : Math.round(y.esperado * 100) / 100, valor: Math.round(y.valor * 100) / 100,
-      status: ant.status || 'triar', motivo: ant.motivo || '', valorRec: ant.valorRec ?? null, enviadoEm: ant.enviadoEm || '', pacote: ant.pacote || '', respostaEm: ant.respostaEm || '', obs: ant.obs || '' }, dados);
+    // mantém os campos já gravados (aprovação, fatura do abatimento, rateio…); depois do envio o valor contestado não muda sozinho
+    const env = ant.enviadoEm && ant.valor != null && !['triar', 'contestar'].includes((dados || {}).status || ant.status);
+    const doc = Object.assign({}, ant, { chave: ch, nCT: String(y.nCT), nf: Number(y.nf) || String(y.nf), transp: y.transp, tipos: y.tipos, valorCte: Math.round((y.gCte ?? y.valorCte) * 100) / 100, esperado: (y.gEsp ?? y.esperado) == null ? null : Math.round((y.gEsp ?? y.esperado) * 100) / 100, valor: Math.round((y.gValor ?? y.valor) * 100) / 100,
+      status: ant.status || 'triar', motivo: ant.motivo || '', valorRec: ant.valorRec ?? null, enviadoEm: ant.enviadoEm || '', pacote: ant.pacote || '', respostaEm: ant.respostaEm || '', obs: ant.obs || '' }, env ? { valor: ant.valor, esperado: ant.esperado ?? null, valorCte: ant.valorCte ?? null } : {}, dados);
+    delete doc._id; if (doc.status !== 'aprovada' && !['recuperada', 'parcial'].includes(doc.status)) { delete doc.valorAprov; }
     if (await saveDoc('contestacoes', ctId(ch), doc)) ok++; else break;
   }
   if (ok && hist) await logHist('contestacoes', chaves.length === 1 ? chaves[0] : `${chaves.length} CT-e`, hist[0], hist[1]);
@@ -5034,57 +5170,91 @@ function openCtDecisao(chaves, status) {
 /* alteração em massa: escolhe a situação; motivo obrigatório em "Aceito" e "Negado" (o mesmo texto vai para todos os CT-e selecionados) */
 const CT_OBRIG = new Set(['aceito', 'negada']);
 function openCtLote(chaves) {
-  const ys = chaves.map(ch => CT.vis.find(z => z.chave === ch)).filter(Boolean); if (!ys.length) return;
-  const tot = ys.reduce((s, y) => s + y.valor, 0);
+  // uma linha por CT-e (CT-e com várias NFs: valores do CT-e inteiro)
+  const vis = new Map(); for (const ch of chaves) { const y = CT.vis.find(z => z.chave === ch); if (y && !vis.has(ch)) vis.set(ch, y); }
+  const ys = [...vis.values()]; if (!ys.length) return;
+  const base = y => y.valorEnviado || y.gValor || y.valor || 0; // valor contestado do CT-e
+  const tot = ys.reduce((s, y) => s + base(y), 0);
   const atuais = [...new Set(ys.map(y => (y.d && CT_ST[y.d.status]) ? y.d.status : 'triar'))];
-  const opts = ['triar', 'contestar', 'enviada', 'recuperada', 'parcial', 'negada', 'aceito'];
-  const ajuda = { triar: 'Volta para a triagem: a decisão anterior é desfeita.', contestar: 'Marca para contestar. Os CT-e entram na próxima planilha de contestação da transportadora.', enviada: 'Contestação já enviada à transportadora, aguardando resposta (data de envio = hoje, se ainda não houver).', recuperada: 'Recuperado o valor total: o valor recuperado de cada CT-e é a diferença dele (CT-e − recotação).', parcial: 'Recuperado só uma parte: informe o % da diferença recuperado, aplicado a cada CT-e.', negada: 'A transportadora negou a contestação. O valor fica como custo.', aceito: 'Cobrança aceita, sem contestar. O valor fica como custo.' };
+  const opts = ['triar', 'contestar', 'enviada', 'aprovada', 'recuperada', 'parcial', 'negada', 'aceito'];
+  const ajuda = { triar: 'Volta para a triagem: a decisão anterior é desfeita.', contestar: 'Marca para contestar. Os CT-e entram na próxima planilha de contestação da transportadora.', enviada: 'Contestação já enviada à transportadora, aguardando resposta (data de envio = hoje, se ainda não houver).',
+    aprovada: 'A transportadora aceitou e vai abater numa fatura. Sem valor total: aprovado integral (o valor contestado de cada CT-e). Com valor total: o painel rateia entre os CT-e na proporção do valor contestado de cada um.',
+    recuperada: 'Abatimento conferido na fatura. Sem valor total: recupera o aprovado (ou o contestado) de cada CT-e. Com valor total: o painel rateia entre os CT-e; quem receber menos que o contestado fica como Recuperado parcial.',
+    parcial: 'Recuperado só uma parte: informe o valor total recuperado (rateado entre os CT-e) ou o % aplicado a cada CT-e.', negada: 'A transportadora negou a contestação. O valor fica como custo.', aceito: 'Cobrança aceita, sem contestar. O valor fica como custo.' };
   openDrawer(`Alterar situação · ${ys.length} CT-e`, `
-    <p class="small">${ys.length} CT-e de ${esc([...new Set(ys.map(y => trNome(y.transp)))].join(', '))} · diferença ${fmtBRL(tot)}<br><span class="muted">Situação atual: ${esc(atuais.map(k => CT_ST[k][0]).join(', '))}</span></p>
+    <p class="small">${ys.length} CT-e de ${esc([...new Set(ys.map(y => trNome(y.transp)))].join(', '))} · contestado ${fmtBRL(tot)}${[...new Set(ys.map(y => y.d && y.d.pacote).filter(Boolean))].length ? ` · pacote ${esc([...new Set(ys.map(y => y.d && y.d.pacote).filter(Boolean))].join(', '))}` : ''}<br><span class="muted">Situação atual: ${esc(atuais.map(k => CT_ST[k][0]).join(', '))}</span></p>
     <label class="field" style="margin-top:8px"><span class="small muted">Nova situação</span><select id="ctLoteSel">${opts.map(k => `<option value="${k}">${CT_ST[k][0]}</option>`).join('')}</select></label>
     <p class="small muted" id="ctLoteAj" style="margin:6px 0 0">${ajuda.triar}</p>
-    <label class="field" id="ctLotePctF" style="margin-top:8px;display:none"><span class="small muted">% da diferença recuperado (obrigatório)</span><input type="text" inputmode="decimal" id="ctLotePct" placeholder="ex.: 50"></label>
+    <div id="ctLoteVal" style="display:none">
+      <label class="field" style="margin-top:8px"><span class="small muted" id="ctLoteTotL">Valor total (R$) · opcional, rateado entre os CT-e</span><input type="text" inputmode="decimal" id="ctLoteTot" placeholder="ex.: 180,55"></label>
+      <label class="field" id="ctLotePctF" style="margin-top:8px;display:none"><span class="small muted">ou % do contestado recuperado em cada CT-e</span><input type="text" inputmode="decimal" id="ctLotePct" placeholder="ex.: 50"></label>
+      <div class="dp-row" style="margin-top:8px"><label class="field"><span class="small muted">Fatura do abatimento</span><input type="text" id="ctLoteFat" maxlength="60" placeholder="ex.: 947689 · fatura de 16/12"></label><label class="field"><span class="small muted">Chamado / protocolo</span><input type="text" id="ctLoteCham" maxlength="60"></label></div>
+      <label class="field" style="margin-top:8px"><span class="small muted">Valor contestado no chamado (R$) · opcional, quando difere da soma dos CT-e (${fmtBRL(tot)})</span><input type="text" inputmode="decimal" id="ctLoteVCh" placeholder="ex.: 996,60"></label>
+      <div class="small muted" id="ctLotePrev" style="margin-top:6px"></div>
+    </div>
     <label class="field" style="margin-top:8px"><span class="small muted" id="ctLoteMotL">Observação (opcional)</span><input type="text" id="ctLoteMot" maxlength="200" placeholder="o mesmo texto vai para todos os CT-e selecionados"></label>`,
     async () => {
-      const st = $('#ctLoteSel').value, m = $('#ctLoteMot').value.trim(); let pct = null;
+      const st = $('#ctLoteSel').value, m = $('#ctLoteMot').value.trim();
       if (CT_OBRIG.has(st) && !m) { toast('Informe o motivo.'); $('#ctLoteMot').focus(); return; }
-      if (st === 'parcial') { pct = parseNum($('#ctLotePct').value); if (!(pct > 0 && pct < 100)) { toast('Informe o % recuperado (entre 0 e 100).'); $('#ctLotePct').focus(); return; } }
+      const totInf = ['aprovada', 'recuperada', 'parcial'].includes(st) ? parseNum($('#ctLoteTot').value) : null;
+      const pct = st === 'parcial' && !(totInf > 0) ? parseNum($('#ctLotePct').value) : null;
+      if (st === 'parcial' && !(totInf > 0) && !(pct > 0 && pct < 100)) { toast('Informe o valor total recuperado ou o % (entre 0 e 100).'); $('#ctLoteTot').focus(); return; }
+      if (totInf != null && totInf > tot + 0.01) { toast(`O valor total passa do contestado (${fmtBRL(tot)}).`); $('#ctLoteTot').focus(); return; }
+      const fat = ($('#ctLoteFat') || {}).value ? $('#ctLoteFat').value.trim() : '', cham = ($('#ctLoteCham') || {}).value ? $('#ctLoteCham').value.trim() : '';
+      // rateio proporcional ao valor contestado, arredondado em centavos com o resto no maior CT-e
+      const parte = new Map();
+      if (totInf > 0) { let soma = 0; ys.forEach(y => { const v = Math.floor(totInf * base(y) / tot * 100) / 100; parte.set(y.chave, v); soma += v; });
+        const big = ys.slice().sort((a, b) => base(b) - base(a))[0]; parte.set(big.chave, Math.round((parte.get(big.chave) + totInf - soma) * 100) / 100); }
+      const vCh = parseNum(($('#ctLoteVCh') || {}).value || ''); const lote = totInf > 0 || vCh > 0 ? newId('lt') : '';
       const agora = new Date().toISOString(); let ok = 0;
       for (const y of ys) {
-        const d = y.d || {};
-        const dados = { status: st, obs: st === 'aceito' ? (d.obs || '') : (m || (st === 'triar' ? '' : d.obs || '')), motivo: st === 'aceito' ? m : '',
-          valorRec: st === 'recuperada' ? Math.round(y.valor * 100) / 100 : st === 'parcial' ? Math.round(y.valor * pct) / 100 : null };
-        if (st === 'enviada' && !d.enviadoEm) dados.enviadoEm = agora;
-        if (['recuperada', 'parcial', 'negada'].includes(st)) dados.respostaEm = d.respostaEm && d.status === st ? d.respostaEm : agora;
+        const d = y.d || {}, b = base(y), r2 = v => Math.round(v * 100) / 100;
+        let stY = st; const dados = { obs: st === 'aceito' ? (d.obs || '') : (m || (st === 'triar' ? '' : d.obs || '')), motivo: st === 'aceito' ? m : '' };
+        if (st === 'aprovada') Object.assign(dados, { valorAprov: r2(parte.has(y.chave) ? parte.get(y.chave) : b), aprovadoEm: d.status === 'aprovada' && d.aprovadoEm ? d.aprovadoEm : agora, abatFatura: fat || d.abatFatura || '' });
+        if (st === 'recuperada' || st === 'parcial') { const v = parte.has(y.chave) ? parte.get(y.chave) : st === 'parcial' ? b * pct / 100 : (ctNum(d.valorAprov) || b);
+          stY = v < b - 0.005 ? 'parcial' : 'recuperada'; Object.assign(dados, { valorRec: r2(v), abatFatura: fat || d.abatFatura || '' }); }
+        else if (st !== 'aprovada') dados.valorRec = null;
+        dados.status = stY;
+        if (lote) Object.assign(dados, { lote, chamado: cham || d.chamado || '' }); else if (cham) dados.chamado = cham;
+        if (stY === 'enviada' && !d.enviadoEm) dados.enviadoEm = agora;
+        if (['recuperada', 'parcial', 'negada'].includes(stY)) dados.respostaEm = d.respostaEm && d.status === stY ? d.respostaEm : agora;
         if (st === 'triar') Object.assign(dados, { respostaEm: '', valorRec: null });
         ok += await ctSalvar([y.chave], dados, null);
       }
-      if (ok) await logHist('contestacoes', `${ok} CT-e`, 'alterou a situação em massa', `${CT_ST[st][0]} · ${ok} CT-e · diferença ${fmtBRL(tot)}${pct ? ` · ${pct}% recuperado` : ''}${m ? ' · ' + m : ''}`);
+      if (lote && ok) await saveDoc('contestLotes', lote, { lote, situacao: st, transps: [...new Set(ys.map(y => y.transp))], valorTotal: totInf, contestado: Math.round(tot * 100) / 100, contestadoChamado: vCh > 0 ? Math.round(vCh * 100) / 100 : null, fatura: fat, chamado: cham, obs: m, chaves: ys.map(y => y.chave), partes: ys.map(y => [y.chave, parte.get(y.chave)]), quando: agora, quem: myId || null });
+      if (ok) await logHist('contestacoes', lote || `${ok} CT-e`, totInf > 0 ? 'lançou resultado com rateio' : 'alterou a situação em massa', `${CT_ST[st][0]} · ${ok} CT-e · contestado ${fmtBRL(tot)}${totInf > 0 ? ` · total ${fmtBRL(totInf)} rateado` : ''}${pct ? ` · ${pct}% recuperado` : ''}${fat ? ' · fatura ' + fat : ''}${cham ? ' · chamado ' + cham : ''}${m ? ' · ' + m : ''}`);
       if (ok) { toast(`${ok} CT-e atualizado(s) para "${CT_ST[st][0]}".`); CT.sel.clear(); closeDrawer(); render(); }
     }, () => {
-      const upd = () => { const st = $('#ctLoteSel').value; $('#ctLoteAj').textContent = ajuda[st]; $('#ctLotePctF').style.display = st === 'parcial' ? '' : 'none'; $('#ctLoteMotL').textContent = CT_OBRIG.has(st) ? (st === 'aceito' ? 'Motivo para não contestar (obrigatório)' : 'Motivo da negativa / resposta da transportadora (obrigatório)') : st === 'contestar' ? 'Observação (opcional; vai na planilha de contestação)' : 'Observação (opcional)'; };
-      $('#ctLoteSel').addEventListener('change', upd); upd();
+      const prev = () => { const v = parseNum($('#ctLoteTot').value); $('#ctLotePrev').textContent = v > 0 ? `Rateio: ${fmtBRL(v)} de ${fmtBRL(tot)} contestados (${pctFmt(100 * v / tot)} em cada CT-e)${v > tot + 0.01 ? ' · passa do contestado' : ''}.` : ''; };
+      const upd = () => { const st = $('#ctLoteSel').value; $('#ctLoteAj').textContent = ajuda[st]; const val = ['aprovada', 'recuperada', 'parcial'].includes(st); $('#ctLoteVal').style.display = val ? '' : 'none'; $('#ctLotePctF').style.display = st === 'parcial' ? '' : 'none';
+        $('#ctLoteTotL').textContent = st === 'aprovada' ? 'Valor total aprovado (R$) · opcional, rateado entre os CT-e' : 'Valor total recuperado (R$) · opcional, rateado entre os CT-e';
+        $('#ctLoteMotL').textContent = CT_OBRIG.has(st) ? (st === 'aceito' ? 'Motivo para não contestar (obrigatório)' : 'Motivo da negativa / resposta da transportadora (obrigatório)') : 'Observação (opcional)'; prev(); };
+      $('#ctLoteSel').addEventListener('change', upd); $('#ctLoteTot').addEventListener('input', prev); upd();
     });
 }
 function openCtEdit(ch) {
   const y = CT.vis.find(z => z.chave === ch); if (!y) return;
   const d = y.d || {};
-  const opts = ['contestar', 'enviada', 'recuperada', 'parcial', 'negada', 'aceito', 'triar'];
+  const opts = ['contestar', 'enviada', 'aprovada', 'recuperada', 'parcial', 'negada', 'aceito', 'triar'];
+  const vEnv = y.valorEnviado || y.gValor || y.valor;
   openDrawer(`Contestação · CT-e ${y.nCT}`, `
     <dl class="kv"><dt>Transportadora</dt><dd>${esc(trNome(y.transp))}</dd><dt>NF</dt><dd>${esc(String(y.nf))}</dd><dt>Divergência</dt><dd>${esc(ctMotivoTxt(y))}</dd><dt>Diferença</dt><dd>${fmtBRL(y.valor)}${y.valorEnviado && Math.abs(y.valorEnviado - y.valor) > 0.009 ? ` <span class="small muted">(enviado ${fmtBRL(y.valorEnviado)})</span>` : ''}</dd>${d.enviadoEm ? `<dt>Enviado em</dt><dd>${fmtDate(d.enviadoEm.slice(0, 10))}${d.pacote ? ' · ' + esc(d.pacote) : ''}</dd>` : ''}${y.fat ? `<dt>Fatura</dt><dd>${esc(y.fat.numero)} ${esc(y.fat.status || y.fat.situacao || '')}</dd>` : ''}</dl>
     <label class="field" style="margin-top:10px"><span class="small muted">Situação</span><select id="ctStSel">${opts.map(k => `<option value="${k}"${(CT_ST[d.status] ? d.status : 'triar') === k ? ' selected' : ''}>${CT_ST[k][0]}</option>`).join('')}</select></label>
-    <label class="field" style="margin-top:8px"><span class="small muted">Valor recuperado (R$) · recuperado ou parcial</span><input type="text" inputmode="decimal" id="ctRec" value="${d.valorRec != null ? esc(String(d.valorRec).replace('.', ',')) : ''}" placeholder="R$"></label>
+    <div id="ctAprF" style="margin-top:8px;display:none"><label class="field"><span class="small muted">Valor aprovado (R$) · integral = ${fmtBRL(vEnv)}</span><input type="text" inputmode="decimal" id="ctApr" value="${esc(String(d.valorAprov ?? Math.round(vEnv * 100) / 100).replace('.', ','))}"></label>
+      <label class="field" style="margin-top:8px"><span class="small muted">Abatimento em (fatura ou período)</span><input type="text" id="ctAbat" maxlength="80" value="${esc(d.abatFatura || '')}" placeholder="ex.: fatura de 16/12; próxima fatura"></label></div>
+    <label class="field" id="ctRecF" style="margin-top:8px"><span class="small muted">Valor recuperado (R$) · recuperado ou parcial</span><input type="text" inputmode="decimal" id="ctRec" value="${d.valorRec != null ? esc(String(d.valorRec).replace('.', ',')) : d.valorAprov != null ? esc(String(d.valorAprov).replace('.', ',')) : ''}" placeholder="R$"></label>
     <label class="field" style="margin-top:8px"><span class="small muted">Motivo / resposta da transportadora</span><input type="text" id="ctObs" maxlength="200" value="${esc(d.status === 'aceito' ? d.motivo || '' : d.obs || '')}" placeholder="ex.: crédito na fatura 4890; negado: peso aferido na balança"></label>`,
     async () => {
       const st = $('#ctStSel').value; const rt = $('#ctRec').value.trim(); const vr = rt ? parseNum(rt) : null; const ob = $('#ctObs').value.trim();
       if ((st === 'recuperada' || st === 'parcial') && !(vr > 0)) { toast('Informe o valor recuperado.'); $('#ctRec').focus(); return; }
       if ((st === 'aceito' || st === 'negada') && !ob) { toast('Informe o motivo.'); $('#ctObs').focus(); return; }
       const dados = { status: st, valorRec: st === 'recuperada' || st === 'parcial' ? vr : null, obs: ob, motivo: st === 'aceito' ? ob : '' };
+      if (st === 'aprovada') { const va = parseNum($('#ctApr').value); if (!(va > 0)) { toast('Informe o valor aprovado.'); $('#ctApr').focus(); return; } Object.assign(dados, { valorAprov: Math.round(va * 100) / 100, abatFatura: $('#ctAbat').value.trim(), aprovadoEm: d.status === 'aprovada' && d.aprovadoEm ? d.aprovadoEm : new Date().toISOString() }); }
       if (st === 'enviada' && !d.enviadoEm) dados.enviadoEm = new Date().toISOString();
       if (['recuperada', 'parcial', 'negada'].includes(st)) dados.respostaEm = d.respostaEm && d.status === st ? d.respostaEm : new Date().toISOString();
-      const ok = await ctSalvar([ch], dados, ['atualizou contestação', `CT-e ${y.nCT} · ${CT_ST[st][0]}${vr ? ' · ' + fmtBRL(vr) : ''}${ob ? ' · ' + ob : ''}`]);
+      const ok = await ctSalvar([ch], dados, ['atualizou contestação', `CT-e ${y.nCT} · ${CT_ST[st][0]}${dados.valorAprov ? ' · aprovado ' + fmtBRL(dados.valorAprov) : ''}${vr ? ' · ' + fmtBRL(vr) : ''}${ob ? ' · ' + ob : ''}`]);
       if (ok) { toast('Contestação atualizada.'); closeDrawer(); }
-    });
+    }, () => { const upd = () => { const st = $('#ctStSel').value; $('#ctAprF').style.display = st === 'aprovada' ? '' : 'none'; $('#ctRecF').style.display = st === 'recuperada' || st === 'parcial' ? '' : 'none'; }; $('#ctStSel').addEventListener('change', upd); upd(); });
 }
 // planilha de contestação no modelo da Total Express (uma linha por CT-e; dimensões L/A/P; cotação pela tabela; diferença por fórmula)
 function ctPlanilhaTotal(ys) {
@@ -6780,16 +6950,33 @@ document.addEventListener('click', e => {
     const csv = ['situacao;pedido;nf;data_pedido;envio;uf;skus;frete_cliente;frete_negociado;reembolso_esperado;reembolso_amazon;a_reclamar;repasse;observacao'].concat(rows.map(x => [AM_ST[x.st][0], x.ped, x.r.nf, x.data, x.envio, x.r.uf, (x.r.itens || []).map(i => i.sku + 'x' + i.qtd).join(' '), r2(x.cli), r2(x.negociado), r2(x.esperado), r2(x.amz), r2(x.aReclamar), x.repasse ? x.repasse.txt : '', [x.motivo, x.validar, x.aj ? amAjTxt(x.aj) : ''].filter(Boolean).join(' · ')].map(csvCell).join(';')));
     download(`amazon_${t.id === 'amExportRec' ? 'a_reclamar_' : ''}${AM.de || 'inicio'}_${AM.ate || 'fim'}.csv`, csv.join('\n')); return;
   }
-  if (t.id === 'ctLimpar') { Object.assign(CT, { iniciado: false, transps: new Set(), sts: new Set(), tipos: new Set(), pcts: new Set(), q: '' }); GV.aberto = ''; render(); return; }
+  if (t.id === 'ctLimpar') { Object.assign(CT, { iniciado: false, transps: new Set(), sts: new Set(), tipos: new Set(), pcts: new Set(), q: '', foco: null }); GV.aberto = ''; render(); return; }
   if (t.dataset && t.dataset.ftTratar) { const F = (FT.vis || []).find(y => y.f._id === t.dataset.ftTratar); if (F) { closeDrawer(); modulo = 'contest'; try { localStorage.setItem('sbx.mod', modulo); } catch (err) {} Object.assign(CT, { iniciado: true, mes: '', de: '', ate: '', transps: new Set([F.f.transp]), sts: new Set(), tipos: new Set(), q: String(F.f.numero) }); render(); } return; }
   if (t.dataset && t.dataset.ctDec) { openCtDecisao([t.dataset.ctCh], t.dataset.ctDec); return; }
   if (t.dataset && t.dataset.ctLote) { openCtDecisao([...CT.sel], t.dataset.ctLote); return; }
   if (t.id === 'ctLoteSt') { openCtLote([...CT.sel]); return; }
+  { const b = t.closest('[data-ctr-obs]'); if (b) { if (!readOnly) openCtrObs(b.dataset.ctrObs); return; } }
+  { const h = t.closest('[data-ctr-hist]'); if (h) { if (!readOnly) openCtrHist(h.dataset.ctrHist); return; } }
+  if (t.id === 'ctrHistNovo') { openCtrHist(null); return; }
+  { const f = t.closest('[data-ctr-foco]'); if (f) { const [ft, fm, fk] = f.dataset.ctrFoco.split('|'); const o = CTR.dados && CTR.dados.get(ft); if (o) { const src = fm ? (o.meses.get(fm) || { ch: [], chTri: [] }) : o; const ch = fk === 'tri' ? src.chTri : src.ch; CT.foco = { t: ft, m: fm, tri: fk === 'tri', ch: new Set(ch) }; CT.sel.clear(); render(); setTimeout(() => { const q = $('#ctQ'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); } return; } }
+  if (t.id === 'ctFocoX') { CT.foco = null; render(); return; }
+  { const r = t.closest('[data-ctr-mes]'); if (r) { const [mt, mm] = r.dataset.ctrMes.split('|'); openCtrMes(mt, mm); return; } }
+  { const r = t.closest('[data-ctr-t]'); if (r) { CTR.aberto = CTR.aberto === r.dataset.ctrT ? '' : r.dataset.ctrT; render(); return; } }
   if (t.dataset && t.dataset.ctEdit) { openCtEdit(t.dataset.ctEdit); return; }
   if (t.dataset && t.dataset.ctGerar) { t.disabled = true; ctGerar(t.dataset.ctGerar).finally(() => { if (document.body.contains(t)) t.disabled = false; }); return; }
   if (t.dataset && t.dataset.ctNf) { modulo = 'conc'; try { localStorage.setItem('sbx.mod', modulo); } catch (err) {} CC.q = t.dataset.ctNf; CC.sts = new Set(); CC.rendered = ''; render(); return; }
   if (t.dataset && t.dataset.ctSel != null) { t.checked ? CT.sel.add(t.dataset.ctSel) : CT.sel.delete(t.dataset.ctSel); render(); return; }
   if (t.id === 'ctSelAll') { if (t.checked) CT.vis.forEach(y => CT.sel.add(y.chave)); else CT.sel.clear(); render(); return; }
+  if (t.id === 'ctAtuEnv') { const L = (CT.mudados || []).slice(); if (!L.length) return; const S_ = (arr, f) => arr.reduce((s, y) => s + (f(y) || 0), 0);
+    const porP = new Map(); for (const y of L) { const k = (y.d.pacote || 'sem pacote') + '|' + trNome(y.transp); const o = porP.get(k) || { n: 0, a: 0, b: 0 }; o.n++; o.a += y.valorEnviado; o.b += y.gValor; porP.set(k, o); }
+    openDrawer('Atualizar valor enviado', `<div class="callout small">O valor enviado destes CT-e passa a ser a diferença recalculada pela tabela vigente na emissão de cada CT-e. A situação, a data de envio e o pacote não mudam. O valor anterior fica guardado no próprio registro e a correção vai para o histórico.</div>
+      <div class="tablebox"><table><thead><tr><th>Pacote</th><th>Transportadora</th><th class="r">CT-e</th><th class="r">Enviado</th><th class="r">Atual</th></tr></thead><tbody>${[...porP].map(([k, o]) => { const [pc, tn] = k.split('|'); return `<tr><td>${esc(pc)}</td><td>${esc(tn)}</td><td class="r">${INT.format(o.n)}</td><td class="r">${fmtBRL(o.a)}</td><td class="r">${fmtBRL(o.b)}</td></tr>`; }).join('')}</tbody></table></div>
+      <label class="field"><span class="small muted">Motivo</span><input type="text" id="ctAtuMot" maxlength="200" value="Planilha enviada já calculada com a tabela vigente (Alfa: tabela de 17/11/2026)"></label>`, async () => {
+      const mot = ($('#ctAtuMot').value || '').trim(); if (!mot) { toast('Informe o motivo.'); return false; }
+      let ok = 0; for (const y of L) { const d = ctDoc(y.chave) || {}; const doc = Object.assign({}, d, { valor: Math.round(y.gValor * 100) / 100, esperado: y.gEsp == null ? null : Math.round(y.gEsp * 100) / 100, valorCte: Math.round(y.gCte * 100) / 100, tipos: y.tipos, valorEnviadoAnterior: d.valorEnviadoAnterior ?? d.valor ?? null, valorAtualizadoEm: new Date().toISOString(), valorAtualizadoMotivo: mot }); delete doc._id; if (await saveDoc('contestacoes', ctId(y.chave), doc)) ok++; else break; }
+      await logHist('contestacoes', 'valor-enviado', 'atualizou o valor enviado das contestações', `${INT.format(ok)} CT-e (${[...porP.keys()].map(k => k.replace('|', ' · ')).join('; ')}): ${fmtBRL(S_(L, y => y.valorEnviado))} → ${fmtBRL(L.slice(0, ok).reduce((s, y) => s + y.gValor, 0))} · motivo: ${mot}`);
+      toast(`${INT.format(ok)} CT-e atualizados.`); return ok === L.length; }, () => { const b = $('#drawerSave'); if (b) b.textContent = 'Atualizar'; });
+    return; }
   if (t.id === 'ctExport') { const csv = ['situacao;transportadora;cte;chave;emissao_cte;nf;divergencia;valor_cte;recotacao;diferenca;pct_sobre_recotacao;peso_cobrado_kg;peso_taxado_kg;fatura;valor_enviado;valor_recuperado;enviado_em;referencia;motivo_obs'].concat(CT.vis.map(y => [CT_ST[y.st][0], trNome(y.transp), y.nCT, y.chave, y.emissao, y.nf, y.tipos.map(k => CT_TIPO[k]).join(' + '), num(Math.round(y.valorCte * 100) / 100), num(y.esperado == null ? null : Math.round(y.esperado * 100) / 100), num(Math.round(y.valor * 100) / 100), num(ctPct(y) == null ? null : Math.round(ctPct(y) * 10) / 10), num(y.pesoCobr), num(y.pesoTax), y.fat ? y.fat.numero : '', num(y.valorEnviado || null), num(y.valorRec || null), (y.d.enviadoEm || '').slice(0, 10), y.d.pacote || '', y.d.motivo || y.d.obs || ''].map(csvCell).join(';'))); download(`contestacoes_${CT.de || 'inicio'}_${CT.ate || 'fim'}.csv`, csv.join('\n')); return; }
   if (t.id === 'cpLimpar') { Object.assign(CP, { iniciado: false, transps: new Set(), forns: new Set() }); GV.aberto = ''; render(); return; }
   if (t.id === 'cpExport') { const csv = ['emissao_cte;cte;tipo;transportadora;fornecedor;cnpj_fornecedor;origem;nfs;valor_mercadoria;peso_faturado_kg;valor_cte;icms;pct_frete'].concat((CP.vis || []).map(x => [x.data, x.c.nCT, x.c.tipo === 1 ? 'complemento' : 'normal', x.transpNome, x.fornNome, fmtCNPJ(x.forn), [x.cidade, x.uf].filter(Boolean).join('/'), x.nfs, num(x.carga), num(x.peso), num(x.valor), num(x.icms), x.carga ? num(Math.round(10000 * x.valor / x.carga) / 100) : ''].map(csvCell).join(';'))); download(`frete_compras_${CP.de || 'inicio'}_${CP.ate || 'fim'}.csv`, csv.join('\n')); return; }
