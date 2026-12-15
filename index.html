@@ -699,6 +699,13 @@ details.info .pop { position: absolute; right: 0; top: 28px; z-index: 20; width:
 .alrc-i.warn { border-left-color: var(--warn); background: var(--warn-soft); background: color-mix(in srgb, var(--warn-soft) 45%, var(--surface)); } .alrc-i.warn .an { color: var(--warn); }
 .alrc-i.bad:hover { background: var(--bad-soft); } .alrc-i.warn:hover { background: var(--warn-soft); }
 .alrc-sem { margin-top: 6px; }
+.cnl { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.cnl-i { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid var(--line-strong); border-radius: 8px; background: var(--surface); }
+.cnl-i .lbl { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cnl-i .val { font: 700 22px/1.2 var(--f-display); font-variant-numeric: tabular-nums; }
+.cnl-i .sub { font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; }
+.cnl-i .sub .chip { font-size: 10.5px; padding: 0 6px; }
+@media (max-width: 560px) { .cnl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .alrc { grid-template-columns: 1fr 1fr; } .alrc-i { flex-wrap: wrap; gap: 2px 8px; } .alrc-i .at { flex-basis: 100%; order: 3; } }
 #vg .filters .field { min-width: 130px; }
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vg-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -847,7 +854,7 @@ async function exportarFonte() {
   } catch (e) {}
 }
 /* cópia completa da base do painel (documentos + anexos) num arquivo JSON, para importar no site do GitHub (Firebase) */
-const SBX_COLS = ['transportadoras', 'tabelas', 'taxas', 'fontes', 'regrasFreteCli', 'config', 'historico', 'pedidos', 'ctes', 'entregasIp', 'faturas', 'contestacoes', 'cteAjustes', 'cteManual', 'cteServ', 'duasTransp', 'entregaManual', 'amzAjuste', 'amzRepasse', 'amzLiquidacao', 'cobrRuns', 'cobranca', 'ipRuns', 'kondadoRuns', 'kondadoImport', 'marcadorMkt', 'marcadorNF', 'nfSituacao', 'notionTrat', 'pedidoAjustes', 'portalEntregas', 'portalRuns', 'regrasRuns', 'tratFila', 'tratManual', 'tratRuns', 'tarefas', 'intelipostCot', 'nfEntrada', 'nfse', 'recuperados', 'reembolsoAmazon', 'regrasAmazon', 'driveImport', 'tinySituacao', 'difalGuias', 'produtosCat', 'prazoAdicional', 'pzAnalise'];
+const SBX_COLS = ['transportadoras', 'tabelas', 'taxas', 'fontes', 'regrasFreteCli', 'config', 'historico', 'pedidos', 'ctes', 'entregasIp', 'faturas', 'contestacoes', 'cteAjustes', 'cteManual', 'cteServ', 'duasTransp', 'entregaManual', 'amzAjuste', 'amzRepasse', 'amzLiquidacao', 'cobrRuns', 'cobranca', 'ipRuns', 'kondadoRuns', 'kondadoImport', 'marcadorMkt', 'marcadorNF', 'nfSituacao', 'notionTrat', 'pedidoAjustes', 'portalEntregas', 'portalRuns', 'regrasRuns', 'tratFila', 'tratManual', 'tratRuns', 'tarefas', 'intelipostCot', 'nfEntrada', 'nfse', 'recuperados', 'reembolsoAmazon', 'regrasAmazon', 'driveImport', 'tinySituacao', 'difalGuias', 'produtosCat', 'prazoAdicional', 'pzAnalise', 'prazoAdicionalPdf'];
 const SBX_SUB = new Set(['pedidos', 'ctes', 'tabelas']);
 async function exportarBase(btn) {
   if (!db || readOnly) return;
@@ -921,9 +928,13 @@ const cepRangesOfUF = uf => CEP_UF.filter(r => r[0] === uf).map(r => [r[1], r[2]
 
 /* ---------- estado ---------- */
 const S = { trans: new Map(), tab: new Map(), tax: new Map(), fon: new Map(), rfc: new Map(), regras: null, hist: [], loaded: {} };
-const DEFAULT_REGRAS = { dataVigencia: 'emissao_cte', fallback: 'data_envio', cubagemPadrao: 250, tolPct: 2, tolValor: 1, semaforoAmarelo: 3, semaforoVermelho: 5, cobrancaCc: [], cobrarAposDias: 1, lembreteDias: 2 };
+const DEFAULT_REGRAS = { dataVigencia: 'emissao_cte', fallback: 'data_envio', cubagemPadrao: 250, tolPct: 2, tolValor: 1, semaforoAmarelo: 3, semaforoVermelho: 5, cobrancaCc: [], cobrarAposDias: 1, lembreteDias: 2, inicioBase: '2026-10-01' };
 const EMAIL_RE = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
 const regras = () => Object.assign({}, DEFAULT_REGRAS, S.regras || {});
+/* início da base: envios, pedidos e NF anteriores ficam na base só para ligar CT-e emitidos a partir desta data */
+const BASE_INI = () => (/^\d{4}-\d{2}-\d{2}$/.test(regras().inicioBase || '') ? regras().inicioBase : DEFAULT_REGRAS.inicioBase);
+const BASE_MES = () => BASE_INI().slice(0, 7);
+const naBase = d => !!d && d >= BASE_INI();
 let db = null, userCap = null, myId = null, readOnly = false;
 let tab = 'transportadoras';
 try { const t = localStorage.getItem('sbx.tab'); if (t) tab = t; } catch (e) {}
@@ -1216,7 +1227,8 @@ const TABS = [
   ['transportadoras', 'Transportadoras', () => S.trans.size],
   ['tabelas', 'Tabelas de frete', () => [...S.tab.values()].filter(t => t.status !== 'cancelada').length],
   ['taxas', 'Taxas adicionais', () => [...S.tax.values()].filter(x => taxStatus(x) === 'vigente').length],
-  ['regrasCli', 'Frete ao cliente', () => [...(S.rfc || new Map()).values()].filter(x => taxStatus(x) === 'vigente').length],
+  ['regrasCli', 'Adicional de frete', () => [...(S.rfc || new Map()).values()].filter(x => taxStatus(x) === 'vigente').length],
+  ['prazoAdic', 'Prazo adicional', () => (AUX.pzAdic || []).filter(x => x[5] !== false).length],
   ['recotar', 'Recotar frete', null],
   ['fontes', 'Fontes e conexões', () => S.fon.size],
   ['regras', 'Regras', null]
@@ -1272,7 +1284,7 @@ function render() {
   if (modulo === 'conc') { renderBanner(); if (CC.rendered !== CC.key + '|' + ccFiltKey() || CC.key !== ccKey() || !$('#ccList')) renderCC(); return; }
   renderTabs(); renderBanner();
   const v = $('#view');
-  const fns = { transportadoras: viewTransp, tabelas: viewTabelas, taxas: viewTaxas, regrasCli: viewRegrasCli, recotar: viewRecotar, fontes: viewFontes, regras: viewRegras };
+  const fns = { transportadoras: viewTransp, tabelas: viewTabelas, taxas: viewTaxas, regrasCli: viewRegrasCli, prazoAdic: viewPrazoAdic, recotar: viewRecotar, fontes: viewFontes, regras: viewRegras };
   // preserva o simulador preenchido entre atualizações
   if (tab === 'recotar' && v.dataset.view === 'recotar') { refreshRecotarOptions(); return; }
   if (tab === 'regras' && v.dataset.view === 'regras' && v.dataset.dirty === '1') return;
@@ -2030,60 +2042,161 @@ function openTaxEditor(id) {
   });
 }
 
-/* ----- Regras de frete ao cliente (acréscimo da Intelipost sobre a cotação) ----- */
-const RFC_TIPOS = { pct_cot: '% sobre a cotação', fixo: 'R$ fixo por pedido', pct_nf: '% sobre o valor da NF (sem frete)', gratis: 'Frete grátis (cliente paga zero)' };
-const rfcTxt = x => x.tipo === 'gratis' ? 'Frete grátis' : x.tipo === 'fixo' ? '+ ' + fmtBRL(x.valor) : '+ ' + pctFmt(x.valor) + (x.tipo === 'pct_nf' ? ' do valor da NF' : ' sobre a cotação');
-const rfcOnde = x => [x.transportadoraId && x.transportadoraId !== '*' ? carrierName(x.transportadoraId) : 'Todas as transportadoras', (x.canais || []).length ? x.canais.join(', ') : 'todos os canais', (x.ufs || []).length ? x.ufs.join(', ') : 'todas as UFs'].join(' · ');
+/* ----- Adicional de frete (regras de cotação da Intelipost sobre o frete ao cliente; reformulado em 10/12/2026, Rafaele) -----
+   Coleção regrasFreteCli: um documento por VERSÃO da regra. Campos: nome (como na Intelipost), prioridade, transportadoraId ('*' = todas),
+   ufs ([] = todas), regiao ('Todas' | 'Capital' (com região metropolitana) | 'Interior' | cidade da faixa de CEP), canais ([] = todos),
+   tipo (pct_cot | fixo | pct_nf | gratis), valor, natureza (margem | repasse | canal | sazonal), vigInicio, vigFim, ativa, grupo (id da 1ª versão),
+   motivo (da última alteração). Editar valor, tipo, natureza, condições ou situação a partir de uma data posterior ao início ENCERRA a versão
+   atual no dia anterior e cria a nova versão: a análise usa a regra que valia na data do pedido/cotação. Todas as regras que servem para o
+   pedido se SOMAM (ex.: Shopee + R$ 26 junto com o % da transportadora); ordem e forma de combinação a confirmar pelas cotações. */
+const RFC_TIPOS = { pct_cot: '% sobre a cotação', fixo: 'R$ fixo', pct_nf: '% do valor da NF (sem frete)', gratis: 'Frete grátis (cliente paga zero)' };
+const RFC_NAT = { margem: 'Margem', repasse: 'Repasse de taxa da transportadora', imposto: 'Imposto (DIFAL)', canal: 'Canal / marketplace', sazonal: 'Sazonal (ex.: Black Friday)' };
+const RFC_CANAIS = ['Mercado Livre', 'Shopee', 'Magalu', 'Casas Bahia', 'Amazon', 'Loja Sanbox'];
+const rfcTxt = x => x.tipo === 'gratis' ? 'Frete grátis' : x.tipo === 'fixo' ? '+ ' + fmtBRL(x.valor) : '+ ' + pctFmt(x.valor) + (x.tipo === 'pct_nf' ? ' da NF' : '');
+const rfcUfTxt = x => (x.ufs || []).length ? x.ufs.join(', ') : 'Todas';
+const rfcRegTxt = x => !x.regiao || x.regiao === 'Todas' ? 'UF inteira' : ['Capital', 'Interior'].includes(x.regiao) ? x.regiao : 'Faixa de CEP: ' + x.regiao;
+const rfcCanTxt = x => (x.canais || []).length ? x.canais.join(', ') : 'Todos';
+const rfcOnde = x => [x.transportadoraId && x.transportadoraId !== '*' ? carrierName(x.transportadoraId) : 'Todas as transportadoras', rfcUfTxt(x), rfcRegTxt(x), rfcCanTxt(x)].join(' · ');
+const rfcGrupo = x => x.grupo || x._id;
+function rfcVersoes() { const m = new Map(); for (const x of (S.rfc || new Map()).values()) { const g = rfcGrupo(x); if (!m.has(g)) m.set(g, []); m.get(g).push(x); } for (const v of m.values()) v.sort((a, b) => (b.vigInicio || '').localeCompare(a.vigInicio || '')); return m; }
+const rfcAtual = vs => vs.find(v => taxStatus(v) === 'vigente') || vs.find(v => taxStatus(v) === 'agendada') || vs[0];
+const rfcRegiaoOk = (x, r) => !x.regiao || x.regiao === 'Todas' ? true : x.regiao === 'Capital' ? regiaoCap(r) !== 'Interior' : x.regiao === 'Interior' ? regiaoCap(r) === 'Interior' : normCid(x.regiao) === normCid(r.cidade);
 function viewRegrasCli() {
   if (loading('rfc') || loading('trans')) return loadingBox();
-  const all = [...(S.rfc || new Map()).values()].sort((a, b) => carrierName(a.transportadoraId).localeCompare(carrierName(b.transportadoraId)) || (b.vigInicio || '').localeCompare(a.vigInicio || ''));
-  const head = `<p class="lead">Regras que a Intelipost aplica sobre a cotação para chegar ao frete cobrado do cliente. Valem por transportadora, canal e UF, com vigência pela data do pedido. Quando mais de uma regra serve para o mesmo pedido, vale a mais específica (mais campos preenchidos; empate: a de início mais recente); regras marcadas "soma com as demais" entram além dela. A conferência fica em Análises › Frete ao cliente.</p>
-    <div class="toolbar"><span class="grow"></span><button class="primary" id="newRfc" ${readOnly ? 'disabled' : ''}>Nova regra</button></div>`;
-  if (!all.length) return head + `<div class="empty"><strong>Nenhuma regra cadastrada</strong>Cadastre a regra da Intelipost (ex.: Brasil Web + 30% sobre a cotação).</div>`;
-  return head + `<div class="tablebox"><table><thead><tr><th>Regra</th><th>Onde vale</th><th>Acréscimo</th><th>Vigência</th><th>Situação</th></tr></thead><tbody>
-    ${all.map(x => `<tr class="click" data-edit-rfc="${esc(x._id)}" tabindex="0"><td><b>${esc(x.nome || '')}</b>${x.obs ? `<div class="small muted">${esc(x.obs)}</div>` : ''}</td><td>${esc(rfcOnde(x))}</td><td>${esc(rfcTxt(x))}${x.soma ? ' <span class="chip">soma</span>' : ''}${x.minimo != null || x.maximo != null ? `<div class="small muted">${x.minimo != null ? 'mín. ' + fmtBRL(x.minimo) : ''} ${x.maximo != null ? 'máx. ' + fmtBRL(x.maximo) : ''}</div>` : ''}</td><td>${fmtDate(x.vigInicio)} a ${x.vigFim ? fmtDate(x.vigFim) : 'sem fim'}</td><td><span class="chip ${taxStatus(x) === 'vigente' ? 'ok' : ''}">${esc(taxStatus(x))}</span></td></tr>`).join('')}
-  </tbody></table></div>`;
+  const G = rfcVersoes(); const linhas = [...G.values()].map(vs => ({ x: rfcAtual(vs), vs }));
+  const ord = l => [l.x.transportadoraId === '*' ? '' : carrierName(l.x.transportadoraId), String(1e6 + (Number(l.x.prioridade) || 999999))].join('|');
+  linhas.sort((a, b) => ord(a).localeCompare(ord(b)));
+  const ativas = linhas.filter(l => taxStatus(l.x) === 'vigente'), outras = linhas.filter(l => taxStatus(l.x) !== 'vigente');
+  const ro = readOnly ? 'disabled' : '';
+  const tab = (L, tit) => { if (!L.length) return ''; const porT = new Map(); for (const l of L) { const k = l.x.transportadoraId || '*'; if (!porT.has(k)) porT.set(k, []); porT.get(k).push(l); }
+    return `${tit ? `<h3 style="margin:16px 0 6px">${tit}</h3>` : ''}<div class="tablebox"><table><thead><tr><th>Transportadora</th><th class="num">Prior.</th><th>UF</th><th>Região</th><th>Canais</th><th>Adicional</th><th>Natureza</th><th>Nome na Intelipost</th><th>Vigência</th><th>Situação</th></tr></thead><tbody>
+    ${[...porT].map(([t, ls]) => ls.map((l, i) => { const x = l.x; return `<tr class="click" data-edit-rfc="${esc(x._id)}" tabindex="0"><td>${i ? '' : `<b>${esc(t === '*' ? 'Todas' : carrierName(t))}</b>`}</td><td class="num">${x.prioridade ?? '—'}</td><td>${esc(rfcUfTxt(x))}</td><td>${esc(rfcRegTxt(x))}</td><td>${esc(rfcCanTxt(x))}</td><td><b>${esc(rfcTxt(x))}</b></td><td class="small">${esc((RFC_NAT[x.natureza] || '—').replace(/ \(.*\)| da transportadora/, ''))}</td><td class="small">${esc(x.nome || '')}</td><td class="small">${fmtDate(x.vigInicio)} → ${x.vigFim ? fmtDate(x.vigFim) : 'sem fim'}${l.vs.length > 1 ? `<div class="muted">${l.vs.length} versões</div>` : ''}</td><td>${chip(taxStatus(x))}</td></tr>`; }).join('')).join('')}
+    </tbody></table></div>`; };
+  return `<p class="lead">Cópia das regras de cotação da Intelipost que acrescentam valor ao frete pago pelo cliente (por transportadora, UF, região e canal). Regras com ações diferentes (% da cotação, R$ fixo, % da NF) se somam; com a mesma ação vale só a de maior prioridade (menor número), como na Intelipost. Cada alteração cria uma nova versão com data de início, e a anterior é encerrada no dia anterior: a conferência usa a regra que valia na data do pedido. Quando mudar uma regra na Intelipost, repita aqui: uma a uma ou em massa pelo Excel. As taxas que a transportadora cobra da Sanbox ficam em Taxas adicionais.</p>
+    <div class="toolbar"><span class="grow small muted">${INT.format(ativas.length)} regras vigentes${outras.length ? ` · ${INT.format(outras.length)} inativas, encerradas ou agendadas` : ''}</span>
+      <button id="rfcXlsx">Baixar regras (Excel)</button>
+      <button id="rfcImpBtn" ${ro}>Importar Excel</button><input type="file" id="rfcImp" accept=".xlsx,.xls,.csv" hidden>
+      <button class="primary" id="newRfc" ${ro}>Nova regra</button></div>
+    ${!linhas.length ? '<div class="empty"><strong>Nenhuma regra cadastrada</strong>Cadastre as regras de cotação da Intelipost.</div>' : tab(ativas, '') + tab(outras, 'Inativas, encerradas e agendadas (histórico)')}
+    <div class="foot-src">Fonte: tela "Gerenciar regras de cotação" da Intelipost, transcrita no painel. A conferência fica em Análises › Frete ao cliente.</div>`;
+}
+const rfcCampos = x => ({ nome: x.nome || '', prioridade: x.prioridade ?? null, transportadoraId: x.transportadoraId || '*', ufs: x.ufs || [], regiao: x.regiao || 'Todas', canais: x.canais || [], tipo: x.tipo || 'pct_cot', valor: x.tipo === 'gratis' ? 0 : x.valor, natureza: x.natureza || '', ativa: x.ativa !== false });
+const rfcMudou = (a, b) => ['transportadoraId', 'regiao', 'tipo', 'valor', 'natureza', 'ativa', 'prioridade'].some(k => String(a[k] ?? '') !== String(b[k] ?? '')) || (a.ufs || []).join() !== (b.ufs || []).join() || (a.canais || []).join() !== (b.canais || []).join();
+/* grava a regra: nova, correção da versão (mesmo início) ou nova versão a partir de "desde" (encerra a anterior no dia anterior) */
+async function rfcGravar(x, n, desde, motivo) {
+  const desc = y => `${y.nome || ''} · ${rfcOnde(y)} · ${rfcTxt(y)}${y.ativa === false ? ' (inativa)' : ''}`;
+  if (!x) { const id = newId('rfc'); return saveDoc('regrasFreteCli', id, Object.assign({}, n, { grupo: id, vigInicio: desde, vigFim: null, motivo }), ['cadastrou regra de adicional de frete', `${desc(n)} · desde ${fmtDate(desde)} · motivo: ${motivo}`]); }
+  const versao = rfcMudou(rfcCampos(x), n) && desde > (x.vigInicio || '');
+  if (!versao) return saveDoc('regrasFreteCli', x._id, Object.assign({}, x, n, { vigInicio: desde, motivo }), ['corrigiu regra de adicional de frete', `${desc(x)} → ${desc(n)} · desde ${fmtDate(desde)} · motivo: ${motivo}`]);
+  const fimAnt = addDays(desde, -1);
+  if (!await saveDoc('regrasFreteCli', x._id, Object.assign({}, x, { vigFim: x.vigFim && x.vigFim < fimAnt ? x.vigFim : fimAnt }), ['encerrou versão da regra de adicional de frete', `${desc(x)} · até ${fmtDate(fimAnt)} · motivo: ${motivo}`])) return false;
+  if (n.ativa === false && x.ativa !== false) return true; // desativada na Intelipost: só encerra a versão
+  return saveDoc('regrasFreteCli', newId('rfc'), Object.assign({}, n, { grupo: rfcGrupo(x), vigInicio: desde, vigFim: null, motivo }), ['nova versão da regra de adicional de frete', `${desc(n)} · desde ${fmtDate(desde)} · motivo: ${motivo}`]);
 }
 function openRfcEditor(id) {
-  const x = id ? S.rfc.get(id) : { transportadoraId: '*', tipo: 'pct_cot', vigInicio: todayISO(), ativa: true, canais: [], ufs: [] };
-  if (!x) return;
+  const x = id ? S.rfc.get(id) : null; if (id && !x) return;
+  const v = x || { transportadoraId: '*', tipo: 'pct_cot', ativa: true, canais: [], ufs: [], regiao: 'Todas', natureza: 'margem' };
+  const vs = x ? (rfcVersoes().get(rfcGrupo(x)) || [x]) : [];
   const carriers = [...S.trans.values()].sort((p, q) => p.nome.localeCompare(q.nome));
-  const body = `<div class="form">
-    <fieldset><legend>Regra</legend>
-      ${fld('r_nome', 'Nome', x.nome, 'placeholder="ex.: Brasil Web + 30% sobre a cotação"', 'wide')}
-      ${fld('r_obs', 'Observação / onde está na Intelipost', x.obs, '', 'wide')}
+  const faixa = v.regiao && !['Todas', 'Capital', 'Interior'].includes(v.regiao);
+  const body = `<div class="form"><fieldset><legend>Regra</legend>
+    ${fld('r_nome', 'Nome na Intelipost', v.nome, 'placeholder="ex.: Alfa - Adicionar 35% SP e ES"', 'wide')}
+    ${numFld('r_prio', 'Prioridade na Intelipost', v.prioridade)}
+    <div class="field"><label for="r_nat">Natureza</label><select id="r_nat">${Object.entries(RFC_NAT).map(([k, l]) => `<option value="${k}"${k === v.natureza ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+    </fieldset><fieldset><legend>Onde vale</legend>
+    <div class="field"><label for="r_carrier">Transportadora</label><select id="r_carrier"><option value="*"${v.transportadoraId === '*' ? ' selected' : ''}>Todas as transportadoras</option>${carriers.map(c => `<option value="${esc(c._id)}"${c._id === v.transportadoraId ? ' selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></div>
+    ${fld('r_ufs', 'UFs', (v.ufs || []).join(', '), 'placeholder="Vazio = todas. ex.: SP, ES"')}
+    <div class="field"><label for="r_reg">Região</label><select id="r_reg"><option value="Todas"${!v.regiao || v.regiao === 'Todas' ? ' selected' : ''}>UF inteira</option><option value="Capital"${v.regiao === 'Capital' ? ' selected' : ''}>Capital (com região metropolitana)</option><option value="Interior"${v.regiao === 'Interior' ? ' selected' : ''}>Interior</option><option value="faixa"${faixa ? ' selected' : ''}>Faixa de CEP (cidade)</option></select></div>
+    ${fld('r_cid', 'Cidade da faixa de CEP', faixa ? v.regiao : '', 'placeholder="ex.: Itaboraí"')}
+    <div class="field wide"><span class="flab">Canais <span class="hint">(nenhum marcado = todos)</span></span><div style="display:flex;flex-wrap:wrap;gap:4px 14px">${RFC_CANAIS.map(c => `<label class="check"><input type="checkbox" data-rcanal value="${esc(c)}"${(v.canais || []).includes(c) ? ' checked' : ''}> ${esc(c)}</label>`).join('')}</div></div>
+    </fieldset><fieldset><legend>Adicional</legend>
+    <div class="field wide"><label for="r_tipo">Como é calculado</label><select id="r_tipo">${Object.entries(RFC_TIPOS).map(([k, l]) => `<option value="${k}"${k === v.tipo ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+    ${numFld('r_valor', 'Valor (% ou R$)', v.valor)}
+    <label class="check"><input type="checkbox" id="r_ativa" ${v.ativa !== false ? 'checked' : ''}> Ativa na Intelipost</label>
+    </fieldset><fieldset><legend>Alteração</legend>
+    ${fld('r_desde', 'Vale a partir de', x ? todayISO() : todayISO(), 'type="date"')}
+    <span class="hint" style="grid-column:1/-1">${x ? `Versão atual: desde ${fmtDate(x.vigInicio)}. Mudança a partir de uma data posterior encerra a versão atual no dia anterior e cria uma nova; com a mesma data de início, corrige a versão atual.` : 'Data em que a regra passou a valer na Intelipost.'}</span>
+    <div class="field wide"><label for="r_mot">Motivo da alteração</label><textarea id="r_mot" rows="2" placeholder="ex.: atualização das regras na Intelipost em 10/12"></textarea></div>
+    ${x ? '<div class="field wide"><button class="link" id="rfcExcluir" style="color:var(--bad)">Excluir esta regra (todas as versões)</button><span class="hint">Só para cadastro feito por engano. Regra desligada na Intelipost: desmarque "Ativa na Intelipost".</span></div>' : ''}
     </fieldset>
-    <fieldset><legend>Onde vale</legend>
-      <div class="field"><label for="r_carrier">Transportadora</label><select id="r_carrier"><option value="*"${x.transportadoraId === '*' ? ' selected' : ''}>Todas as transportadoras</option>${carriers.map(c => `<option value="${esc(c._id)}"${c._id === x.transportadoraId ? ' selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></div>
-      ${fld('r_canais', 'Canais', (x.canais || []).join(', '), 'placeholder="Vazio = todos. ex.: Magalu, Casas Bahia"')}
-      ${fld('r_ufs', 'UFs', (x.ufs || []).join(', '), 'placeholder="Vazio = todas. ex.: MT, MS"')}
-    </fieldset>
-    <fieldset><legend>Acréscimo</legend>
-      <div class="field wide"><label for="r_tipo">Como é calculado</label><select id="r_tipo">${Object.entries(RFC_TIPOS).map(([k, l]) => `<option value="${k}"${k === x.tipo ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
-      ${numFld('r_valor', 'Valor (% ou R$)', x.valor)}
-      ${numFld('r_min', 'Frete mínimo ao cliente (R$)', x.minimo)}
-      ${numFld('r_max', 'Frete máximo ao cliente (R$)', x.maximo)}
-      <label class="check"><input type="checkbox" id="r_soma" ${x.soma ? 'checked' : ''}> Soma com as demais regras (não substitui)</label>
-    </fieldset>
-    <fieldset><legend>Vigência (data do pedido)</legend>
-      ${fld('r_ini', 'Início', x.vigInicio, 'type="date"')}
-      <div class="field"><label for="r_fim">Fim</label><input id="r_fim" type="date" value="${esc(x.vigFim || '')}"><span class="hint">Vazio = sem data para acabar</span></div>
-      <label class="check"><input type="checkbox" id="r_ativa" ${x.ativa !== false ? 'checked' : ''}> Ativa</label>
-    </fieldset></div>`;
-  openDrawer(id ? 'Editar regra de frete ao cliente' : 'Nova regra de frete ao cliente', body, async () => {
-    const nome = $('#r_nome').value.trim(); if (!nome) { toast('Dê um nome à regra.'); return false; }
-    const tipo = $('#r_tipo').value; const valor = numOrNull($('#r_valor').value);
-    if (tipo !== 'gratis' && valor == null) { toast('Informe o valor do acréscimo.'); return false; }
-    const ini = $('#r_ini').value, fim = $('#r_fim').value || null;
-    if (!ini) { toast('Informe o início da vigência.'); return false; }
-    if (fim && fim < ini) { toast('O fim da vigência é anterior ao início.'); return false; }
-    const ufs = $('#r_ufs').value.toUpperCase().split(/[,;\s]+/).filter(Boolean); const bad = ufs.filter(u => !UFS.includes(u));
-    if (bad.length) { toast('UF não reconhecida: ' + bad.join(', ')); return false; }
-    const canais = $('#r_canais').value.split(/[,;]+/).map(c => c.trim()).filter(Boolean);
-    const data = Object.assign({}, id ? x : {}, { nome, obs: $('#r_obs').value.trim(), transportadoraId: $('#r_carrier').value, canais, ufs, tipo, valor: tipo === 'gratis' ? 0 : valor, minimo: numOrNull($('#r_min').value), maximo: numOrNull($('#r_max').value), soma: $('#r_soma').checked, vigInicio: ini, vigFim: fim, ativa: $('#r_ativa').checked });
-    const ok = await saveDoc('regrasFreteCli', id || newId('rfc'), data, [id ? 'editou a regra de frete ao cliente' : 'cadastrou a regra de frete ao cliente', `${nome} · ${rfcOnde(data)} · ${rfcTxt(data)} · desde ${fmtDate(ini)}`]);
-    if (ok) toast('Regra salva.'); return ok;
+    ${vs.length > 1 ? `<fieldset><legend>Versões</legend><div class="tablebox" style="grid-column:1/-1"><table><thead><tr><th>Vigência</th><th>Adicional</th><th>Onde vale</th><th>Motivo</th></tr></thead><tbody>${vs.map(y => `<tr><td class="small">${fmtDate(y.vigInicio)} → ${y.vigFim ? fmtDate(y.vigFim) : 'sem fim'}</td><td>${esc(rfcTxt(y))}${y.ativa === false ? ' (inativa)' : ''}</td><td class="small">${esc(rfcOnde(y))}</td><td class="small">${esc(y.motivo || '')}</td></tr>`).join('')}</tbody></table></div></fieldset>` : ''}
+  </div>`;
+  const ler = () => { const tipo = $('#r_tipo').value; const reg = $('#r_reg').value === 'faixa' ? $('#r_cid').value.trim() : $('#r_reg').value;
+    return { nome: $('#r_nome').value.trim(), prioridade: numOrNull($('#r_prio').value), natureza: $('#r_nat').value, transportadoraId: $('#r_carrier').value, ufs: $('#r_ufs').value.toUpperCase().split(/[,;\s/]+/).filter(Boolean).sort(), regiao: reg, canais: $$('[data-rcanal]').filter(i => i.checked).map(i => i.value), tipo, valor: tipo === 'gratis' ? 0 : numOrNull($('#r_valor').value), ativa: $('#r_ativa').checked }; };
+  openDrawer(x ? 'Editar regra de adicional de frete' : 'Nova regra de adicional de frete', body, async () => {
+    const n = ler(); const mot = $('#r_mot').value.trim(); const desde = $('#r_desde').value;
+    if (!n.nome) { toast('Informe o nome da regra na Intelipost.'); return false; }
+    if (n.tipo !== 'gratis' && n.valor == null) { toast('Informe o valor do adicional.'); return false; }
+    const bad = n.ufs.filter(u => !UFS.includes(u)); if (bad.length) { toast('UF não reconhecida: ' + bad.join(', ')); return false; }
+    if (!n.regiao) { toast('Informe a cidade da faixa de CEP.'); return false; }
+    if (!desde) { toast('Informe a data a partir da qual vale.'); return false; }
+    if (!mot) { toast('Informe o motivo da alteração.'); return false; }
+    const ok = await rfcGravar(x, n, desde, mot); if (ok) toast('Regra salva.'); return ok;
+  }, () => {
+    const sync = () => { $('#r_cid').closest('.field').hidden = $('#r_reg').value !== 'faixa'; }; $('#r_reg').addEventListener('change', sync); sync();
+    const ex = $('#rfcExcluir'); if (ex) ex.addEventListener('click', async ev => { ev.preventDefault(); const mot = $('#r_mot').value.trim(); if (!mot) { toast('Informe o motivo antes de excluir.'); $('#r_mot').focus(); return; }
+      try { for (const y of vs) { await db.collection('regrasFreteCli').doc(y._id).delete(); await logHist('regrasFreteCli', y._id, 'excluiu regra de adicional de frete', `${y.nome || ''} · ${rfcOnde(y)} · ${rfcTxt(y)} · motivo: ${mot}`); } toast('Regra excluída.'); closeDrawer(); } catch (e) { toast(errMsg(e)); } });
   });
+}
+/* Excel: uma linha por regra (versão atual); a coluna Chave liga a linha à regra do painel */
+const RFC_COLS = ['Prioridade', 'Nome na Intelipost', 'Transportadora', 'UFs', 'Região', 'Canais', 'Tipo', 'Valor', 'Natureza', 'Ativa', 'Vale a partir de', 'Chave'];
+async function rfcBaixarXlsx() {
+  if (!window.XLSX) { toast('O gerador de Excel não carregou; tente de novo.'); return; }
+  const L = [...rfcVersoes().values()].map(rfcAtual).sort((a, b) => (Number(a.prioridade) || 1e9) - (Number(b.prioridade) || 1e9));
+  const aoa = [RFC_COLS].concat(L.map(x => [x.prioridade ?? '', x.nome || '', x.transportadoraId === '*' ? 'Todas' : carrierName(x.transportadoraId), rfcUfTxt(x), rfcRegTxt(x).replace('Faixa de CEP: ', 'CEP: '), rfcCanTxt(x), RFC_TIPOS[x.tipo] || x.tipo, x.valor ?? '', RFC_NAT[x.natureza] || '', taxStatus(x) === 'vigente' ? 'Sim' : 'Não', x.vigInicio || '', rfcGrupo(x)]));
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [8, 44, 22, 16, 16, 22, 22, 8, 26, 7, 14, 20].map(w => ({ wch: w }));
+  const ins = XLSX.utils.aoa_to_sheet([['Como editar'], ['Uma linha por regra. Para mudar, altere a linha e a data em "Vale a partir de"; para criar, inclua uma linha sem Chave.'], ['Transportadora: nome do cadastro ou "Todas". UFs: siglas separadas por vírgula ou "Todas". Região: UF inteira, Capital, Interior ou "CEP: <cidade>".'], ['Canais: Todos ou nomes separados por vírgula (Mercado Livre, Shopee, Magalu, Casas Bahia, Amazon, Loja Sanbox).'], ['Tipo: % sobre a cotação, R$ fixo, % do valor da NF ou Frete grátis. Natureza: Margem, Repasse de taxa, Canal ou Sazonal.'], ['Ativa: Sim ou Não (Não encerra a regra na data "Vale a partir de"). Linhas apagadas não excluem regras do painel. Ao importar, o painel mostra o que muda antes de gravar.']]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Regras'); XLSX.utils.book_append_sheet(wb, ins, 'Como editar');
+  const dl = window.claude && await window.claude.use('downloads'); if (!dl) { toast('O download não está disponível nesta visualização.'); return; }
+  try { await dl.save({ filename: `regras_adicional_frete_${todayISO()}.xlsx`, data: new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) }); }
+  catch (e) { if (e && e.code !== 'declined') toast('Não foi possível gerar o arquivo agora.'); }
+}
+function rfcLerLinhas(linhas) {
+  const hi = linhas.findIndex(r => r.some(c => /transportadora/i.test(String(c))) && r.some(c => /^valor$/i.test(String(c).trim()))); if (hi < 0) return { erro: 'Não encontrei o cabeçalho (Transportadora, UFs, Tipo, Valor…).' };
+  const H = linhas[hi].map(c => norm(String(c || ''))); const col = re => H.findIndex(h => re.test(h));
+  const c = { p: col(/^prioridade/), n: col(/^nome/), t: col(/^transportadora/), u: col(/^ufs?$/), r: col(/^regiao/), ca: col(/^canais/), ti: col(/^tipo/), v: col(/^valor/), na: col(/^natureza/), a: col(/^ativa/), d: col(/^vale/), k: col(/^chave/) };
+  if ([c.t, c.ti, c.v].some(i => i < 0)) return { erro: 'Faltam colunas: o arquivo precisa de Transportadora, Tipo e Valor.' };
+  const G = rfcVersoes(); const itens = [], inval = [];
+  const tipoDe = s => { const n = norm(s); return /gratis/.test(n) ? 'gratis' : /nf|nota/.test(n) ? 'pct_nf' : /fixo|r\$/.test(n) ? 'fixo' : /%|cotac/.test(n) ? 'pct_cot' : ''; };
+  const natDe = s => { const n = norm(s); return /difal|imposto/.test(n) ? 'imposto' : /repasse|taxa/.test(n) ? 'repasse' : /canal|market/.test(n) ? 'canal' : /sazon|black/.test(n) ? 'sazonal' : /margem/.test(n) ? 'margem' : ''; };
+  linhas.slice(hi + 1).forEach((r, i) => { const g = k => k < 0 ? '' : String(r[k] ?? '').trim(); if (!r.some(x => String(x ?? '').trim())) return; const ln = hi + i + 2;
+    const ts = g(c.t); const t = /^todas?$/i.test(ts) ? '*' : pzrAcharTransp(ts);
+    const us = g(c.u); const ufs = /^todas?$|^$/i.test(us) ? [] : us.toUpperCase().split(/[,;\s/]+/).filter(Boolean).sort();
+    const rs = g(c.r); const rn = norm(rs); const regiao = !rn || /^uf inteira|^todas/.test(rn) ? 'Todas' : /^capital/.test(rn) ? 'Capital' : /^interior/.test(rn) ? 'Interior' : rs.replace(/^(faixa de )?cep:?\s*/i, '').trim();
+    const cs = g(c.ca); const canais = /^todos?$|^$/i.test(cs) ? [] : cs.split(/[,;]+/).map(s => RFC_CANAIS.find(k => norm(k) === norm(s.trim())) || s.trim()).filter(Boolean);
+    const tipo = tipoDe(g(c.ti)); const valor = tipo === 'gratis' ? 0 : numOrNull(g(c.v)); const ativa = c.a < 0 || !/^(n|nao|não|0|false|inativa)$/i.test(g(c.a));
+    let d = g(c.d); if (/^\d{2}\/\d{2}\/\d{4}$/.test(d)) d = d.split('/').reverse().join('-'); if (typeof r[c.d] === 'number') d = new Date(Math.round((r[c.d] - 25569) * 864e5)).toISOString().slice(0, 10);
+    const chave = g(c.k); const x = chave && G.has(chave) ? rfcAtual(G.get(chave)) : null;
+    const prob = !t ? `transportadora "${ts}" não encontrada` : ufs.some(u => !UFS.includes(u)) ? `UF inválida em "${us}"` : !tipo ? `tipo "${g(c.ti)}" não reconhecido` : valor == null ? 'valor vazio' : chave && !x ? `chave ${chave} não existe no painel` : '';
+    if (prob) { inval.push(`linha ${ln}: ${prob}`); return; }
+    itens.push({ x, n: { nome: g(c.n), prioridade: numOrNull(g(c.p)), transportadoraId: t, ufs, regiao, canais, tipo, valor, natureza: natDe(g(c.na)) || (x && x.natureza) || 'margem', ativa }, desde: d || todayISO() });
+  });
+  return { itens, inval };
+}
+function rfcPrevia(res, origem) {
+  const cria = res.itens.filter(i => !i.x), muda = res.itens.filter(i => i.x && (rfcMudou(rfcCampos(i.x), i.n) || (i.n.nome && i.n.nome !== i.x.nome)));
+  const lin = (i, txt) => `<tr><td>${esc(i.n.nome || '')}</td><td class="small">${esc(rfcOnde(i.n))}</td><td>${txt}</td><td class="small">${fmtDate(i.desde)}</td></tr>`;
+  const tb = (tit, cls, rows) => rows.length ? `<h3 style="margin:14px 0 6px">${tit} <span class="chip ${cls}">${rows.length}</span></h3><div class="tablebox"><table><thead><tr><th>Regra</th><th>Onde vale</th><th>Mudança</th><th>Vale a partir de</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '';
+  const total = cria.length + muda.length;
+  const body = `<div class="callout">${esc(origem)} · ${INT.format(res.itens.length)} regras no arquivo.</div>
+    ${res.inval.length ? `<div class="callout bad small"><b>${INT.format(res.inval.length)} linha(s) ignorada(s):</b><br>${res.inval.slice(0, 20).map(esc).join('<br>')}</div>` : ''}
+    ${!total ? '<div class="empty" style="border:0"><strong>Nenhuma diferença</strong>As regras do arquivo são iguais às do painel.</div>' : ''}
+    ${tb('Alteradas (nova versão ou correção)', 'warn', muda.map(i => lin(i, `${esc(rfcTxt(i.x))} → <b>${esc(rfcTxt(i.n))}</b>${i.n.ativa ? '' : ' (desativada)'}`)))}
+    ${tb('Novas', 'ok', cria.map(i => lin(i, `<b>${esc(rfcTxt(i.n))}</b>${i.n.ativa ? '' : ' (inativa)'}`)))}
+    ${total ? '<div class="form" style="margin-top:12px"><div class="field wide"><label for="rfcMot">Motivo</label><textarea id="rfcMot" rows="2" placeholder="ex.: atualização geral das regras na Intelipost"></textarea></div></div>' : ''}`;
+  openDrawer('Prévia das regras de adicional de frete', body, total ? async () => {
+    const mot = ($('#rfcMot') || {}).value; if (!mot || !mot.trim()) { toast('Informe o motivo.'); return false; }
+    for (const i of cria.concat(muda)) if (!await rfcGravar(i.x, i.n, i.desde, mot.trim())) return false;
+    toast('Regras atualizadas.'); return true;
+  } : null, () => { const sb = $('#drawerSave'); if (sb) sb.textContent = 'Gravar alterações'; });
+}
+async function rfcImportar(f) {
+  if (!f) return; let linhas;
+  try { if (/\.csv$/i.test(f.name)) { const t = await f.text(); const sep = (t.split('\n')[0].match(/;/g) || []).length >= (t.split('\n')[0].match(/,/g) || []).length ? ';' : ','; linhas = t.replace(/^﻿/, '').split(/\r?\n/).map(l => l.split(sep).map(c => c.replace(/^"|"$/g, ''))); }
+    else { if (!window.XLSX) throw new Error('o leitor de Excel não carregou'); const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }); const nm = wb.SheetNames.find(n => /regra/i.test(n)) || wb.SheetNames[0]; linhas = XLSX.utils.sheet_to_json(wb.Sheets[nm], { header: 1, raw: true, defval: '' }); } }
+  catch (e) { toast('Não consegui ler o arquivo: ' + (e.message || e)); return; }
+  const r = rfcLerLinhas(linhas); if (r.erro) { toast(r.erro); return; }
+  rfcPrevia(r, `Arquivo ${f.name}`);
 }
 
 /* ----- Recotar ----- */
@@ -2215,6 +2328,9 @@ function viewRegras() {
   const r = regras();
   return `<p class="lead">Parâmetros gerais. A tolerância de cada transportadora, quando preenchida no cadastro dela, tem prioridade.</p>
   <form class="form panel" id="regrasForm">
+    <fieldset><legend>Base de dados</legend>
+      <div class="field"><label for="r_ini">Início da base</label><input id="r_ini" type="date" value="${esc(r.inicioBase || '')}"><span class="hint">Envios, pedidos e NFs anteriores ficam fora dos indicadores e gráficos. Continuam na base só para ligar CT-e emitidos a partir desta data, que aparecem na Conciliação e nas Análises pela data do CT-e.</span></div>
+    </fieldset>
     <fieldset><legend>Vigência na recotação</legend>
       <div class="field wide"><label for="r_data">Data que define a tabela vigente</label><select id="r_data"><option value="emissao_cte"${r.dataVigencia === 'emissao_cte' ? ' selected' : ''}>Data de emissão do CT-e</option><option value="data_envio"${r.dataVigencia === 'data_envio' ? ' selected' : ''}>Data de envio do pedido</option><option value="data_pedido"${r.dataVigencia === 'data_pedido' ? ' selected' : ''}>Data do pedido</option></select></div>
       <div class="field wide"><label for="r_fb">Sem CT-e, usar</label><select id="r_fb"><option value="data_envio"${r.fallback === 'data_envio' ? ' selected' : ''}>Data de envio</option><option value="data_faturamento"${r.fallback === 'data_faturamento' ? ' selected' : ''}>Data de faturamento</option></select></div>
@@ -2248,13 +2364,180 @@ function mountRegras() {
     const cco = $('#r_cco').value.split(/[,;\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
     const badCco = cco.filter(s => !EMAIL_RE.test(s));
     if (badCco.length) { toast('E-mail inválido em cópia oculta: ' + badCco.join(', ')); $('#r_cco').focus(); return; }
-    const data = { cobrancaCc: [...new Set(cc)], cobrancaCco: [...new Set(cco)], cobrarAposDias: numOrNull($('#r_diasAtraso').value) ?? 1, lembreteDias: numOrNull($('#r_lembrete').value) ?? 2, dataVigencia: $('#r_data').value, fallback: $('#r_fb').value, cubagemPadrao: numOrNull($('#r_cub').value) ?? 250, tolPct: numOrNull($('#r_tolPct').value) ?? 0, tolValor: numOrNull($('#r_tolVal').value) ?? 0, semaforoAmarelo: numOrNull($('#r_am').value) ?? 3, semaforoVermelho: numOrNull($('#r_vm').value) ?? 5 };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test($('#r_ini').value)) { toast('Informe a data de início da base.'); $('#r_ini').focus(); return; }
+    const data = { inicioBase: $('#r_ini').value, cobrancaCc: [...new Set(cc)], cobrancaCco: [...new Set(cco)], cobrarAposDias: numOrNull($('#r_diasAtraso').value) ?? 1, lembreteDias: numOrNull($('#r_lembrete').value) ?? 2, dataVigencia: $('#r_data').value, fallback: $('#r_fb').value, cubagemPadrao: numOrNull($('#r_cub').value) ?? 250, tolPct: numOrNull($('#r_tolPct').value) ?? 0, tolValor: numOrNull($('#r_tolVal').value) ?? 0, semaforoAmarelo: numOrNull($('#r_am').value) ?? 3, semaforoVermelho: numOrNull($('#r_vm').value) ?? 5 };
     if (!db) return;
     try { await db.doc('config/regras').set(Object.assign(data, { atualizadoEm: new Date().toISOString(), atualizadoPor: myId || null })); }
     catch (err) { if (err && err.code === 'invalid_argument') setReadOnly(); toast(errMsg(err)); return; }
-    await logHist('config', 'regras', 'alterou as regras', `tolerância ${pctTxt(data.tolPct)} / ${fmtBRL(data.tolValor)}, cubagem ${data.cubagemPadrao} kg/m³, cópia nas cobranças: ${data.cobrancaCc.join(', ') || 'ninguém'}`);
+    await logHist('config', 'regras', 'alterou as regras', `início da base ${fmtDate(data.inicioBase)}, tolerância ${pctTxt(data.tolPct)} / ${fmtBRL(data.tolValor)}, cubagem ${data.cubagemPadrao} kg/m³, cópia nas cobranças: ${data.cobrancaCc.join(', ') || 'ninguém'}`);
     $('#view').dataset.dirty = ''; toast('Regras salvas.');
   });
+}
+
+/* ---------- Regras de prazo adicional (cópia das regras "Prazo | …" da Intelipost) ----------
+   prazoAdicional/p0: {itens: [[transp, uf ('*' = demais UFs), regiao ('Capital' | 'Interior' | 'Todas' | nome da faixa de CEP), dias, nomeRegra, ativa?]], fonte, criticosRJ}
+   prazoAdicionalPdf/run: último PDF enviado {runId, assetId, nome, status, mensagem}; prazoAdicionalPdf/proposta: regras lidas do PDF {runId, itens, observacoes, status}
+   Toda gravação substitui a lista inteira e fica no histórico com o motivo. */
+const PZR_REG = ['Capital', 'Interior', 'Todas'];
+const PZR_UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
+const pzrK = x => x[0] + '|' + x[1] + '|' + x[2];
+const pzrUfTxt = u => u === '*' ? 'Demais UFs' : u;
+const pzrRegTxt = r => r === 'Todas' ? 'UF inteira' : PZR_REG.includes(r) ? r : 'Faixa de CEP: ' + r;
+const pzrOrd = { Capital: 0, Interior: 2, Todas: 3 };
+function pzrSort(L) { return L.slice().sort((a, b) => (trNome(a[0]) || '').localeCompare(trNome(b[0]) || '') || (a[1] === '*') - (b[1] === '*') || a[1].localeCompare(b[1]) || (pzrOrd[a[2]] ?? 1) - (pzrOrd[b[2]] ?? 1)); }
+function pzrAtuais() { return (AUX.pzAdic || []).map(x => [x[0], x[1], x[2], Number(x[3]) || 0, x[4] || '', x[5] !== false, x[6] || '']); }
+/* versões anteriores (vigência com versão, 10/12/2026): prazoAdicional/historico {versoes: [{k, t, uf, reg, dias, nome, ativa, ini, fim, motivo}]} */
+const pzrHist = k => (AUX.pzHist || []).filter(v => v.k === k).sort((a, b) => (b.fim || '').localeCompare(a.fim || ''));
+async function pzrHistAdd(vs) { if (!vs.length) return true; return saveDoc('prazoAdicional', 'historico', { versoes: (AUX.pzHist || []).concat(vs) }, null); }
+const pzrVer = (x, fim, motivo) => ({ k: pzrK(x), t: x[0], uf: x[1], reg: x[2], dias: x[3], nome: x[4] || '', ativa: x[5] !== false, ini: x[6] || '', fim, motivo });
+function pzrTransps() { const m = new Map(); for (const [id, c] of S.trans) m.set(id, c.nome || id); for (const x of (AUX.pzAdic || [])) if (!m.has(x[0])) m.set(x[0], trNome(x[0])); return [...m].sort((a, b) => a[1].localeCompare(b[1])); }
+function pzrAcharTransp(v) {
+  const s = String(v || '').trim(); if (!s) return null; if (S.trans.has(s) || (AUX.pzAdic || []).some(x => x[0] === s)) return s;
+  const n = norm(s); const L = pzrTransps(); const a = L.find(([id, nm]) => norm(nm) === n) || L.find(([id, nm]) => norm(nm).startsWith(n) || n.startsWith(norm(nm)));
+  if (a) return a[0]; const f = trPorForma(s); return f && f !== 'cliente-retira' ? f : null;
+}
+function pzrRun() { return AUX.pzPdf && AUX.pzPdf.get('run'); }
+function pzrProp() { const p = AUX.pzPdf && AUX.pzPdf.get('proposta'); return p && p.status === 'pendente' ? p : null; }
+function viewPrazoAdic() {
+  const L = pzrSort(pzrAtuais()); const meta = AUX.pzAdicMeta || {}; const run = pzrRun(), prop = pzrProp();
+  const h = v => v ? new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+  const runTxt = !run ? '' : run.status === 'concluido' ? (prop && prop.runId === run.runId ? `<div class="callout ok">Leitura do PDF <b>${esc(run.nome || '')}</b> concluída em ${h(run.concluidoEm)}: ${INT.format((prop.itens || []).length)} regras encontradas. <button class="primary" id="pzrRevisar">Revisar e aplicar</button></div>` : `<div class="small muted">Último PDF (${esc(run.nome || '')}) lido em ${h(run.concluidoEm)}.</div>`)
+    : run.status === 'erro' ? `<div class="callout bad">A leitura do PDF ${esc(run.nome || '')} falhou: ${esc(run.mensagem || 'erro')} (${h(run.solicitadoEm)}).</div>`
+    : `<div class="callout warn">Lendo o PDF ${esc(run.nome || '')} (enviado ${h(run.solicitadoEm)}). Leva alguns minutos; a proposta aparece aqui para você revisar.</div>`;
+  const porT = new Map(); for (const x of L) { if (!porT.has(x[0])) porT.set(x[0], []); porT.get(x[0]).push(x); }
+  const ro = readOnly ? 'disabled' : '';
+  return `<p class="lead">Cópia das regras de prazo adicional ("Prazo | …") cadastradas na Intelipost. O quadro "Prazo adicional sugerido" (Entregas) compara os envios com estas regras. Quando mudar uma regra na Intelipost, repita aqui: uma a uma, em massa pelo Excel ou enviando o PDF da tela de regras. Cada mudança de dias ou de situação guarda a versão anterior, encerrada no dia anterior ao início da nova.${meta.atualizadoEm ? ` <span class="muted">Última atualização: ${h(meta.atualizadoEm)}.</span>` : ''}</p>
+    <div class="toolbar"><span class="grow small muted">${INT.format(L.filter(x => x[5]).length)} regras ativas${L.some(x => !x[5]) ? ` · ${INT.format(L.filter(x => !x[5]).length)} desativadas (só histórico)` : ''}</span>
+      <button id="pzrXlsx">Baixar regras (Excel)</button>
+      <button id="pzrImpBtn" ${ro}>Importar Excel</button><input type="file" id="pzrImp" accept=".xlsx,.xls,.csv" hidden>
+      <button id="pzrPdfBtn" ${ro}>Enviar PDF da Intelipost</button><input type="file" id="pzrPdf" accept=".pdf,application/pdf" hidden>
+      <button class="primary" id="pzrNova" ${ro}>Nova regra</button></div>
+    ${runTxt}
+    ${!L.length ? '<div class="empty"><strong>Nenhuma regra cadastrada</strong>Cadastre as regras de prazo da Intelipost.</div>' : `<div class="tablebox"><table><thead><tr><th>Transportadora</th><th>UF</th><th>Região</th><th class="num">Dias úteis</th><th>Nome na Intelipost</th><th>Desde</th><th>Situação</th></tr></thead><tbody>
+    ${[...porT].map(([t, xs]) => xs.map((x, i) => `<tr class="click" data-pzr="${esc(pzrK(x))}" tabindex="0"><td>${i ? '' : `<b>${esc(trNome(t))}</b>`}</td><td>${esc(pzrUfTxt(x[1]))}</td><td>${esc(pzrRegTxt(x[2]))}</td><td class="num">+${x[3]}</td><td class="small">${esc(x[4])}</td><td class="small">${x[6] ? fmtDate(x[6]) : '—'}${pzrHist(pzrK(x)).length ? `<div class="muted">${pzrHist(pzrK(x)).length + 1} versões</div>` : ''}</td><td>${x[5] ? '<span class="chip ok">ativa</span>' : '<span class="chip">desativada</span>'}</td></tr>`).join('')).join('')}
+    </tbody></table></div>`}
+    <div class="foot-src">Fonte: ${esc(meta.fonte || 'cadastro manual')}. Prioridade na Intelipost: regras por faixa de CEP acima das regras por UF, e as de "Demais UFs" no fim da lista.</div>`;
+}
+async function pzrGravar(itens, acao, resumo) {
+  const meta = Object.assign({}, AUX.pzAdicMeta || {}); delete meta.itens; delete meta._id;
+  const L = pzrSort(itens).map(x => [x[0], x[1], x[2], x[3], x[4] || '', x[5] !== false, x[6] || '']);
+  return saveDoc('prazoAdicional', 'p0', Object.assign(meta, { itens: L, criticosRJ: meta.criticosRJ || [] }), [acao, resumo]);
+}
+function openPzrEditor(k) {
+  const atual = pzrAtuais(); const x = k ? atual.find(y => pzrK(y) === k) : null; if (k && !x) return;
+  const v = x || ['', '', 'Capital', 1, '', true]; const faixa = !PZR_REG.includes(v[2]);
+  const body = `<div class="form"><fieldset><legend>Regra</legend>
+    <div class="field"><label for="pzT">Transportadora</label><select id="pzT"><option value="">Escolha…</option>${pzrTransps().map(([id, nm]) => `<option value="${esc(id)}"${id === v[0] ? ' selected' : ''}>${esc(nm)}</option>`).join('')}</select></div>
+    <div class="field"><label for="pzU">UF</label><select id="pzU"><option value="">Escolha…</option><option value="*"${v[1] === '*' ? ' selected' : ''}>Demais UFs (regra geral)</option>${PZR_UFS.map(u => `<option${u === v[1] ? ' selected' : ''}>${u}</option>`).join('')}</select></div>
+    <div class="field"><label for="pzR">Região</label><select id="pzR"><option value="Capital"${v[2] === 'Capital' ? ' selected' : ''}>Capital (com região metropolitana)</option><option value="Interior"${v[2] === 'Interior' ? ' selected' : ''}>Interior</option><option value="Todas"${v[2] === 'Todas' ? ' selected' : ''}>UF inteira</option><option value="faixa"${faixa ? ' selected' : ''}>Faixa de CEP (cidade)</option></select></div>
+    ${fld('pzF', 'Cidade da faixa de CEP', faixa ? v[2] : '', 'placeholder="ex.: Itaboraí"')}
+    ${numFld('pzD', 'Dias úteis adicionais', v[3])}
+    ${fld('pzN', 'Nome da regra na Intelipost', v[4], 'placeholder="ex.: Prazo | Alfa | D+3 | SP / ES / MG"', 'wide')}
+    <label class="check"><input type="checkbox" id="pzA" ${v[5] ? 'checked' : ''}> Ativa na Intelipost</label>
+    ${fld('pzV', 'Vale a partir de', todayISO(), 'type="date"')}
+    <span class="hint" style="grid-column:1/-1">${x ? `Versão atual${x[6] ? ' desde ' + fmtDate(x[6]) : ''}. Mudança de dias ou situação guarda a versão atual no histórico, encerrada no dia anterior.` : 'Data em que a regra passou a valer na Intelipost.'}</span>
+    <div class="field wide"><label for="pzM">Motivo da alteração</label><textarea id="pzM" rows="2" placeholder="ex.: revisão de 09/12 pelo quadro de prazo adicional"></textarea></div>
+    ${x ? '<div class="field wide"><button class="link" id="pzExcluir" style="color:var(--bad)">Excluir esta regra</button><span class="hint">Use quando a regra foi apagada na Intelipost.</span></div>' : ''}
+  </fieldset>${x && pzrHist(k).length ? `<fieldset><legend>Versões anteriores</legend><div class="tablebox" style="grid-column:1/-1"><table><thead><tr><th>Vigência</th><th class="num">Dias</th><th>Situação</th><th>Motivo</th></tr></thead><tbody>${pzrHist(k).map(h => `<tr><td class="small">${h.ini ? fmtDate(h.ini) : '—'} → ${fmtDate(h.fim)}</td><td class="num">+${h.dias}</td><td>${h.ativa ? 'ativa' : 'desativada'}</td><td class="small">${esc(h.motivo || '')}</td></tr>`).join('')}</tbody></table></div></fieldset>` : ''}</div>`;
+  const ler = () => { const r = $('#pzR').value === 'faixa' ? $('#pzF').value.trim() : $('#pzR').value; return [$('#pzT').value, $('#pzU').value, r, Math.round(Number(String($('#pzD').value).replace(',', '.'))), $('#pzN').value.trim(), $('#pzA').checked, $('#pzV').value || todayISO()]; };
+  openDrawer(x ? 'Editar regra de prazo' : 'Nova regra de prazo', body, async () => {
+    const n = ler(); const mot = $('#pzM').value.trim();
+    if (!n[0] || !n[1] || !n[2]) { toast('Preencha transportadora, UF e região.'); return false; }
+    if (!(n[3] >= 0 && n[3] <= 60)) { toast('Informe os dias adicionais (0 a 60).'); return false; }
+    if (!mot) { toast('Informe o motivo da alteração.'); return false; }
+    const resto = atual.filter(y => pzrK(y) !== k);
+    if (resto.some(y => pzrK(y) === pzrK(n))) { toast('Já existe uma regra para essa transportadora, UF e região.'); return false; }
+    const desc = y => `${trNome(y[0])} · ${pzrUfTxt(y[1])} · ${pzrRegTxt(y[2])} +${y[3]}${y[5] ? '' : ' (desativada)'}`;
+    const nova = !x || pzrK(x) !== pzrK(n) || x[3] !== n[3] || x[5] !== n[5]; if (x && !nova) n[6] = x[6] || n[6];
+    if (x && nova && n[6] > (x[6] || '')) { if (!await pzrHistAdd([pzrVer(x, addDays(n[6], -1), mot)])) return false; }
+    const ok = await pzrGravar(resto.concat([n]), x ? 'editou regra de prazo adicional' : 'criou regra de prazo adicional', `${x ? desc(x) + ' → ' : ''}${desc(n)} · desde ${fmtDate(n[6])} · motivo: ${mot}`);
+    if (ok) toast('Regra salva.'); return ok;
+  }, () => {
+    const sync = () => { $('#pzF').closest('.field').hidden = $('#pzR').value !== 'faixa'; }; $('#pzR').addEventListener('change', sync); sync();
+    const ex = $('#pzExcluir'); if (ex) ex.addEventListener('click', async ev => { ev.preventDefault(); const mot = $('#pzM').value.trim(); if (!mot) { toast('Informe o motivo antes de excluir.'); $('#pzM').focus(); return; }
+      if (!await pzrHistAdd([pzrVer(x, addDays(todayISO(), -1), 'excluída: ' + mot)])) return;
+      if (await pzrGravar(atual.filter(y => pzrK(y) !== k), 'excluiu regra de prazo adicional', `${trNome(x[0])} · ${pzrUfTxt(x[1])} · ${pzrRegTxt(x[2])} +${x[3]} · motivo: ${mot}`)) { toast('Regra excluída.'); closeDrawer(); } });
+  });
+}
+async function pzrBaixarXlsx() {
+  if (!window.XLSX) { toast('O gerador de Excel não carregou; tente de novo.'); return; }
+  const L = pzrSort(pzrAtuais());
+  const aoa = [['Transportadora', 'UF', 'Região', 'Dias adicionais', 'Nome da regra', 'Ativa', 'ID transportadora']].concat(L.map(x => [trNome(x[0]), pzrUfTxt(x[1]), PZR_REG.includes(x[2]) ? (x[2] === 'Todas' ? 'UF inteira' : x[2]) : 'CEP: ' + x[2], x[3], x[4], x[5] ? 'Sim' : 'Não', x[0]]));
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 22 }, { wch: 12 }, { wch: 18 }, { wch: 14 }, { wch: 44 }, { wch: 7 }, { wch: 20 }];
+  const ins = XLSX.utils.aoa_to_sheet([['Como editar'], ['Uma linha por regra. Para mudar, altere a linha; para excluir, apague a linha; para criar, inclua uma linha nova.'], ['UF: sigla (SP) ou "Demais UFs" para a regra geral da transportadora.'], ['Região: Capital (inclui região metropolitana), Interior, UF inteira ou "CEP: <cidade>" para regra por faixa de CEP.'], ['Ativa: Sim ou Não. Ao importar, o painel mostra o que muda antes de gravar.']]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Regras'); XLSX.utils.book_append_sheet(wb, ins, 'Como editar');
+  const dl = window.claude && await window.claude.use('downloads'); if (!dl) { toast('O download não está disponível nesta visualização.'); return; }
+  try { await dl.save({ filename: `regras_prazo_adicional_${todayISO()}.xlsx`, data: new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) }); }
+  catch (e) { if (e && e.code !== 'declined') toast('Não foi possível gerar o arquivo agora.'); }
+}
+/* lê linhas [Transportadora, UF, Região, Dias, Nome, Ativa, ID] localizando as colunas pelo nome do cabeçalho */
+function pzrLerLinhas(linhas) {
+  const hi = linhas.findIndex(r => r.some(c => /transportadora/i.test(String(c))) && r.some(c => /^uf$/i.test(String(c).trim()))); if (hi < 0) return { erro: 'Não encontrei o cabeçalho (Transportadora, UF, Região, Dias adicionais).' };
+  const H = linhas[hi].map(c => norm(String(c || ''))); const col = re => H.findIndex(h => re.test(h));
+  const cT = col(/^transportadora$/), cU = col(/^uf$/), cR = col(/^regiao/), cD = col(/^dias/), cN = col(/^nome/), cA = col(/^ativa/), cI = col(/^id/);
+  if ([cT, cU, cR, cD].some(c => c < 0)) return { erro: 'Faltam colunas: o arquivo precisa de Transportadora, UF, Região e Dias adicionais.' };
+  const itens = [], inval = [];
+  linhas.slice(hi + 1).forEach((r, i) => { if (!r.some(c => String(c ?? '').trim())) return; const ln = hi + i + 2;
+    const t = pzrAcharTransp(cI >= 0 && r[cI] ? r[cI] : r[cT]) || pzrAcharTransp(r[cT]);
+    const us = String(r[cU] ?? '').trim().toUpperCase(); const u = /^DEMAIS|^\*$|^TODAS/.test(us) ? '*' : us;
+    const rs = String(r[cR] ?? '').trim(); const rn = norm(rs);
+    const reg = /^capital|^regiao metrop/.test(rn) ? 'Capital' : /^interior/.test(rn) ? 'Interior' : /^uf inteira|^todas|^estado/.test(rn) || (!rn && u === '*') ? 'Todas' : rs.replace(/^(faixa de )?cep:?\s*/i, '').trim();
+    const d = Math.round(Number(String(r[cD] ?? '').replace(/[^\d,.-]/g, '').replace(',', '.')));
+    const a = cA < 0 || !/^(n|nao|não|0|false|inativa|desativada)$/i.test(String(r[cA] ?? '').trim());
+    const prob = !t ? `transportadora "${r[cT]}" não encontrada no cadastro` : !(u === '*' || PZR_UFS.includes(u)) ? `UF "${r[cU]}" inválida` : !reg ? 'região vazia' : !(d >= 0 && d <= 60) ? `dias "${r[cD]}" inválidos` : '';
+    if (prob) inval.push(`linha ${ln}: ${prob}`); else itens.push([t, u, reg, d, String(cN >= 0 ? r[cN] ?? '' : '').trim(), a]);
+  });
+  const vistos = new Set(); const dup = []; for (const x of itens) { if (vistos.has(pzrK(x))) dup.push(`${trNome(x[0])} · ${pzrUfTxt(x[1])} · ${pzrRegTxt(x[2])}`); vistos.add(pzrK(x)); }
+  if (dup.length) inval.push('regras repetidas (vale a última linha): ' + dup.join('; '));
+  return { itens: [...new Map(itens.map(x => [pzrK(x), x])).values()], inval };
+}
+/* prévia: novas, alteradas, excluídas; grava a lista inteira com o motivo */
+function pzrPrevia(novos, origem, obs, propRunId) {
+  const atual = pzrAtuais(); const A = new Map(atual.map(x => [pzrK(x), x])), N = new Map(novos.itens.map(x => [pzrK(x), x]));
+  const cria = novos.itens.filter(x => !A.has(pzrK(x))), exc = atual.filter(x => !N.has(pzrK(x)));
+  const muda = novos.itens.filter(x => { const a = A.get(pzrK(x)); return a && (a[3] !== x[3] || a[5] !== x[5] || (x[4] && a[4] !== x[4])); });
+  const lin = (x, txt) => `<tr><td>${esc(trNome(x[0]))}</td><td>${esc(pzrUfTxt(x[1]))}</td><td>${esc(pzrRegTxt(x[2]))}</td><td>${txt}</td></tr>`;
+  const tb = (tit, cls, rows) => rows.length ? `<h3 style="margin:14px 0 6px">${tit} <span class="chip ${cls}">${rows.length}</span></h3><div class="tablebox"><table><thead><tr><th>Transportadora</th><th>UF</th><th>Região</th><th>Mudança</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '';
+  const total = cria.length + muda.length + exc.length;
+  const body = `<div class="callout">${esc(origem)} · ${INT.format(novos.itens.length)} regras no arquivo · ${INT.format(atual.length)} hoje no painel.</div>
+    ${obs ? `<div class="callout warn small">${esc(obs)}</div>` : ''}
+    ${novos.inval.length ? `<div class="callout bad small"><b>${INT.format(novos.inval.length)} linha(s) ignorada(s):</b><br>${novos.inval.slice(0, 20).map(esc).join('<br>')}${novos.inval.length > 20 ? '<br>…' : ''}</div>` : ''}
+    ${!total ? '<div class="empty" style="border:0"><strong>Nenhuma diferença</strong>As regras do arquivo são iguais às do painel.</div>' : ''}
+    ${tb('Alteradas', 'warn', muda.map(x => { const a = A.get(pzrK(x)); const p = []; if (a[3] !== x[3]) p.push(`+${a[3]} → <b>+${x[3]}</b>`); if (a[5] !== x[5]) p.push(x[5] ? 'reativada' : 'desativada'); if (x[4] && a[4] !== x[4]) p.push('nome: ' + esc(x[4])); return lin(x, p.join(' · ')); }))}
+    ${tb('Novas', 'ok', cria.map(x => lin(x, `<b>+${x[3]}</b>${x[5] ? '' : ' (desativada)'}${x[4] ? ' · ' + esc(x[4]) : ''}`)))}
+    ${tb('Excluídas', 'bad', exc.map(x => lin(x, `era +${x[3]}`)))}
+    ${total ? '<div class="form" style="margin-top:12px"><div class="field wide"><label for="pzrMot">Motivo</label><textarea id="pzrMot" rows="2" placeholder="ex.: atualização geral das regras na Intelipost"></textarea></div></div>' : ''}`;
+  openDrawer('Prévia das regras de prazo', body, total ? async () => {
+    const mot = ($('#pzrMot') || {}).value; if (!mot || !mot.trim()) { toast('Informe o motivo.'); return false; }
+    const hoje = todayISO(); const vs = muda.filter(x => { const a = A.get(pzrK(x)); return a[3] !== x[3] || a[5] !== x[5]; }).map(x => pzrVer(A.get(pzrK(x)), addDays(hoje, -1), mot.trim())).concat(exc.map(x => pzrVer(x, addDays(hoje, -1), 'excluída: ' + mot.trim())));
+    for (const x of novos.itens) { const a = A.get(pzrK(x)); x[6] = !a ? hoje : (a[3] !== x[3] || a[5] !== x[5]) ? hoje : (a[6] || ''); }
+    if (!await pzrHistAdd(vs)) return false;
+    const ok = await pzrGravar(novos.itens, 'atualizou as regras de prazo adicional em massa', `${origem}: ${cria.length} novas, ${muda.length} alteradas, ${exc.length} excluídas · motivo: ${mot.trim()}`);
+    if (ok && propRunId) await saveDoc('prazoAdicionalPdf', 'proposta', Object.assign({}, pzrProp() || {}, { status: 'aplicada', aplicadaEm: new Date().toISOString() }));
+    if (ok) toast('Regras atualizadas.'); return ok;
+  } : null, () => { const sb = $('#drawerSave'); if (sb) sb.textContent = 'Gravar alterações'; });
+}
+async function pzrImportar(f) {
+  if (!f) return; let linhas;
+  try { if (/\.csv$/i.test(f.name)) { const t = await f.text(); const sep = (t.split('\n')[0].match(/;/g) || []).length >= (t.split('\n')[0].match(/,/g) || []).length ? ';' : ','; linhas = t.replace(/^﻿/, '').split(/\r?\n/).map(l => l.split(sep).map(c => c.replace(/^"|"$/g, ''))); }
+    else { if (!window.XLSX) throw new Error('o leitor de Excel não carregou'); const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }); const nm = wb.SheetNames.find(n => /regra/i.test(n)) || wb.SheetNames[0]; linhas = XLSX.utils.sheet_to_json(wb.Sheets[nm], { header: 1, raw: true, defval: '' }); } }
+  catch (e) { toast('Não consegui ler o arquivo: ' + (e.message || e)); return; }
+  const r = pzrLerLinhas(linhas); if (r.erro) { toast(r.erro); return; }
+  pzrPrevia(r, `Arquivo ${f.name}`, '');
+}
+async function pzrEnviarPdf(f) {
+  if (!f) return; if (!/\.pdf$/i.test(f.name)) { toast('Escolha o PDF da tela de regras da Intelipost.'); return; }
+  const trig = AUX.pzPdfCfg && AUX.pzPdfCfg.triggerId; if (!trig) { toast('A tarefa de leitura do PDF ainda não está configurada.'); return; }
+  const as = await assetsCap(); const mcp = window.claude && await window.claude.use('mcp');
+  if (!as || !mcp) { toast('Abra o painel no Claude para enviar o PDF.'); return; }
+  toast('Enviando o PDF…');
+  try {
+    const up = await as.upload(f); const runId = 'p' + Date.now().toString(36);
+    const run = { runId, assetId: up.id, nome: f.name.slice(0, 120), tam: up.sizeBytes || f.size, status: 'solicitado', solicitadoEm: new Date().toISOString(), solicitadoPor: myId || null };
+    if (!await saveDoc('prazoAdicionalPdf', 'run', run, ['enviou PDF das regras de prazo para leitura', f.name.slice(0, 120)])) return;
+    await mcp.callTool('Claude Code Remote', 'fire_trigger', { trigger_id: trig, text: JSON.stringify({ runId, assetId: up.id, nome: run.nome }) }, { cache: false });
+    toast('PDF enviado. A leitura leva alguns minutos; a proposta aparece nesta tela.');
+  } catch (e) { const msg = e && e.message ? String(e.message).slice(0, 120) : 'falha ao enviar'; await saveDoc('prazoAdicionalPdf', 'run', Object.assign({}, pzrRun() || {}, { status: 'erro', mensagem: msg })); toast('Não consegui enviar: ' + msg); }
 }
 
 /* ---------- painel lateral ---------- */
@@ -2348,13 +2631,23 @@ function openCpLote() {
 function closeDrawer() { $('#drawerRoot').innerHTML = ''; drawerOnSave = null; }
 
 /* ---------- eventos ---------- */
+document.addEventListener('change', e => { if (e.target.id === 'rfcImp') { const f = e.target.files[0]; e.target.value = ''; rfcImportar(f); return; } if (e.target.id === 'pzrImp') { const f = e.target.files[0]; e.target.value = ''; pzrImportar(f); } else if (e.target.id === 'pzrPdf') { const f = e.target.files[0]; e.target.value = ''; pzrEnviarPdf(f); } });
 document.addEventListener('click', async e => {
   const t = e.target;
   const trig = t.closest('#mFreteBtn, #mAnaBtn, #mEntBtn');
   if (trig) { const g = trig.closest('.mgrp'); const o = !g.classList.contains('open'); $$('.mgrp.open').forEach(x => { x.classList.remove('open'); x.querySelector('.mtrig').setAttribute('aria-expanded', 'false'); }); g.classList.toggle('open', o); trig.setAttribute('aria-expanded', String(o)); return; }
   $$('.mgrp.open').forEach(g => { if (!t.closest('#' + g.id)) { g.classList.remove('open'); g.querySelector('.mtrig').setAttribute('aria-expanded', 'false'); } });
   if (t.closest('[data-close]')) { closeDrawer(); return; }
-  if (t.id === 'newRfc') { openRfcEditor(null); return; }
+  if (t.id === 'newRfc') { if (!readOnly) openRfcEditor(null); return; }
+  if (t.id === 'rfcXlsx') { rfcBaixarXlsx(); return; }
+  if (t.id === 'kddCompactar') { if (!readOnly) openKddCompactar(); return; }
+  if (t.id === 'rfcImpBtn') { if (!readOnly) $('#rfcImp').click(); return; }
+  if (t.id === 'pzrNova') { if (!readOnly) openPzrEditor(null); return; }
+  if (t.id === 'pzrXlsx') { pzrBaixarXlsx(); return; }
+  if (t.id === 'pzrImpBtn') { if (!readOnly) $('#pzrImp').click(); return; }
+  if (t.id === 'pzrPdfBtn') { if (!readOnly) $('#pzrPdf').click(); return; }
+  if (t.id === 'pzrRevisar') { const p = pzrProp(); if (p) { const r = pzrLerLinhas([['Transportadora', 'UF', 'Região', 'Dias adicionais', 'Nome da regra', 'Ativa', 'ID transportadora']].concat((p.itens || []).map(x => [trNome(x[0]), pzrUfTxt(x[1]), x[2] === 'Todas' ? 'UF inteira' : PZR_REG.includes(x[2]) ? x[2] : 'CEP: ' + x[2], x[3], x[4] || '', x[5] === false ? 'Não' : 'Sim', x[0]]))); pzrPrevia(r, `PDF ${(pzrRun() || {}).nome || ''}`, p.observacoes || '', p.runId); } return; }
+  { const pr = t.closest('[data-pzr]'); if (pr) { if (!readOnly) openPzrEditor(pr.dataset.pzr); return; } }
   if (t.id === 'cpLote') { openCpLote(); return; }
   const emB = t.closest('[data-entman]'); if (emB && !t.closest('a')) { if (!readOnly) openEntMan(emB.dataset.entman || ''); return; }
   if (t.closest('[data-edit-rfc]')) { if (!readOnly) openRfcEditor(t.closest('[data-edit-rfc]').dataset.editRfc); return; }
@@ -2808,7 +3101,7 @@ function barChart(series, mes) {
    Período pela data de envio, compartilhado entre as duas abas. Dias úteis: segunda a sexta, sem feriados nacionais (FERIADOS).
    Só o prazo da transportadora (SLA): o prazo prometido ao cliente fica fora até haver fonte confiável. Meta: 95% no prazo (verde). */
 const EN = { aba: (() => { try { return localStorage.getItem('sbx.ent') || 'envios'; } catch (e) { return 'envios'; } })(), de: '', ate: '', mes: '', iniciado: false,
-  canais: new Set(), ufs: new Set(), transps: new Set(), pracas: new Set(), log: '', troca: '', abertos: new Set(), lst: 'aberto', q: '', lim: 100, tSem: '' };
+  canais: new Set(), ufs: new Set(), transps: new Set(), pracas: new Set(), logs: new Set(), troca: '', abertos: new Set(), lst: 'aberto', q: '', lim: 100, tSem: '' };
 const EN_META = 95, EN_MIN_N = 10;
 const enSlaCls = p => p == null ? '' : p >= EN_META ? 'ok' : p >= 90 ? 'warn' : 'bad';
 const ehUtil = iso => { const d = new Date(iso + 'T12:00:00Z'), w = d.getUTCDay(); return w !== 0 && w !== 6 && !FERIADOS.has(iso); };
@@ -2843,8 +3136,9 @@ function renderEN() {
   if (!db && !P.bootDone) { el.innerHTML = `<div class="empty"><strong>Carregando…</strong>Conectando à base do painel.</div>`; return; }
   if (!db) { el.innerHTML = `<div class="empty"><strong>Base indisponível</strong>Abra o painel no claude.ai, com sua conta, para ver os pedidos.</div>`; return; }
   if (!P.loadedMeta) { el.innerHTML = `<div class="empty"><strong>Carregando…</strong>Lendo os pedidos da base do painel.</div>`; return; }
-  const D = vgData();
-  if (!D.rows.length) { el.innerHTML = `<div class="empty"><strong>Carregando…</strong>Lendo os blocos de pedidos.</div>`; return; }
+  const D0 = vgData();
+  if (!D0.rows.length) { el.innerHTML = `<div class="empty"><strong>Carregando…</strong>Lendo os blocos de pedidos.</div>`; return; }
+  const D = Object.assign({}, D0, { rows: D0.rows.filter(r => naBase(r.dtEnvio || r.emissao)) }); // só a partir do início da base
   const meses = [...new Set(D.rows.map(r => (r.dtEnvio || '').slice(0, 7)).filter(Boolean))].sort();
   if (!EN.iniciado && meses.length) { EN.iniciado = true; EN.mes = meses[meses.length - 1]; EN.de = EN.mes + '-01'; EN.ate = fimDoMes(EN.mes); }
   EN.mesesDisp = meses;
@@ -2856,7 +3150,7 @@ function enFiltrosHTML(D, monit) {
   const canais = [...new Set(D.rows.map(r => r.canal).filter(Boolean))].sort();
   const ufs = [...new Set(D.rows.map(r => r.uf).filter(Boolean))].sort();
   const transps = [...new Set(D.rows.filter(r => r.dtEnvio && (!monit || r.logVend)).map(r => r.transp).filter(Boolean))].sort((a, b) => trNome(a).localeCompare(trNome(b)));
-  const nAt = [EN.canais.size, EN.ufs.size, EN.transps.size, EN.pracas.size, EN.log, EN.troca].filter(Boolean).length;
+  const nAt = [EN.canais.size, EN.ufs.size, EN.transps.size, EN.pracas.size, monit ? 0 : EN.logs.size].filter(Boolean).length;
   return `<section class="fbox${FOPEN.en ? ' aberto' : ''}" aria-label="Filtros de entregas">
     <div class="fbox-head"><button type="button" class="fbtn" data-fbtn="en" aria-expanded="${!!FOPEN.en}">${ICO_FIL}Filtros${nAt ? ` (${nAt})` : ''}</button><span class="fbox-t">${ICO_FIL}Filtros</span><button class="link" id="enLimpar">Limpar filtros</button></div>
     <div class="fgrid3">
@@ -2865,8 +3159,7 @@ function enFiltrosHTML(D, monit) {
       ${multiSel('enTransp', 'Transportadora', transps.map(t => [t, trNome(t)]), EN.transps)}
       ${multiSel('enUf', 'UF', ufs.map(u => [u, u]), EN.ufs)}
       ${monit ? multiSel('enPraca', 'Praça', [['Capital', 'Capital'], ['Região metropolitana', 'Região metropolitana'], ['Interior', 'Interior']], EN.pracas)
-        : `<label class="field"><span class="flab">Logística</span><select id="enLog"><option value="">Todas</option><option value="vend"${EN.log === 'vend' ? ' selected' : ''}>Do vendedor (Sanbox)</option><option value="mkt"${EN.log === 'mkt' ? ' selected' : ''}>Do marketplace</option></select></label>`}
-      <label class="field" title="NF com marcador troca no Tiny (reenvio de outro pedido). Contam no prazo da transportadora; aqui dá para separar ou tirar."><span class="flab">Trocas</span><select id="enTroca"><option value="">Incluir trocas</option><option value="sem"${EN.troca === 'sem' ? ' selected' : ''}>Sem trocas</option><option value="so"${EN.troca === 'so' ? ' selected' : ''}>Só trocas</option></select></label>
+        : multiSel('enLog', 'Logística', [['vend', 'Do vendedor (Sanbox)'], ['mkt', 'Do marketplace']], EN.logs)}
     </div></section>`;
 }
 
@@ -2886,10 +3179,10 @@ function linhasDia(cur, ant, de, pDe) {
 }
 function renderENEnv(D) {
   const el = $('#en'); const PR = enPeriodos(D);
-  const filt = r => r.dtEnvio && enFiltroBase(r) && (!EN.log || (EN.log === 'vend' ? r.logVend : !r.logVend));
+  const filt = r => r.dtEnvio && enFiltroBase(r) && (!EN.logs.size || EN.logs.has(r.logVend ? 'vend' : 'mkt'));
   const cur = D.rows.filter(r => filt(r) && r.dtEnvio >= PR.de && r.dtEnvio <= PR.ate);
   const ant = D.rows.filter(r => filt(r) && r.dtEnvio >= PR.pDe && r.dtEnvio <= PR.pAte);
-  const temAnt = D.rows.some(r => r.dtEnvio && r.dtEnvio <= PR.pAte);
+  const temAnt = naBase(PR.pDe) && D.rows.some(r => r.dtEnvio && r.dtEnvio <= PR.pAte);
   const du = (a, b) => { let n = 0; for (let d = a; d <= b; d = addDays(d, 1)) if (ehUtil(d)) n++; return n; };
   const duC = du(PR.de, PR.ate), duA = du(PR.pDe, PR.pAte);
   const lvC = cur.filter(r => r.logVend).length, lvA = ant.filter(r => r.logVend).length;
@@ -2900,7 +3193,7 @@ function renderENEnv(D) {
   // por dia
   const serie = (a, de, ate) => { const m = new Map(); for (let d = de; d <= ate; d = addDays(d, 1)) m.set(d, 0); a.forEach(r => m.has(r.dtEnvio) && m.set(r.dtEnvio, m.get(r.dtEnvio) + 1)); return [...m].map(([d, n]) => ({ d, n })); };
   // por canal
-  const canalCards = EN_CANAIS.map(c => { const a = cur.filter(r => r.canal === c).length, b = ant.filter(r => r.canal === c).length; return (a || b) ? `<div class="kpi"><div class="khead"><span class="lbl">${esc(c)}</span></div><span class="val">${INT.format(a)}</span><span class="sub">${temAnt ? `ant. ${INT.format(b)} ${varTxt(a, b)}` : 'mês anterior —'}</span></div>` : ''; }).join('');
+  const canalCards = EN_CANAIS.map(c => { const a = cur.filter(r => r.canal === c).length, b = ant.filter(r => r.canal === c).length; return (a || b) ? `<div class="cnl-i"><span class="lbl">${esc(c)}</span><span class="val">${INT.format(a)}</span><span class="sub">${temAnt ? `ant. ${INT.format(b)} ${varTxt(a, b)}` : 'mês anterior —'}</span></div>` : ''; }).join('');
   // por transportadora
   const porT = new Map(); for (const [lst, k] of [[cur, 'a'], [ant, 'b']]) for (const r of lst) { const o = porT.get(r.transp) || { a: 0, b: 0, can: {} }; o[k]++; if (k === 'a') o.can[r.canal] = (o.can[r.canal] || 0) + 1; porT.set(r.transp, o); }
   const tl = [...porT].sort((x, y) => y[1].a - x[1].a || y[1].b - x[1].b);
@@ -2927,7 +3220,7 @@ function renderENEnv(D) {
     ${kpiCard({ lbl: 'Expedição média', val: expC.length ? n1(media(expC)) + ' d' : '—', sub: `do pedido ao envio, dias úteis · mês anterior ${expA.length ? n1(media(expA)) + ' d' : '—'} · ${INT.format(aguard.length)} aguardando envio${aguard2.length ? ` (${INT.format(aguard2.length)} há 2+ dias úteis)` : ''}`, cls: aguard2.length ? 'warn' : '', inf: 'Dias úteis entre a data do pedido e a data de envio. "Aguardando envio" = NF emitida e ainda sem data de envio no Tiny (situação atual, não depende do período).' })}
   </div>
   <div class="kpi-grp">Por canal</div>
-  <div class="kpis">${canalCards}</div>
+  <div class="cnl">${canalCards}</div>
   <div class="box"><div class="khead"><h2>Envios por dia</h2>${info('Linha laranja: período atual. Linha cinza: mesmo período do mês anterior, alinhado dia a dia. Passe o mouse para ver os números.')}</div>${linhasDia(serie(cur, PR.de, PR.ate), serie(ant, PR.pDe, PR.pAte))}</div>
   <div class="box"><div class="khead"><h2>Por transportadora</h2>${info('Envios do período, mês anterior, variação e participação, com a divisão por canal. Transportadora identificada pelo CNPJ (sem duplicidade de grafias). Clique para filtrar.')}</div>
     <div class="tablebox cc-scroll"><table class="ctable"><thead><tr><th>Transportadora</th><th class="r">Atual</th><th class="r">Mês anterior</th><th class="r">Variação</th><th class="r">%</th>${EN_CANAIS.map(c => `<th class="r">${esc(enCanalCurto(c))}</th>`).join('')}</tr></thead><tbody>
@@ -2977,8 +3270,8 @@ function enSemanal(rows, hoje, tSel) {
    o da transportadora no Brasil. Regras atuais: coleção prazoAdicional (transcritas da Intelipost). */
 const PZ = { cob: 90, dias: 90, so: '' }; try { const v = JSON.parse(localStorage.getItem('sbx.pzAdic') || 'null'); if (v) Object.assign(PZ, v); } catch (e) {}
 const PZ_MIN = 20;
-function pzRegiao(r, crit) { if (r.transp === 'rio-express-carga' && r.uf === 'RJ') { if (crit.has(normCid(r.cidade))) return 'CEPs críticos'; return regiaoCap(r); } return regiaoCap(r) === 'Interior' ? 'Interior' : 'Capital'; }
-function pzRegra(t, uf, reg) { const R = (AUX.pzAdic || []).filter(x => x[5] !== false); const f = p => R.find(x => x[0] === t && x[1] === uf && x[2] === p); return f(reg) || (reg === 'Região metropolitana' ? f('Capital') : null) || f('Todas') || null; }
+function pzRegiao(r, crit) { const fx = (AUX.pzAdic || []).find(x => x[0] === r.transp && x[1] === r.uf && x[5] !== false && !['Capital', 'Interior', 'Todas'].includes(x[2]) && normCid(x[2]) === normCid(r.cidade)); if (fx) return fx[2]; if (r.transp === 'rio-express-carga' && r.uf === 'RJ') { if (crit.has(normCid(r.cidade))) return 'CEPs críticos'; return regiaoCap(r); } return regiaoCap(r) === 'Interior' ? 'Interior' : 'Capital'; }
+function pzRegra(t, uf, reg) { const R = (AUX.pzAdic || []).filter(x => x[5] !== false); const f = p => R.find(x => x[0] === t && x[1] === uf && x[2] === p); const g = pr => R.find(x => x[0] === t && x[1] === '*' && x[2] === pr); return f(reg) || (!['Capital', 'Interior', 'Todas'].includes(reg) ? f('Capital') : null) || f('Todas') || g('Todas') || null; }
 function pzBox(base, hoje) {
   const meta = (AUX.pzAdicMeta || {}); const crit = new Set((meta.criticosRJ || []).map(normCid));
   const ini = addDays(hoje, -PZ.dias);
@@ -2991,7 +3284,7 @@ function pzBox(base, hoje) {
   for (const e of ev) { push(G, e.t + '|' + e.uf + '|' + e.reg, e); push(GU, e.t + '|' + e.uf, e); push(GT, e.t, e); }
   // linhas: grupos com envio + regras atuais sem envio no período
   const L = [...G].map(([k, es]) => { const [t, uf, reg] = k.split('|'); return { t, uf, reg, es }; });
-  for (const x of (AUX.pzAdic || []).filter(x => x[5] !== false)) { if (x[2] === 'Todas') { if (![...G.keys()].some(k => k.startsWith(x[0] + '|' + x[1] + '|'))) L.push({ t: x[0], uf: x[1], reg: 'Todas', es: [] }); } else if (!G.has(x[0] + '|' + x[1] + '|' + x[2])) L.push({ t: x[0], uf: x[1], reg: x[2], es: [] }); }
+  for (const x of (AUX.pzAdic || []).filter(x => x[5] !== false && x[1] !== '*')) { if (x[2] === 'Todas') { if (![...G.keys()].some(k => k.startsWith(x[0] + '|' + x[1] + '|'))) L.push({ t: x[0], uf: x[1], reg: 'Todas', es: [] }); } else if (!G.has(x[0] + '|' + x[1] + '|' + x[2])) L.push({ t: x[0], uf: x[1], reg: x[2], es: [] }); }
   for (const o of L) {
     const own = o.es.length >= PZ_MIN, uE = GU.get(o.t + '|' + o.uf) || [], tE = GT.get(o.t) || [];
     o.fonte = !o.es.length ? '' : own ? 'própria' : uE.length >= PZ_MIN ? 'UF' : tE.length >= PZ_MIN ? 'transportadora' : 'pouca amostra';
@@ -3002,8 +3295,8 @@ function pzBox(base, hoje) {
     o.acao = !o.es.length ? ['sem envios no período: avaliar excluir', ''] : o.fonte === 'pouca amostra' ? [`poucos envios (${o.es.length}): aguardar`, ''] : o.atual == null ? (o.sug > 0 ? [`criar regra +${o.sug}`, 'bad'] : ['sem regra · não precisa', 'ok'])
       : o.sug > o.atual ? [`aumentar para +${o.sug}`, 'bad'] : o.sug < o.atual ? [`reduzir para +${o.sug}`, 'warn'] : ['manter', 'ok'];
   }
-  const ordReg = { Capital: 0, 'Região metropolitana': 1, 'CEPs críticos': 2, Interior: 3, Todas: 4 };
-  L.sort((a, b) => (trNome(a.t) || '').localeCompare(trNome(b.t) || '') || a.uf.localeCompare(b.uf) || ordReg[a.reg] - ordReg[b.reg]);
+  const ordReg = { Capital: 0, 'Região metropolitana': 1, 'CEPs críticos': 2, 'Itaboraí': 2.5, Interior: 3, Todas: 4 };
+  L.sort((a, b) => (trNome(a.t) || '').localeCompare(trNome(b.t) || '') || a.uf.localeCompare(b.uf) || (ordReg[a.reg] ?? 2.5) - (ordReg[b.reg] ?? 2.5));
   const vis = PZ.so === 'mudar' ? L.filter(o => o.acao[1] === 'bad' || o.acao[1] === 'warn' || !o.es.length) : L;
   PZ.linhas = L; PZ.ev = ev; PZ.ini = ini; PZ.hoje = hoje;
   const n = L.filter(o => o.es.length), nAum = n.filter(o => o.acao[1] === 'bad').length, nRed = n.filter(o => o.acao[1] === 'warn').length, nSem = L.filter(o => !o.es.length).length;
@@ -3633,8 +3926,6 @@ document.addEventListener('change', e => {
   if (map[e.target.id]) { VG[map[e.target.id]] = e.target.value; VG.lim = 50; renderVGList(); }
   if (e.target.id === 'enTSem') { EN.tSem = e.target.value; render(); return; }
   if (e.target.id === 'enLst') { EN.lst = e.target.value; EN.lim = 100; render(); return; }
-  if (e.target.id === 'enLog') { EN.log = e.target.value; render(); return; }
-  if (e.target.id === 'enTroca') { EN.troca = e.target.value; render(); return; }
   if (e.target.id === 'vgMes') { VG.mes = e.target.value; VG.lim = 50; VG.renderedEn = ''; render(); }
 });
 
@@ -3693,7 +3984,7 @@ function subscribeConc() {
       const it = new Map(); for (const a of L) for (const x of (a.itens || [])) it.set(x[0], x); for (const x of (p.itens || [])) it.set(x[0], x);
       m.set(t, Object.assign({}, p, { itens: [...it.values()], n: it.size, nPrincipal: (p.itens || []).length, arquivos: p.arquivos, mesesArquivo: L.map(a => a.arquivo).sort() })); }
     AUX.portal = m; AUX.portalMain = main; VG.key = ''; scheduleRender(); }, () => { AUX.portal = new Map(); AUX.portalMain = new Map(); });
-  db.doc('entregasIp/meta').onSnapshot(s => { AUX.ipEntMeta = s.exists ? s.data() : null; VG.key = ''; scheduleRender(); }, () => {}); watchParts('reembolsoAmazon', 'amz'); watchParts('nfEntrada', 'nfE'); watchParts('nfse', 'nfse'); watchParts('regrasAmazon', 'amzRegras'); watchParts('produtosCat', 'prodCat'); watchParts('tinySituacao', 'tinySit'); watchParts('difalGuias', 'difalG'); db.collection('prazoAdicional').onSnapshot(snap => { const all = []; let meta = {}; snap.docs.forEach(d => { if (d.exists) { const x = d.data(); all.push(...(x.itens || [])); if (x.criticosRJ) meta = x; } }); AUX.pzAdic = all; AUX.pzAdicMeta = meta; scheduleRender(); }, () => { AUX.pzAdic = []; });
+  db.doc('entregasIp/meta').onSnapshot(s => { AUX.ipEntMeta = s.exists ? s.data() : null; VG.key = ''; scheduleRender(); }, () => {}); watchParts('reembolsoAmazon', 'amz'); watchParts('nfEntrada', 'nfE'); watchParts('nfse', 'nfse'); watchParts('regrasAmazon', 'amzRegras'); watchParts('produtosCat', 'prodCat'); watchParts('tinySituacao', 'tinySit'); watchParts('difalGuias', 'difalG'); db.collection('prazoAdicional').onSnapshot(snap => { const all = []; let meta = {}; let hist = []; snap.docs.forEach(d => { if (d.exists) { const x = d.data(); if (d.id === 'historico') { hist = x.versoes || []; return; } all.push(...(x.itens || [])); if (x.criticosRJ) meta = x; } }); AUX.pzHist = hist; AUX.pzAdic = all; AUX.pzAdicMeta = meta; scheduleRender(); }, () => { AUX.pzAdic = []; }); db.collection('prazoAdicionalPdf').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); }); AUX.pzPdf = m; scheduleRender(); }, () => {}); db.doc('tarefas/prazoPdf').onSnapshot(s => { AUX.pzPdfCfg = s.exists ? s.data() : null; }, () => {});
   db.collection('marcadorNF').onSnapshot(snap => { const M = { troca: new Set(), dev: new Set(), origem: new Map(), lidoEm: '' }; snap.docs.forEach(d => { if (!d.exists) return; const x = d.data(); (x.troca || []).forEach(n => M.troca.add(Number(n))); (x.devolvido || []).forEach(n => M.dev.add(Number(n))); Object.entries(x.origem || {}).forEach(([n, p]) => M.origem.set(Number(n), String(p))); if ((x.lidoEm || '') > M.lidoEm) M.lidoEm = x.lidoEm; }); AUX.mkNF = M; AUX.mkKey = M.troca.size + '|' + M.dev.size + '|' + M.lidoEm; VG.key = ''; CC.key = ''; scheduleRender(); }, () => { AUX.mkNF = null; });
   db.collection('marcadorMkt').onSnapshot(snap => { const s2 = new Set(); snap.docs.forEach(d => { if (d.exists) (d.data().pedidos || []).forEach(p => s2.add(String(p).trim().toUpperCase())); }); AUX.mktColeta = s2; CC.key = ''; scheduleRender(); }, () => { AUX.mktColeta = new Set(); });
   db.collection('faturas').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, Object.assign({ _id: d.id }, d.data())); }); AUX.faturas = m; CC.key = ''; VG.key = ''; scheduleRender(); }, () => { AUX.faturas = new Map(); }); watchParts('amzLiquidacao', 'amzLiq');
@@ -4139,7 +4430,7 @@ function tsValor(td) {
 }
 function tsAplicar(tb) {
   const k = tsChave(tb), st = TSORT[k], hs = tsHeads(tb);
-  hs.forEach((th, i) => { th.classList.add('tsort'); th.setAttribute('aria-sort', st && st.col === i ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'); th.dataset.tsortIcon = st && st.col === i ? (st.dir > 0 ? '▲' : '▼') : ''; });
+  hs.forEach((th, i) => { th.classList.add('tsort'); if (!th.title) th.title = 'Clique para ordenar'; th.setAttribute('aria-sort', st && st.col === i ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'); th.dataset.tsortIcon = st && st.col === i ? (st.dir > 0 ? '▲' : '▼') : ''; });
   const body = tb.tBodies[0]; if (!body || !st) return;
   const blocos = [], fim = [];
   for (const tr of [...body.rows]) {
@@ -4169,7 +4460,7 @@ function tsControle(sec) {
 function tsVarrer() {
   if (tsortOcupado) return;
   document.querySelectorAll('.tablebox table').forEach(tb => { const sig = (tb.tBodies[0] ? tb.tBodies[0].rows.length : 0) + '|' + (tb.tBodies[0] && tb.tBodies[0].rows[0] ? tb.tBodies[0].rows[0].textContent.slice(0, 40) : '') + '|' + JSON.stringify(TSORT[tsChave(tb)] || null); if (tb.dataset.tsig !== sig) { tsAplicar(tb); tb.dataset.tsig = (tb.tBodies[0] ? tb.tBodies[0].rows.length : 0) + '|' + (tb.tBodies[0] && tb.tBodies[0].rows[0] ? tb.tBodies[0].rows[0].textContent.slice(0, 40) : '') + '|' + JSON.stringify(TSORT[tsChave(tb)] || null); } });
-  document.querySelectorAll('section.vg:not([hidden])').forEach(tsControle);
+  document.querySelectorAll('.tsort-field').forEach(x => x.remove());
 }
 let tsTm = null; new MutationObserver(() => { if (tsortOcupado) return; clearTimeout(tsTm); tsTm = setTimeout(tsVarrer, 30); }).observe(document.body, { childList: true, subtree: true });
 function tsDefinir(k, col, dir) {
@@ -4245,6 +4536,53 @@ function kddBuscaDoPedido(p) {
   for (const r of (AUX.kddRuns || new Map()).values()) if ((r.pedidos || []).some(x => String(x).toUpperCase() === P) && (!best || (r.solicitadoEm || '') > (best.solicitadoEm || ''))) best = r;
   return best;
 }
+/* ===== Compactação das leituras do Kondado (10/12/2026, Rafaele) =====
+   A tarefa diária grava a cada dia os últimos 15 dias de NFs (kondadoImport/<run>-pN), e a mesma NF fica em várias leituras.
+   Compactar junta as leituras antigas (todas menos as KDD_MANTER mais recentes) num conjunto "consol-…" com uma linha por NF,
+   aplicando a mesma regra do painel (leitura mais nova vale; campo vazio não apaga o que a leitura anterior tinha), confere
+   NFs, frete e valor total e só então apaga as leituras antigas. O resultado no painel é o mesmo. */
+const KDD_MANTER = 2;
+const kddTam = d => { try { return JSON.stringify(d).length; } catch (e) { return 0; } };
+function kddPlano() {
+  const docs = [...(AUX.kddImp || new Map())].map(([id, d]) => ({ id, d, run: d.consolidado ? 'consol' : String(id).replace(/-p\d+$/, '') }));
+  const runs = [...new Set(docs.filter(x => x.run !== 'consol').map(x => x.run))].map(r => ({ r, lido: docs.filter(x => x.run === r).reduce((m, x) => (x.d.lidoEm || '') > m ? x.d.lidoEm || '' : m, '') })).sort((a, b) => a.lido.localeCompare(b.lido));
+  const manter = new Set(runs.slice(-KDD_MANTER).map(x => x.r));
+  const juntar = docs.filter(x => !manter.has(x.run)).sort((a, b) => (a.d.lidoEm || '').localeCompare(b.d.lidoEm || '') || (a.d.parte || 0) - (b.d.parte || 0));
+  const cols = []; for (const x of juntar) for (const c of (x.d.cols || [])) if (!cols.includes(c)) cols.push(c);
+  const vazio = v => v === '' || v == null || (Array.isArray(v) && !v.length);
+  const porNf = new Map(); let lido = '';
+  for (const x of juntar) { const C = x.d.cols || []; if ((x.d.lidoEm || '') > lido) lido = x.d.lidoEm || '';
+    for (const a of (x.d.rows || [])) { const o = {}; C.forEach((c, i) => { o[c] = a[i]; }); const k = Number(o.nf); const old = porNf.get(k);
+      if (!old) { porNf.set(k, o); continue; } const n = Object.assign({}, old); for (const [c, v] of Object.entries(o)) if (!vazio(v) || vazio(old[c])) n[c] = v; porNf.set(k, n); } }
+  const linhas = [...porNf.values()].sort((a, b) => Number(a.nf) - Number(b.nf)).map(o => cols.map(c => o[c] === undefined ? null : o[c]));
+  const partes = []; let cur = [], tam = 0; for (const l of linhas) { const t = kddTam(l) + 1; if (cur.length && tam + t > 200000) { partes.push(cur); cur = []; tam = 0; } cur.push(l); tam += t; } if (cur.length) partes.push(cur);
+  const soma = (L, c) => { const i = cols.indexOf(c); return i < 0 ? 0 : L.reduce((s, l) => s + (Number(l[i]) || 0), 0); };
+  return { docs, juntar, manter: [...manter], cols, linhas, partes, lido, nfs: porNf.size, frete: soma(linhas, 'frete'), total: soma(linhas, 'total'), antesTam: juntar.reduce((s, x) => s + kddTam(x.d), 0), depoisTam: partes.reduce((s, p) => s + kddTam(p) + kddTam(cols), 0) };
+}
+function openKddCompactar() {
+  const P = kddPlano(); const mb = b => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(b / 1048576) + ' MB';
+  if (P.juntar.length < 2) { toast('Não há leituras antigas para compactar.'); return; }
+  openDrawer('Compactar leituras do Kondado', `<p class="small muted" style="margin:0 0 10px">Junta as leituras antigas do Kondado numa versão única por NF (a leitura mais nova vale; campo vazio não apaga dado anterior), confere os totais e só então apaga as leituras antigas. As ${KDD_MANTER} leituras mais recentes ficam como estão. O que o painel mostra não muda.</p>
+    <div class="tablebox"><table class="ctable"><tbody>
+      <tr><td>Blocos que serão juntados</td><td class="r">${INT.format(P.juntar.length)} (${mb(P.antesTam)})</td></tr>
+      <tr><td>Resultado</td><td class="r">${INT.format(P.partes.length)} blocos (${mb(P.depoisTam)})</td></tr>
+      <tr><td>NFs distintas</td><td class="r">${INT.format(P.nfs)}</td></tr>
+      <tr><td>Frete do cliente (soma)</td><td class="r">${fmtBRL(P.frete)}</td></tr>
+      <tr><td>Valor das NFs (soma)</td><td class="r">${fmtBRL(P.total)}</td></tr>
+      <tr><td>Leitura mais nova incluída</td><td class="r">${P.lido ? new Date(P.lido).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'}</td></tr>
+      <tr><td>Mantidas sem mudança</td><td class="r small">${esc(P.manter.join(', ') || '—')}</td></tr>
+    </tbody></table></div>`, async () => {
+    const tag = 'consol-' + Date.now().toString(36); const ids = [];
+    for (let i = 0; i < P.partes.length; i++) { const id = `${tag}-p${i}`; ids.push(id); if (!await saveDoc('kondadoImport', id, { consolidado: true, cols: P.cols, rows: P.partes[i], parte: i, lidoEm: P.lido, origem: 'compactação de ' + P.juntar.length + ' blocos', criadoEm: new Date().toISOString() }, null)) { toast('Falhou ao gravar; nada foi apagado.'); return false; } }
+    // confere o que foi gravado antes de apagar
+    let n = 0, fr = 0, tt = 0; const iF = P.cols.indexOf('frete'), iT = P.cols.indexOf('total');
+    for (const id of ids) { const s = await db.collection('kondadoImport').doc(id).get(); const d = s.exists ? s.data() : null; if (!d) { toast('Conferência falhou (bloco não encontrado); nada foi apagado.'); return false; } for (const l of (d.rows || [])) { n++; fr += Number(l[iF]) || 0; tt += Number(l[iT]) || 0; } }
+    if (n !== P.nfs || Math.abs(fr - P.frete) > 0.01 || Math.abs(tt - P.total) > 0.01) { toast('Conferência não bateu; nada foi apagado. Os blocos novos ficaram gravados para análise.'); return false; }
+    for (const x of P.juntar) { try { await db.collection('kondadoImport').doc(x.id).delete(); } catch (e) { toast('Erro ao apagar ' + x.id + ': ' + errMsg(e)); return false; } }
+    await logHist('kondadoImport', tag, 'compactou as leituras do Kondado', `${P.juntar.length} blocos → ${ids.length} · ${INT.format(P.nfs)} NFs · frete ${fmtBRL(P.frete)} · total ${fmtBRL(P.total)} · conferido antes de apagar`);
+    toast('Leituras compactadas.'); return true;
+  }, () => { const sb = $('#drawerSave'); if (sb) sb.textContent = 'Compactar'; });
+}
 function kddStatus() {
   const r = kddUltimo(); if (!r) return '<div id="ccKddSt" class="kdd-st"></div>';
   const h = v => v ? new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
@@ -4254,7 +4592,8 @@ function kddStatus() {
     : r.status === 'erro' ? `<span class="chip bad">Erro</span> Atualização de ${esc(per)}: ${esc(r.mensagem || 'falhou')}.`
     : r.status === 'em andamento' ? `<span class="chip warn">Em andamento</span> Buscando ${esc(per)} no Kondado (iniciado ${h(r.iniciadoEm)}). Os números se atualizam sozinhos ao terminar.`
     : `<span class="chip ${velho ? 'bad' : 'warn'}">${velho ? 'Sem resposta' : 'Solicitado'}</span> ${esc(per)} · pedido às ${h(r.solicitadoEm)}.${velho ? ' A busca não começou: confira se o computador está ligado com o app Claude aberto.' : ' A busca roda no computador com o app Claude aberto.'}`;
-  return `<div id="ccKddSt" class="kdd-st small">${txt}</div>`;
+  const nImp = (AUX.kddImp || new Map()).size; const cmp = !readOnly && nImp > 20 ? ` <button type="button" class="link" id="kddCompactar">compactar leituras antigas (${INT.format(nImp)} blocos)</button>` : '';
+  return `<div id="ccKddSt" class="kdd-st small">${txt}${cmp}</div>`;
 }
 function openKdd() {
   const hoje = todayISO(), ini = addDiasISO(hoje, -7);
@@ -4301,7 +4640,7 @@ function renderCC() {
   if (CC.erro) { el.innerHTML = `<div class="callout bad">Não consegui calcular a conciliação: ${esc(CC.erro)}</div>`; return; }
   if (!ensureConc()) { el.innerHTML = `<div class="empty"><strong>Calculando a conciliação…</strong>Ligando NF × CT-e e recotando pelas tabelas vigentes.</div>`; return; }
   dtSync(CC);
-  const ccMeses = [...new Set(CC.rows.map(x => dtRow(x, DT.base).slice(0, 7)).filter(Boolean))].sort();
+  const ccMeses = [...new Set(CC.rows.map(x => dtRow(x, DT.base).slice(0, 7)).filter(m => m && m >= BASE_MES()))].sort();
   if (!CC.iniciado && ccMeses.length) { CC.iniciado = true; CC.mes = ccMeses[ccMeses.length - 1]; CC.de = CC.mes + '-01'; CC.ate = fimDoMes(CC.mes); }
   dtSync(CC);
   CC.mesesDisp = ccMeses; CC.nfMesesDisp = [...new Set(CC.rows.map(x => (x.r.emissao || '').slice(0, 7)).filter(Boolean))].sort();
@@ -4332,7 +4671,7 @@ function renderCC() {
       ${multiSel('ccDif', 'CT-e × recotação', Object.entries(CC_DIF), CC.difs)}
       ${multiSel('ccPeso', 'Peso cobrado', Object.entries(CC_PESO), CC.pesos)}
       ${multiSel('ccNat', 'Tipo de NF', Object.entries(CC_NAT), CC.nats)}
-      ${multiSel('ccAna', 'Análise', [['amazon', 'Amazon (frete grátis)'], ['difal', 'DIFAL Paga (Norte, Nordeste, MT e MS)'], ['padrao', 'Frete padrão']], CC.anas)}
+      ${multiSel('ccAna', 'Análise', [['amazon', 'Amazon (frete grátis)'], ['difal', 'DIFAL Paga (UFs da regra de DIFAL)'], ['padrao', 'Frete padrão']], CC.anas)}
     </div>
   </section>
   <div class="kstrip" role="toolbar" aria-label="Resumo"></div></div>
@@ -4444,7 +4783,7 @@ function renderCP() {
   if (!P.loadedMeta || !AUX.ctesLoaded) { el.innerHTML = '<div class="empty"><strong>Carregando…</strong>Lendo os CT-e da base.</div>'; return; }
   if (!ensureConc()) { el.innerHTML = '<div class="empty"><strong>Calculando…</strong>Separando os CT-e de compra.</div>'; return; }
   const todas = cpLinhas();
-  const meses = [...new Set(todas.map(x => x.data.slice(0, 7)).filter(Boolean))].sort();
+  const meses = [...new Set(todas.map(x => x.data.slice(0, 7)).filter(m => m && m >= BASE_MES()))].sort();
   dtSync(CP);
   if (!CP.iniciado && meses.length) { CP.iniciado = true; CP.mes = meses[meses.length - 1]; CP.de = CP.mes + '-01'; CP.ate = fimDoMes(CP.mes); }
   dtSync(CP);
@@ -4608,7 +4947,7 @@ function renderCT() {
   const todas = ctLinhas();
   const yD = y => DT.base === 'cte' || !y.x ? (y.emissao || '') : dtRow(y.x, DT.base);
   dtSync(CT);
-  const meses = [...new Set(todas.map(y => yD(y).slice(0, 7)).filter(Boolean))].sort();
+  const meses = [...new Set(todas.map(y => yD(y).slice(0, 7)).filter(m => m && m >= BASE_MES()))].sort();
   if (!CT.iniciado && meses.length) { CT.iniciado = true; CT.mes = meses[meses.length - 1]; CT.de = CT.mes + '-01'; CT.ate = fimDoMes(CT.mes); }
   dtSync(CT);
   CT.mesesDisp = meses;
@@ -4869,7 +5208,7 @@ function ccDifCls(x) {
 }
 function ccFiltered(semSituacao) {
   const q = norm(CC.q), qd = digits(CC.q);
-  const noPer = d => d && (!CC.de || d >= CC.de) && (!CC.ate || d <= CC.ate);
+  const noPer = d => naBase(d) && (!CC.de || d >= CC.de) && (!CC.ate || d <= CC.ate);
   const tipoOk = x => { const L = x.cteLines || []; return L.length ? L.some(l => CC.tipos.has(l.tipo)) : CC.tipos.has('semcte'); };
   return CC.rows.filter(x => (CC.sel ? CC.sel.chaves.has(ccChave(x)) : noPer(dtRow(x, DT.base))) && x.r.logVend && (!CC.anas.size || CC.anas.has(anaDe(x.r))) && (!CC.nfDe || x.r.emissao >= CC.nfDe) && (!CC.nfAte || x.r.emissao <= CC.nfAte)
     && (semSituacao ? !['semCteEsperado', 'ajusteNF', 'cancSemCte', 'substituida'].includes(x.st) : (!CC.sts.size || CC.sts.has(x.st) || (x.cubDiv && CC.sts.has('cubagem') && CC.sts.size < CC_ST_PADRAO().size))) && (!CC.transps.size || CC.transps.has(x.r.transp)) && (!CC.canais.size || CC.canais.has(x.r.canal)) && (!CC.ufs.size || CC.ufs.has(x.r.uf)) && (!CC.fretes.size || CC.fretes.has(Number(x.r.frete) > 0 ? 'pago' : 'gratis')) && (!CC.difs.size || CC.difs.has(ccDifCls(x))) && (!CC.pesos.size || CC.pesos.has(ccPesoCls(x))) && (!CC.tipos.size || tipoOk(x)) && (!CC.nats.size || natTags(x.r).some(k => CC.nats.has(k)))
@@ -4913,7 +5252,7 @@ function renderCCList() {
   const cteCels = l => `<td>${esc(l.c.nCT)}<div class="small muted">${fmtDate(l.c.emissao)}</div></td><td>${tipoChip(l)}</td><td class="r">${fmtBRL(l.valor)}${l.frac < 1 ? '<div class="small muted">rateado</div>' : ''}</td><td class="r">${ipCel(l)}</td><td class="r">${recCel(l)}</td><td class="r">${l.pendente ? '<span class="chip warn">a validar</span>' : acimaCel(l.acima, l.esperado != null)}${usoTxt(l) ? `<div class="small muted">${usoTxt(l)}</div>` : ''}</td>`;
   const pedCels = x => `<td class="r">${fmtBRL(x.r.frete)}</td><td class="r">${x.reemb ? fmtBRL(x.reemb) : mu}</td><td class="r">${x.recuperado ? fmtBRL(x.recuperado) : mu}</td><td class="r">${x.freteReemb ? `<b style="color:var(--bad)">${fmtBRL(x.freteReemb)}</b>` : mu}</td><td class="r" style="color:${x.lucro < 0 ? 'var(--bad)' : 'inherit'}">${fmtBRL(x.lucro)}</td>`;
   const hojeD = vgData().hoje;
-  const fixas = x => `<td class="fx f1"><span class="chip ${CC_ST[x.st][1]}">${esc(CC_ST[x.st][0])}</span>${x.cubDiv && x.st !== 'cubagem' ? ' <span class="chip warn" title="Peso cobrado pela transportadora acima do peso taxado pela NF e pelas medidas dos SKUs">Peso/cubagem divergente</span>' : ''}${pesoFxChip(x)}${x.r.troca ? ` <span class="chip acc" title="NF de troca/reenvio (${esc(x.r.trocaFonte || '')}): sem frete do cliente nem reembolso; o CT-e conta como custo de troca">Troca</span>${x.r.pedOrig ? '' : ' <span class="chip warn">sem pedido de origem</span>'}` : ''}${x.r.devolvido ? ' <span class="chip" title="Marcador Devolvido no Tiny: a venda voltou">Devolvido</span>' : ''}${x.r.dadoCompl ? `<div class="small muted" title="Dado que faltava no pedido (Tiny/Kondado)">${esc(x.r.dadoCompl.join(' · '))}</div>` : ''}${x.duasT ? `<div class="small${x.decDT ? ' muted' : ''}" style="${x.decDT ? '' : 'color:var(--bad)'}" title="CT-e normais de transportadoras diferentes para a mesma NF">${esc(x.duasT.map(trNome).join(' + '))}${x.decDT ? ' · ' + esc(DT_DEC[x.decDT.decisao] || x.decDT.decisao) : ' · analisar'}</div>` : ''}${x.r.transpNF ? `<div class="small muted" title="Transportadora do pedido pelo ${esc(x.r.transpFonte || 'CT-e')}; na NF (Tiny) está outra">transportadora trocada · NF: ${esc(trNome(x.r.transpNF))}</div>` : ''}${x.tomaFora && x.tomaFora.length ? `<div class="small" style="color:var(--warn)" title="O tomador do CT-e não é a Sanbox">tomador do CT-e não é a Sanbox</div>` : ''}${x.r.cteSemCad ? `<div class="small" style="color:var(--warn)" title="Cadastre o CNPJ em Cadastros › Transportadoras">CT-e de transportadora sem cadastro (${fmtCNPJ(x.r.cteSemCad)})</div>` : ''}${x.st === 'dadosInc' || x.st === 'semCotJust' ? `<div class="small muted" title="${esc(x.recErro)}">${esc(String(x.recErro).replace(/^Sem cotação possível · /, '').slice(0, 44))}</div>` : ''}${(x.st === 'faltante' || x.st === 'nfseFaltante') && x.r.dtEnvio ? `<div class="small muted">envio há ${dias(x.r.dtEnvio, hojeD)} dias</div>` : ''}${x.ctInfo && (x.st === 'recuperado' || x.st === 'recParcial') ? `<div class="small muted">recuperado ${fmtBRL(x.ctInfo.rec)}${x.st === 'recParcial' ? ` · restam ${fmtBRL(Math.max(0, x.acima - x.ctInfo.rec))}` : ''}</div>` : ''}${x.ctInfo && (x.st === 'aceito' || x.st === 'negada') && x.ctInfo.mot ? `<div class="small muted" title="${esc(x.ctInfo.mot)}">${esc(x.ctInfo.mot.slice(0, 40))}</div>` : ''}${x.multi ? ' <span class="chip">várias NFs</span>' : ''}</td><td class="fx f2">${fmtDate(x.r.emissao)}</td><td class="fx f3 r">${x.r.nf}</td><td>${esc(trNome(x.r.transp))}</td><td>${esc(x.r.pedido)}</td><td>${esc(x.r.canal)}</td>`;
+  const fixas = x => `<td class="fx f1"><span class="chip ${CC_ST[x.st][1]}">${esc(CC_ST[x.st][0])}</span>${x.cubDiv && x.st !== 'cubagem' ? ' <span class="chip warn" title="Peso cobrado pela transportadora acima do peso taxado pela NF e pelas medidas dos SKUs">Peso/cubagem divergente</span>' : ''}${pesoFxChip(x)}${x.r.emissao && !naBase(x.r.emissao) ? ` <span class="chip" title="NF emitida em ${fmtDate(x.r.emissao)}, antes do início da base (${fmtDate(BASE_INI())}). Aparece porque tem CT-e emitido a partir dessa data.">NF anterior à base</span>` : ''}${x.r.troca ? ` <span class="chip acc" title="NF de troca/reenvio (${esc(x.r.trocaFonte || '')}): sem frete do cliente nem reembolso; o CT-e conta como custo de troca">Troca</span>${x.r.pedOrig ? '' : ' <span class="chip warn">sem pedido de origem</span>'}` : ''}${x.r.devolvido ? ' <span class="chip" title="Marcador Devolvido no Tiny: a venda voltou">Devolvido</span>' : ''}${x.r.dadoCompl ? `<div class="small muted" title="Dado que faltava no pedido (Tiny/Kondado)">${esc(x.r.dadoCompl.join(' · '))}</div>` : ''}${x.duasT ? `<div class="small${x.decDT ? ' muted' : ''}" style="${x.decDT ? '' : 'color:var(--bad)'}" title="CT-e normais de transportadoras diferentes para a mesma NF">${esc(x.duasT.map(trNome).join(' + '))}${x.decDT ? ' · ' + esc(DT_DEC[x.decDT.decisao] || x.decDT.decisao) : ' · analisar'}</div>` : ''}${x.r.transpNF ? `<div class="small muted" title="Transportadora do pedido pelo ${esc(x.r.transpFonte || 'CT-e')}; na NF (Tiny) está outra">transportadora trocada · NF: ${esc(trNome(x.r.transpNF))}</div>` : ''}${x.tomaFora && x.tomaFora.length ? `<div class="small" style="color:var(--warn)" title="O tomador do CT-e não é a Sanbox">tomador do CT-e não é a Sanbox</div>` : ''}${x.r.cteSemCad ? `<div class="small" style="color:var(--warn)" title="Cadastre o CNPJ em Cadastros › Transportadoras">CT-e de transportadora sem cadastro (${fmtCNPJ(x.r.cteSemCad)})</div>` : ''}${x.st === 'dadosInc' || x.st === 'semCotJust' ? `<div class="small muted" title="${esc(x.recErro)}">${esc(String(x.recErro).replace(/^Sem cotação possível · /, '').slice(0, 44))}</div>` : ''}${(x.st === 'faltante' || x.st === 'nfseFaltante') && x.r.dtEnvio ? `<div class="small muted">envio há ${dias(x.r.dtEnvio, hojeD)} dias</div>` : ''}${x.ctInfo && (x.st === 'recuperado' || x.st === 'recParcial') ? `<div class="small muted">recuperado ${fmtBRL(x.ctInfo.rec)}${x.st === 'recParcial' ? ` · restam ${fmtBRL(Math.max(0, x.acima - x.ctInfo.rec))}` : ''}</div>` : ''}${x.ctInfo && (x.st === 'aceito' || x.st === 'negada') && x.ctInfo.mot ? `<div class="small muted" title="${esc(x.ctInfo.mot)}">${esc(x.ctInfo.mot.slice(0, 40))}</div>` : ''}${x.multi ? ' <span class="chip">várias NFs</span>' : ''}</td><td class="fx f2">${fmtDate(x.r.emissao)}</td><td class="fx f3 r">${x.r.nf}</td><td>${esc(trNome(x.r.transp))}</td><td>${esc(x.r.pedido)}</td><td>${esc(x.r.canal)}</td>`;
   const idx = CC.idxMap && CC.idxMap.rows === CC.rows ? CC.idxMap.m : (CC.idxMap = { rows: CC.rows, m: new Map(CC.rows.map((y, k) => [y, k])) }).m;
   const linha = x => {
     const i = idx.get(x), L = x.cteLines || [];
@@ -5021,7 +5360,7 @@ function openCCRow(i) {
   const q = x.q;
   const IPN = { E: 'Entregue', T: 'Em trânsito', S: 'Saiu para entrega', F: 'Falha na entrega', A: 'Averiguar falha', P: 'Pré-lista', R: 'Pronto para envio', D: 'Despachado', C: 'Cancelado', X: 'Criado' };
   const rast = (x.st === 'faltante' || x.st === 'aguardando' || x.st === 'nfseFaltante' || x.st === 'aguardandoNfse') ? `<div class="callout warn">${x.st.includes('fse') || x.st === 'aguardandoNfse' ? `Entrega municipal em Serra/ES: a ${esc(trNome(r.transp) || 'transportadora')} emite NFS-e (nota de serviço), não CT-e. Sem NFS-e` : 'Sem CT-e'}${r.dtEnvio ? ` · envio há ${dias(r.dtEnvio, vgData().hoje)} dias` : ''}. ${r.portal ? `Portal da transportadora: ${esc(r.portal.st || 'sem status')}${r.portal.ent ? ', entregue em ' + fmtDate(r.portal.ent) : ''} (relatório de ${fmtDate(r.portal.lido)}).` : r.ip ? `Intelipost: ${esc(IPN[r.ip.st] || r.ip.st || 'sem status')}${r.ip.ult ? ', último evento em ' + fmtDate(r.ip.ult) : ''}${r.ip.ent ? ', entregue em ' + fmtDate(r.ip.ent) : ''}.` : 'Sem rastreio na Intelipost nem no relatório do portal.'} Se a transportadora coletou, peça o CT-e; se não coletou, confira a expedição.</div>` : '';
-  const body = `<div class="callout"><span class="chip ${CC_ST[x.st][1]}">${esc(CC_ST[x.st][0])}</span>${x.cubDiv && x.st !== 'cubagem' ? ' <span class="chip warn" title="Peso cobrado pela transportadora acima do peso taxado pela NF e pelas medidas dos SKUs">Peso/cubagem divergente</span>' : ''}${pesoFxChip(x)} ${esc(r.canal)} · NF ${r.nf} · emissão ${fmtDate(r.emissao)} · envio ${fmtDate(r.dtEnvio)} · ${esc(r.cidade)}/${esc(r.uf)} · CEP ${fmtCEP(r.cep)} · ${esc(trNome(r.transp))}</div>${(() => { const sitD = AUX.nfSit && AUX.nfSit.get(String(r.nf)); const quando = sitD && sitD.atualizadoEm ? ` <span class="small muted">· ${new Date(sitD.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span>` : '';
+  const body = `<div class="callout"><span class="chip ${CC_ST[x.st][1]}">${esc(CC_ST[x.st][0])}</span>${x.cubDiv && x.st !== 'cubagem' ? ' <span class="chip warn" title="Peso cobrado pela transportadora acima do peso taxado pela NF e pelas medidas dos SKUs">Peso/cubagem divergente</span>' : ''}${pesoFxChip(x)}${x.r.emissao && !naBase(x.r.emissao) ? ` <span class="chip" title="NF emitida em ${fmtDate(x.r.emissao)}, antes do início da base (${fmtDate(BASE_INI())}). Aparece porque tem CT-e emitido a partir dessa data.">NF anterior à base</span>` : ''} ${esc(r.canal)} · NF ${r.nf} · emissão ${fmtDate(r.emissao)} · envio ${fmtDate(r.dtEnvio)} · ${esc(r.cidade)}/${esc(r.uf)} · CEP ${fmtCEP(r.cep)} · ${esc(trNome(r.transp))}</div>${(() => { const sitD = AUX.nfSit && AUX.nfSit.get(String(r.nf)); const quando = sitD && sitD.atualizadoEm ? ` <span class="small muted">· ${new Date(sitD.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span>` : '';
       const trTxt = r.troca ? `<div class="callout${r.pedOrig ? '' : ' warn'}"><b>NF de troca / reenvio</b> (${esc(r.trocaFonte || '')}${r.trocaMotivo ? ' · ' + esc(r.trocaMotivo) : ''}) · pedido de origem ${r.pedOrig ? `<b>${esc(r.pedOrig)}</b> (${esc(r.canal)}${r.origNaBase ? ', venda na NF ' + esc(String(r.origNaBase)) : ', venda fora da base carregada'})` : '<b>não identificado</b> — informe abaixo em Situação da NF › Troca'}${r.pedidoNF && r.pedidoNF !== r.pedOrig ? ` · pedido na NF ${esc(r.pedidoNF)}` : ''}. Frete na NF ${fmtBRL(r.freteNF || 0)} não conta como frete do cliente; sem reembolso de marketplace; fora do frete ao cliente e da aba Amazon. O CT-e é conferido pela tabela e entra como custo de troca.${r.envioAprox ? ` Data de envio: ${esc(r.envioAprox)} (o Tiny não tem envio para esta NF).` : ''}${sitD && sitD.situacao === 'troca' ? `${quando} <button type="button" class="link ed-only" data-nfsit-rm="${r.nf}">desfazer</button>` : ''}</div>` : '';
       const semTxt = r.envioSemTiny && !r.troca ? `<div class="callout warn"><b>Sem data de envio no Tiny</b>${r.semPedTiny ? ' e sem pedido ligado à NF (pedido identificado pela observação da NF)' : ''}: o envio foi considerado pela ${esc(r.envioAprox)} (${fmtDate(r.dtEnvio)}). Para corrigir na origem, ${r.semPedTiny ? 'ligue a NF ao pedido no Tiny ou use o marcador "troca" se for reenvio' : 'informe a data de envio no Tiny'}.</div>` : '';
       const dvTxt = semTxt + (r.devolvido ? `<div class="callout">Venda com marcador <b>Devolvido</b> no Tiny: o produto voltou. O CT-e da ida continua como custo; o da volta aparece como Devolução/Coleta reversa.</div>` : '');
@@ -5194,7 +5533,7 @@ function renderAM() {
   // data de referência própria da aba (padrão: data do pedido). CT-e: emissão do CT-e do pedido (sem CT-e, data de envio)
   const cteDt = new Map(); if (AM.base === 'cte' && ensureConc()) for (const y of CC.rows) { if (y.soCusto) continue; const k = String(y.r.pedido || '').trim(), d = y.dataRef || ''; if (k && d && (!cteDt.has(k) || d < cteDt.get(k))) cteDt.set(k, d); }
   for (const x of todas) x.ref = AM.base === 'nf' ? (x.r.emissao || '') : AM.base === 'cte' ? (cteDt.get(x.ped) || x.envio) : x.data;
-  const meses = [...new Set(todas.map(x => (x.ref || '').slice(0, 7)).filter(Boolean))].sort();
+  const meses = [...new Set(todas.map(x => (x.ref || '').slice(0, 7)).filter(m => m && m >= BASE_MES()))].sort();
   if (!AM.iniciado && meses.length) { AM.iniciado = true; AM.mes = meses[meses.length - 1]; AM.de = AM.mes + '-01'; AM.ate = fimDoMes(AM.mes); }
   AM.mesesDisp = meses;
   const per = !AM.de && !AM.ate ? 'todo o período' : AM.mes ? mesTxt(AM.mes) : `${fmtDate(AM.de)} a ${fmtDate(AM.ate)}`; AM.perTxt = per;
@@ -5706,7 +6045,7 @@ function renderFT() {
   if (!P.loadedMeta || !AUX.ctesLoaded) { el.innerHTML = '<div class="empty"><strong>Carregando…</strong>Lendo CT-e e faturas da base.</div>'; return; }
   ensureConc();
   const A = ftAnalise();
-  const meses = [...new Set(A.lista.map(x => (x.f.fim || '').slice(0, 7)).filter(Boolean))].sort();
+  const meses = [...new Set(A.lista.map(x => (x.f.fim || '').slice(0, 7)).filter(m => m && m >= BASE_MES()))].sort();
   if (!FT.iniciado && meses.length) { FT.iniciado = true; FT.mes = ''; FT.de = ''; FT.ate = ''; }
   FT.mesesDisp = meses;
   const per = !FT.de && !FT.ate ? 'todo o período' : FT.mes ? mesTxt(FT.mes) : `${fmtDate(FT.de)} a ${fmtDate(FT.ate)}`;
@@ -6455,7 +6794,7 @@ document.addEventListener('click', e => {
   if (t.id === 'cpLimpar') { Object.assign(CP, { iniciado: false, transps: new Set(), forns: new Set() }); GV.aberto = ''; render(); return; }
   if (t.id === 'cpExport') { const csv = ['emissao_cte;cte;tipo;transportadora;fornecedor;cnpj_fornecedor;origem;nfs;valor_mercadoria;peso_faturado_kg;valor_cte;icms;pct_frete'].concat((CP.vis || []).map(x => [x.data, x.c.nCT, x.c.tipo === 1 ? 'complemento' : 'normal', x.transpNome, x.fornNome, fmtCNPJ(x.forn), [x.cidade, x.uf].filter(Boolean).join('/'), x.nfs, num(x.carga), num(x.peso), num(x.valor), num(x.icms), x.carga ? num(Math.round(10000 * x.valor / x.carga) / 100) : ''].map(csvCell).join(';'))); download(`frete_compras_${CP.de || 'inicio'}_${CP.ate || 'fim'}.csv`, csv.join('\n')); return; }
   if (t.id === 'enImportPortal') { openImport('portal'); return; }
-  if (t.id === 'enLimpar') { Object.assign(EN, { iniciado: false, canais: new Set(), ufs: new Set(), transps: new Set(), pracas: new Set(), log: '', troca: '', q: '' }); GV.aberto = ''; render(); return; }
+  if (t.id === 'enLimpar') { Object.assign(EN, { iniciado: false, canais: new Set(), ufs: new Set(), transps: new Set(), pracas: new Set(), logs: new Set(), troca: '', q: '' }); GV.aberto = ''; render(); return; }
   if (t.id === 'enMais') { EN.lim += 100; render(); return; }
   if (t.id === 'pzEnviar') { (async () => {
     const ev = PZ.ev || []; if (!ev.length) { toast('Sem envios na análise.'); return; }
@@ -6595,12 +6934,21 @@ function tabelaAnalise({ id, titulo, inf, abas, aba, cols, temCte }) {
     ${ab.filhos ? '<div class="small muted" style="margin-top:6px">Clique numa linha para abrir o detalhe.</div>' : ''}</div>`;
 }
 const agrupar = (rows, f, nome) => { const m = new Map(); for (const x of rows) { const k = f(x) || '—'; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return [...m].map(([k, rs]) => ({ k, nome: nome ? nome(k) : k, rows: rs })); };
-// Análises (menu): Visão geral, Amazon (frete grátis), DIFAL Paga (Norte, Nordeste, MT e MS) e Frete padrão (o restante); cada uma guarda os próprios filtros
+// Análises (menu): Visão geral, Amazon (frete grátis), DIFAL Paga (UFs da regra de DIFAL do cadastro) e Frete padrão (o restante); cada uma guarda os próprios filtros
 const ANA_NOME = { geral: 'Visão geral', amazon: 'Amazon', difal: 'DIFAL Paga', padrao: 'Frete padrão' };
-const ANA_DESC = { geral: '', amazon: 'Pedidos Amazon com frete grátis (frete pago pelo cliente igual a zero).', difal: 'Pedidos com destino aos estados do Norte (AC, AM, AP, PA, RO, RR, TO), do Nordeste (AL, BA, CE, MA, PB, PE, PI, RN, SE), MT e MS, em que a Intelipost acrescenta 10% do valor da NF ao frete pago pelo cliente (DIFAL). Pedido Amazon com frete grátis fica na análise Amazon.', padrao: 'Todos os pedidos da Visão geral, menos os das análises Amazon (frete grátis) e DIFAL Paga (MT e MS).' };
+const ANA_DESC = { geral: '', amazon: 'Pedidos Amazon com frete grátis (frete pago pelo cliente igual a zero).', difal: 'Pedidos para as UFs e regiões da regra de DIFAL da Intelipost (Cadastros › Adicional de frete, natureza Imposto), vigente na data do pedido: a Intelipost acrescenta 10% do valor da NF ao frete pago pelo cliente. Desde 10/12/2026: AL, CE, MA, MS, MT, PB, PE, PI, RN, SE e interior da BA. Pedido Amazon com frete grátis fica na análise Amazon.', padrao: 'Todos os pedidos da Visão geral, menos os das análises Amazon (frete grátis) e DIFAL Paga.' };
 const anaAmazon = r => r.canal === 'Amazon' && !(Number(r.frete) > 0);
 const UF_DIFAL = new Set(['AC', 'AM', 'AP', 'PA', 'RO', 'RR', 'TO', 'AL', 'BA', 'CE', 'MA', 'PB', 'PE', 'PI', 'RN', 'SE', 'MT', 'MS']);
-const anaDifal = r => UF_DIFAL.has(r.uf) && !anaAmazon(r);
+/* DIFAL Paga (10/12/2026): UFs da regra de natureza "Imposto (DIFAL)" do cadastro Adicional de frete, vigente na data do pedido;
+   pedido anterior à primeira versão usa a primeira versão. Sem regra cadastrada, usa a lista antiga (UF_DIFAL). */
+const DIFAL_MEMO = { m: null, R: [] };
+function difalRegras() { if (DIFAL_MEMO.m !== S.rfc) { DIFAL_MEMO.m = S.rfc; DIFAL_MEMO.R = [...(S.rfc || new Map()).values()].filter(x => x.natureza === 'imposto' && x.ativa !== false).sort((a, b) => (a.vigInicio || '').localeCompare(b.vigInicio || '')); } return DIFAL_MEMO.R; }
+function anaDifal(r) {
+  if (anaAmazon(r)) return false; const R = difalRegras(); if (!R.length) return UF_DIFAL.has(r.uf);
+  const d = r.dtPedido || r.emissao || ''; const ini0 = R[0].vigInicio || '';
+  const vale = R.filter(x => d && d < ini0 ? x.vigInicio === ini0 : (!x.vigInicio || x.vigInicio <= d) && (!x.vigFim || d <= x.vigFim));
+  return vale.some(x => (!(x.ufs || []).length || x.ufs.includes(r.uf)) && rfcRegiaoOk(x, r) && (!(x.canais || []).length || x.canais.some(c => norm(c) === norm(r.canal))));
+}
 const anaFiltro = r => ANA === 'amazon' ? anaAmazon(r) : ANA === 'difal' ? anaDifal(r) : ANA === 'padrao' ? !anaAmazon(r) && !anaDifal(r) : true;
 let ANA = 'geral'; try { const a = localStorage.getItem('sbx.ana'); if (ANA_NOME[a]) ANA = a; } catch (e) {}
 const GVS = {};
@@ -6638,6 +6986,7 @@ function periodoCampo(id, rotulo, meses, mes, de, ate, todoTxt, base) {
     <label class="field"><span class="small muted">Mês/ano</span><select data-dp="${id}" data-k="mes"><option value="">${de || ate ? 'Personalizado' : 'Todo o período'}</option>${meses.slice().sort().map(m => `<option value="${m}"${m === mes ? ' selected' : ''}>${mesTxt(m)}</option>`).join('')}</select></label>
     <div class="dp-row"><label class="field"><span class="small muted">De</span><input type="date" data-dp="${id}" data-k="de" value="${esc(de)}"></label><label class="field"><span class="small muted">Até</span><input type="date" data-dp="${id}" data-k="ate" value="${esc(ate)}"></label></div>
     <div class="dp-row"><button type="button" class="link" data-dp-preset="todo" data-dp-id="${id}">Todo o período</button><button type="button" class="link" data-dp-preset="ultimo" data-dp-id="${id}">Último mês</button></div>
+    <span class="small muted">Base a partir de ${fmtDate(BASE_INI())}</span>
   </div></details></div>`;
 }
 /* seleção múltipla com "Selecionar todos" (conjunto vazio = todos) */
@@ -6915,8 +7264,12 @@ function barrasMesSvg(meses) {
      C  = frete pago pelo cliente · M = reembolso marketplace · Rec = valor recuperado · E = frete devolvido ao cliente
    Acréscimo necessário = [ (1 + meta) × (I + R + A + T) − M − Rec + E ] ÷ I − 1
    Acréscimo praticado  = C ÷ I − 1     (praticado ≥ necessário  ⇔  lucro ≥ meta) */
-const AC_META = 15, AC_MIN = 30, AC_SEM = 8, AC_MAT = 30, AC_TOL = 2;
+/* meta do lucro do frete (10/12/2026, Rafaele): 20% sobre o custo CT-e; Total Express 30% */
+const AC_META = 20, AC_META_TOTAL = 30, AC_MIN = 30, AC_SEM = 8, AC_MAT = 30, AC_TOL = 2;
+const acMetaDe = r => /total/i.test(trNome(r.transp) || '') ? AC_META_TOTAL : AC_META;
+const AC_META_TXT = `${AC_META}% (Total Express ${AC_META_TOTAL}%)`;
 const AC = { fim: '', transps: new Set(), canais: new Set(), ufs: new Set(), exp: new Set() };
+AC.tsel = null; // linha escolhida para a Tendência: { t, uf, pr } ('Capital*' = capital + região metropolitana)
 const acSeg = iso => { const d = new Date(iso + 'T12:00:00Z'); const w = (d.getUTCDay() + 6) % 7; return addDays(iso, -w); };
 function acPedidos() {
   const out = [];
@@ -6931,15 +7284,16 @@ function acPedidos() {
       if (r.troca || l.dupExp) { T += v; continue; }
       A += a; if (l.tipo === 'normal') I += v - a; else R += v - a;
     }
-    out.push({ x, r, dIda, sem: acSeg(dIda), I, R, A, T, C: Number(r.frete) || 0, M: Number(x.reemb) || 0, Rec: Number(x.recuperado) || 0, E: Number(x.freteReemb) || 0, shp: r.canal === 'Shopee' ? 1 : 0, praca: regiaoCap(r) });
+    out.push({ x, r, dIda, sem: acSeg(dIda), I, R, A, T, C: Number(r.frete) || 0, M: Number(x.reemb) || 0, Rec: Number(x.recuperado) || 0, E: Number(x.freteReemb) || 0, shp: r.canal === 'Shopee' ? 1 : 0, praca: regiaoCap(r), km: 1 + acMetaDe(r) / 100 });
   }
   return out;
 }
 function acAg(ps) {
-  const o = { n: ps.length, I: 0, R: 0, A: 0, T: 0, C: 0, M: 0, Rec: 0, E: 0, shp: 0 };
-  for (const p of ps) { o.I += p.I; o.R += p.R; o.A += p.A; o.T += p.T; o.C += p.C; o.M += p.M; o.Rec += p.Rec; o.E += p.E; o.shp += p.shp; }
-  const k = 1 + AC_META / 100, cus = o.I + o.R + o.A + o.T;
-  o.nec = o.I > 0 ? 100 * ((k * cus - o.M - o.Rec + o.E) / o.I - 1) : null;
+  const o = { n: ps.length, I: 0, R: 0, A: 0, T: 0, C: 0, M: 0, Rec: 0, E: 0, shp: 0, K: 0 };
+  for (const p of ps) { o.K += p.km * (p.I + p.R + p.A + p.T); o.I += p.I; o.R += p.R; o.A += p.A; o.T += p.T; o.C += p.C; o.M += p.M; o.Rec += p.Rec; o.E += p.E; o.shp += p.shp; }
+  const cus = o.I + o.R + o.A + o.T;
+  o.meta = cus > 0 ? 100 * (o.K / cus - 1) : AC_META; // meta ponderada pelo custo (Total Express 30%, demais 20%)
+  o.nec = o.I > 0 ? 100 * ((o.K - o.M - o.Rec + o.E) / o.I - 1) : null;
   o.prat = o.I > 0 ? 100 * (o.C / o.I - 1) : null;
   o.lucro = cus > 0 ? 100 * ((o.C + o.M + o.Rec - o.E) / cus - 1) : null;
   o.lucroR = o.C + o.M + o.Rec - o.E - cus;
@@ -6960,6 +7314,16 @@ function renderFCAcr(el) {
   const filt = p => (!AC.transps.size || AC.transps.has(p.r.transp)) && (!AC.canais.size || AC.canais.has(p.r.canal)) && (!AC.ufs.size || AC.ufs.has(p.r.uf));
   const naJanela = (p, f) => p.dIda >= iniDe(f) && p.dIda <= f;
   const ps = todos.filter(p => filt(p) && naJanela(p, AC.fim));
+  const tselOk = p => !AC.tsel || (p.r.transp === AC.tsel.t && (!AC.tsel.uf || p.r.uf === AC.tsel.uf) && (!AC.tsel.pr || (AC.tsel.pr === 'Capital*' ? p.praca !== 'Interior' : p.praca === AC.tsel.pr)));
+  // coluna de tendência compacta: diferença (praticado − necessário) nas últimas 4 janelas da linha
+  const GK = new Map(); const gpush = (k, p) => (GK.get(k) || GK.set(k, []).get(k)).push(p);
+  for (const p of todos) if (filt(p)) { const u = p.r.uf || '—'; gpush(p.r.transp, p); gpush(p.r.transp + '|' + u, p); gpush(p.r.transp + '|' + u + '|' + (p.praca || '—'), p); }
+  const iF = fins.indexOf(AC.fim); const fins4 = fins.slice(Math.max(0, iF - 3), iF + 1);
+  const tendTd = k => { const arr = GK.get(k) || []; const g = fins4.map(f => { const o = acAg(arr.filter(p => naJanela(p, f))); return { f, n: o.n, g: o.n && o.prat != null && o.nec != null ? o.prat - o.nec : null }; }).filter(x => x.g != null);
+    const n1 = v => (v > 0 ? '+' : '') + new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v);
+    const txt = g.map(x => `<span class="${x.n < AC_MIN ? 'muted' : acCls(x.g)}" title="Janela até ${fmtDate(x.f)}: ${pp(x.g)} · ${x.n} envios${x.n < AC_MIN ? ' (amostra pequena)' : ''}">${n1(x.g)}</span>`).join(' · ');
+    const dl = g.length > 1 ? g[g.length - 1].g - g[0].g : 0; const ar = g.length < 2 || Math.abs(dl) < 0.5 ? '→' : dl > 0 ? '↑' : '↓';
+    return `<td class="small" style="white-space:nowrap">${g.length ? txt + ' <b>' + ar + '</b>' : '<span class="muted">—</span>'} <button type="button" class="link" data-ac-tend="${esc(k)}" title="Ver a tendência completa desta linha" aria-label="Ver tendência">📈</button></td>`; };
   const ini = AC.fim ? iniDe(AC.fim) : '';
   const nSem = AC.fim ? Math.round((Date.parse(AC.fim) - Date.parse(ini)) / 864e5 + 1) / 7 : 0;
   const imat = AC.fim > limMat;
@@ -6968,21 +7332,21 @@ function renderFCAcr(el) {
   const grp = (arr, f) => { const m = new Map(); for (const p of arr) { const k = f(p) || '—'; if (!m.has(k)) m.set(k, []); m.get(k).push(p); } return [...m]; };
   const PR_ORD = ['Capital', 'Região metropolitana', 'Interior'];
   const fora = { abaixo: 0, folga: 0, ok: 0 };
-  const cel = (o, usa, nivel) => {
+  const cel = (o, usa, nivel, tk) => {
     const necU = usa ? usa.nec : o.nec; const gap = o.prat != null && necU != null ? o.prat - necU : null;
     const cl = acCls(gap);
     const tag = usa ? ` <span class="chip" title="Menos de ${AC_MIN} envios na janela: vale o acréscimo necessário de ${esc(nivel)} (${pc1(usa.nec)}). Calculado só com esta linha: ${pc1(o.nec)}.">amostra pequena · usa ${esc(nivel)}</span>` : '';
     const pI = v => o.I ? pc1(100 * v / o.I) : '—';
-    return { gap, html: `<td class="r">${INT.format(o.n)}</td><td class="r">${o.n ? pc1(100 * o.shp / o.n) : '—'}</td><td class="r">${BRL0.format(o.I)}</td><td class="r">${pI(o.R)}</td><td class="r">${pI(o.A)}</td><td class="r">${pI(o.T)}</td><td class="r">${pI(o.E)}</td><td class="r">${pI(o.M)}</td><td class="r">${pI(o.Rec)}</td><td class="r"><span class="${o.lucro != null && o.lucro < AC_META ? 'neg' : ''}">${pc1(o.lucro)}</span></td><td class="r"><b>${pc1(necU)}</b>${tag}</td><td class="r">${pc1(o.prat)}</td><td class="r"><span class="chip ${cl}" title="${acSt(gap)}">${pp(gap)}</span></td>` };
+    return { gap, html: `<td class="r">${INT.format(o.n)}</td><td class="r">${o.n ? pc1(100 * o.shp / o.n) : '—'}</td><td class="r">${BRL0.format(o.I)}</td><td class="r">${pI(o.R)}</td><td class="r">${pI(o.A)}</td><td class="r">${pI(o.T)}</td><td class="r">${pI(o.E)}</td><td class="r">${pI(o.M)}</td><td class="r">${pI(o.Rec)}</td><td class="r"><span class="${o.lucro != null && o.lucro < o.meta - 0.05 ? 'neg' : ''}">${pc1(o.lucro)}</span></td><td class="r"><b>${pc1(necU)}</b>${tag}</td><td class="r">${pc1(o.prat)}</td><td class="r"><span class="chip ${cl}" title="${acSt(gap)}">${pp(gap)}</span></td>${tk === undefined ? '' : tk ? tendTd(tk) : '<td></td>'}` };
   };
   let corpo = '';
   const linhasT = grp(ps, p => p.r.transp).map(([t, a]) => [t, a, acAg(a)]).sort((a, b) => b[2].I - a[2].I);
   for (const [t, a, oT] of linhasT) {
-    const kT = 't|' + t, abT = AC.exp.has(kT); const cT = cel(oT, oT.n < AC_MIN ? tot : null, 'o total');
+    const kT = 't|' + t, abT = AC.exp.has(kT); const cT = cel(oT, oT.n < AC_MIN ? tot : null, 'o total', t);
     corpo += `<tr class="grp click${abT ? ' exp' : ''}" data-ac-exp="${esc(kT)}" tabindex="0" aria-expanded="${abT}"><td><span class="chev" aria-hidden="true">▸</span>${esc(trNome(t))}</td>${cT.html}</tr>`;
     const baseT = oT.n < AC_MIN ? tot : oT;
     for (const [u, b] of grp(a, p => p.r.uf)) {
-      const oU = acAg(b); const usaU = oU.n < AC_MIN ? baseT : null; const cU = cel(oU, usaU, oT.n < AC_MIN ? 'o total' : 'a transportadora');
+      const oU = acAg(b); const usaU = oU.n < AC_MIN ? baseT : null; const cU = cel(oU, usaU, oT.n < AC_MIN ? 'o total' : 'a transportadora', t + '|' + u);
       if (cU.gap != null) { if (cU.gap < -AC_TOL) fora.abaixo++; else if (cU.gap > AC_TOL) fora.folga++; else fora.ok++; }
       if (!abT) continue;
       const kU = kT + '|' + u, abU = AC.exp.has(kU);
@@ -6990,20 +7354,21 @@ function renderFCAcr(el) {
       if (!abU) continue;
       const baseU = usaU || oU;
       for (const [pr, c] of grp(b, p => p.praca).sort((x, y) => PR_ORD.indexOf(x[0]) - PR_ORD.indexOf(y[0]))) {
-        const oP = acAg(c); const cP = cel(oP, oP.n < AC_MIN ? baseU : null, usaU ? 'o nível acima' : 'a UF');
+        const oP = acAg(c); const cP = cel(oP, oP.n < AC_MIN ? baseU : null, usaU ? 'o nível acima' : 'a UF', t + '|' + u + '|' + pr);
         corpo += `<tr class="sub"><td style="padding-left:52px">${esc(pr)}</td>${cP.html}</tr>`;
       }
     }
   }
   // composição do acréscimo necessário (pontos)
-  const k = 1 + AC_META / 100, I = tot.I || 1;
-  const comp = [['Lucro desejado (meta)', AC_META], ['Retornos e outros CT-e (devolução, reversa, reentrega, complemento, TFD)', 100 * k * tot.R / I], ['Cobrado a mais', 100 * k * tot.A / I], ['Trocas e envio duplicado da expedição', 100 * k * tot.T / I], ['Frete devolvido ao cliente (cancelado após o envio)', 100 * tot.E / I], ['Valor recuperado', -100 * tot.Rec / I], ['Reembolso marketplace', -100 * tot.M / I]];
+  const k = 1 + tot.meta / 100, I = tot.I || 1;
+  const comp = [[`Lucro desejado (meta ${AC_META_TXT}; na seleção ${pc1(tot.meta)})`, tot.meta], ['Retornos e outros CT-e (devolução, reversa, reentrega, complemento, TFD)', 100 * k * tot.R / I], ['Cobrado a mais', 100 * k * tot.A / I], ['Trocas e envio duplicado da expedição', 100 * k * tot.T / I], ['Frete devolvido ao cliente (cancelado após o envio)', 100 * tot.E / I], ['Valor recuperado', -100 * tot.Rec / I], ['Reembolso marketplace', -100 * tot.M / I]];
   // tendência: janela de 8 semanas terminando em cada semana
-  const tend = fins.map(f => { const o = acAg(todos.filter(p => filt(p) && naJanela(p, f))); return { f, o, mat: f <= limMat }; }).filter(t => t.o.n);
+  const tend = fins.map(f => { const o = acAg(todos.filter(p => filt(p) && tselOk(p) && naJanela(p, f))); return { f, o, mat: f <= limMat }; }).filter(t => t.o.n);
+  const tselTxt = !AC.tsel ? '' : [trNome(AC.tsel.t) || AC.tsel.t, AC.tsel.uf, AC.tsel.pr === 'Capital*' ? 'Capital + região metropolitana' : AC.tsel.pr].filter(Boolean).join(' › ');
   const opts = f => [...new Set(todos.map(f).filter(Boolean))].sort();
   const gapT = tot.prat != null && tot.nec != null ? tot.prat - tot.nec : null;
   el.insertAdjacentHTML('beforeend', `
-  <div class="vg-head"><div class="ph"><h2>Acréscimo necessário · Frete padrão · ${ini ? fmtDate(ini) + ' a ' + fmtDate(AC.fim) : '—'}</h2>${info(`Quanto a regra da Intelipost precisa acrescentar sobre o frete de ida pela tabela para o lucro do frete chegar a ${AC_META}% sobre o custo dos CT-e, por transportadora › UF › praça. Só Frete padrão (sem Amazon frete grátis e sem DIFAL Paga), logística do vendedor.<br><br>Pedidos agrupados pela <b>semana da ida</b> (data de envio): devolução, coleta reversa, reentrega, frete devolvido ao cliente, reembolso marketplace e valor recuperado contam na semana do envio original. Janela móvel de ${AC_SEM} semanas (segunda a domingo). Semanas terminadas há menos de ${AC_MAT} dias estão em maturação: os retornos ainda podem chegar.<br><br>Acréscimo necessário = [(1 + ${AC_META}%) × (ida + retornos + cobrado a mais + trocas) − reembolso marketplace − recuperado + frete devolvido ao cliente] ÷ ida − 1. Acréscimo praticado = frete pago pelo cliente ÷ ida − 1. Ida = CT-e normal pela tabela (valor − cobrado a mais). Combinação com menos de ${AC_MIN} envios usa o acréscimo necessário do nível acima. Faixa: ±${AC_TOL} p.p.`)}</div></div>
+  <div class="vg-head"><div class="ph"><h2>Acréscimo necessário · Frete padrão · ${ini ? fmtDate(ini) + ' a ' + fmtDate(AC.fim) : '—'}</h2>${info(`Quanto a regra da Intelipost precisa acrescentar sobre o frete de ida pela tabela para o lucro do frete chegar à meta sobre o custo dos CT-e: ${AC_META_TXT}, por transportadora › UF › praça. Só Frete padrão (sem Amazon frete grátis e sem DIFAL Paga), logística do vendedor.<br><br>Pedidos agrupados pela <b>semana da ida</b> (data de envio): devolução, coleta reversa, reentrega, frete devolvido ao cliente, reembolso marketplace e valor recuperado contam na semana do envio original. Janela móvel de ${AC_SEM} semanas (segunda a domingo). Semanas terminadas há menos de ${AC_MAT} dias estão em maturação: os retornos ainda podem chegar.<br><br>Acréscimo necessário = [(1 + meta) × (ida + retornos + cobrado a mais + trocas) − reembolso marketplace − recuperado + frete devolvido ao cliente] ÷ ida − 1. Acréscimo praticado = frete pago pelo cliente ÷ ida − 1. Ida = CT-e normal pela tabela (valor − cobrado a mais). Combinação com menos de ${AC_MIN} envios usa o acréscimo necessário do nível acima. Faixa: ±${AC_TOL} p.p.`)}</div></div>
   <section class="fbox" aria-label="Filtros do acréscimo necessário"><div class="fgrid3">
     <label class="field"><span class="flab">Janela de ${AC_SEM} semanas até</span><select id="acFim">${fins.slice().reverse().map(f => `<option value="${f}"${f === AC.fim ? ' selected' : ''}>${fmtDate(f)}${f > limMat ? ' · em maturação' : ''}</option>`).join('')}</select></label>
     ${multiSel('acTransp', 'Transportadora', opts(p => p.r.transp).map(t => [t, trNome(t)]), AC.transps)}
@@ -7013,7 +7378,7 @@ function renderFCAcr(el) {
   ${imat ? `<div class="callout warn">A janela inclui semanas em maturação (terminadas há menos de ${AC_MAT} dias): retornos e cancelamentos ainda podem entrar e o acréscimo necessário tende a subir.</div>` : ''}
   ${nSem && nSem < AC_SEM ? `<div class="callout">A base começa em ${fmtDate(inicioBase)}: esta janela tem ${INT.format(Math.round(nSem * 10) / 10)} semanas, não ${AC_SEM}.</div>` : ''}
   <div class="kpis">
-    ${kpiCard({ lbl: 'Lucro do frete na janela', val: pc1(tot.lucro), sub: `${BRL0.format(tot.lucroR)} · meta ${AC_META}% sobre o custo CT-e · ${INT.format(tot.n)} envios`, cls: tot.lucro == null ? '' : tot.lucro >= AC_META ? 'ok' : 'bad', inf: 'Lucro dos pedidos enviados na janela, com retornos e ajustes atribuídos à ida. Difere do card da Visão geral, que conta pela emissão do CT-e.' })}
+    ${kpiCard({ lbl: 'Lucro do frete na janela', val: pc1(tot.lucro), sub: `${BRL0.format(tot.lucroR)} · meta ${pc1(tot.meta)} sobre o custo CT-e (${AC_META_TXT}) · ${INT.format(tot.n)} envios`, cls: tot.lucro == null ? '' : tot.lucro >= tot.meta - 0.05 ? 'ok' : 'bad', inf: 'Lucro dos pedidos enviados na janela, com retornos e ajustes atribuídos à ida. Difere do card da Visão geral, que conta pela emissão do CT-e.' })}
     ${kpiCard({ lbl: 'Acréscimo necessário', val: pc1(tot.nec), sub: `sobre a ida pela tabela (${BRL0.format(tot.I)})`, cls: 'hl', inf: 'Menor acréscimo sobre o frete de ida pela tabela que leva o lucro à meta, dados os retornos, perdas e reembolsos da janela.' })}
     ${kpiCard({ lbl: 'Acréscimo praticado', val: pc1(tot.prat), sub: `frete pago ${BRL0.format(tot.C)} ÷ ida ${BRL0.format(tot.I)}`, inf: 'Frete pago pelo cliente ÷ ida pela tabela − 1. Inclui taxas que a regra da Intelipost soma à cotação (TEC, taxas de praça).' })}
     ${kpiCard({ lbl: 'Praticado − necessário', val: pp(gapT), sub: `${acSt(gapT)} · transportadora × UF: ${INT.format(fora.abaixo)} abaixo · ${INT.format(fora.ok)} na faixa · ${INT.format(fora.folga)} com folga`, cls: acCls(gapT), inf: `Faixa de ±${AC_TOL} p.p. Abaixo: o acréscimo não cobre a meta. Folga: dá para reduzir o frete ao cliente sem sair da meta. A regra só deve mudar com diferença fora da faixa por 4 semanas seguidas (revisão mensal).` })}
@@ -7021,23 +7386,211 @@ function renderFCAcr(el) {
   <div class="grid-cards">
     <div class="box"><div class="khead"><h3 style="margin:0">De onde vem o acréscimo necessário</h3>${info('Pontos percentuais sobre a ida pela tabela. Custos (retornos, cobrado a mais, trocas) entram multiplicados por (1 + meta), porque também precisam render a meta.')}</div>
       <div class="tablebox"><table class="ctable"><thead><tr><th>Componente</th><th class="r">Pontos</th></tr></thead><tbody>${comp.map(([n, v]) => `<tr><td>${esc(n)}</td><td class="r">${pp(v).replace(' p.p.', '')}</td></tr>`).join('')}<tr class="tot"><td>Acréscimo necessário</td><td class="r">${pc1(tot.nec)}</td></tr><tr><td>Acréscimo praticado</td><td class="r">${pc1(tot.prat)}</td></tr></tbody></table></div></div>
-    <div class="box"><div class="khead"><h3 style="margin:0">Tendência</h3>${info(`Cada linha é uma janela de ${AC_SEM} semanas terminando na data, com os filtros aplicados. Recalculada com os dados atuais (cancelamentos e retornos que chegaram depois entram na janela da ida).`)}</div>
-      <div class="tablebox"><table class="ctable"><thead><tr><th>Janela até</th><th class="r">Envios</th><th class="r">Lucro</th><th class="r">Necessário</th><th class="r">Praticado</th><th class="r">Diferença</th></tr></thead><tbody>${tend.slice().reverse().map(t => { const g = t.o.prat - t.o.nec; return `<tr${t.f === AC.fim ? ' style="font-weight:600"' : ''}><td>${fmtDate(t.f)}${t.mat ? '' : ' <span class="chip">em maturação</span>'}</td><td class="r">${INT.format(t.o.n)}</td><td class="r">${pc1(t.o.lucro)}</td><td class="r">${pc1(t.o.nec)}</td><td class="r">${pc1(t.o.prat)}</td><td class="r"><span class="chip ${acCls(g)}">${pp(g)}</span></td></tr>`; }).join('')}</tbody></table></div></div>
+    <div class="box" style="grid-column:1/-1"><div class="khead"><h3 style="margin:0">Tendência${tselTxt ? ': ' + esc(tselTxt) : ''}</h3>${tselTxt ? ' <button type="button" class="link" data-ac-tend="*">voltar ao total</button>' : ''}${info(`Cada linha é uma janela de ${AC_SEM} semanas terminando na data, com os filtros aplicados. Recalculada com os dados atuais (cancelamentos e retornos que chegaram depois entram na janela da ida).`)}</div>
+      <div class="tablebox"><table class="ctable"><thead><tr><th>Janela até</th><th class="r">Envios</th><th class="r">Lucro</th><th class="r">Necessário</th><th class="r">Praticado</th><th class="r">Diferença</th></tr></thead><tbody>${tend.length ? '' : `<tr><td colspan="6" class="muted">Sem envios para esta seleção${AC.tsel ? ' (o Acréscimo necessário é só Frete padrão: UFs da DIFAL e Amazon não entram)' : ''}.</td></tr>`}${tend.slice().reverse().map(t => { const g = t.o.prat - t.o.nec; const pq = t.o.n < AC_MIN; return `<tr${t.f === AC.fim ? ' style="font-weight:600"' : ''}${pq ? ' class="muted" title="Menos de ' + AC_MIN + ' envios: amostra pequena"' : ''}><td>${fmtDate(t.f)}${t.mat ? '' : ' <span class="chip">em maturação</span>'}${pq ? ' <span class="chip">amostra pequena</span>' : ''}</td><td class="r">${INT.format(t.o.n)}</td><td class="r">${pc1(t.o.lucro)}</td><td class="r">${pc1(t.o.nec)}</td><td class="r">${pc1(t.o.prat)}</td><td class="r"><span class="chip ${acCls(g)}">${pp(g)}</span></td></tr>`; }).join('')}</tbody></table></div></div>
   </div>
   <div class="box"><div class="khead"><h2>Por transportadora › UF › praça</h2>${info(`Percentuais sobre a ida pela tabela. % Shopee = participação de pedidos Shopee (reembolso de R$ 30 por pedido baixa o acréscimo necessário; mudança de mix muda o número). Diferença = praticado − necessário: vermelho abaixo de −${AC_TOL} p.p., verde na faixa, amarelo com folga acima de +${AC_TOL} p.p.`)}</div>
-    <div class="tablebox cc-scroll"><table class="ctable gtable"><thead><tr><th>Transportadora › UF › praça</th><th class="r">Envios</th><th class="r">% Shopee</th><th class="r">Ida (tabela)</th><th class="r">Retornos</th><th class="r">Cobrado a mais</th><th class="r">Trocas/erros</th><th class="r">Frete devolvido</th><th class="r">Reemb. mkt</th><th class="r">Recuperado</th><th class="r">Lucro</th><th class="r">Necessário</th><th class="r">Praticado</th><th class="r">Diferença</th></tr></thead>
-    <tbody>${corpo || `<tr><td colspan="14" class="muted">Nenhum envio na janela.</td></tr>`}${ps.length ? `<tr class="tot"><td>Total</td>${cel(tot, null, '').html}</tr>` : ''}</tbody></table></div>
+    <div class="tablebox cc-scroll"><table class="ctable gtable"><thead><tr><th>Transportadora › UF › praça</th><th class="r">Envios</th><th class="r">% Shopee</th><th class="r">Ida (tabela)</th><th class="r">Retornos</th><th class="r">Cobrado a mais</th><th class="r">Trocas/erros</th><th class="r">Frete devolvido</th><th class="r">Reemb. mkt</th><th class="r">Recuperado</th><th class="r">Lucro</th><th class="r">Necessário</th><th class="r">Praticado</th><th class="r">Diferença</th><th>Tendência (4 janelas)</th></tr></thead>
+    <tbody>${corpo || `<tr><td colspan="15" class="muted">Nenhum envio na janela.</td></tr>`}${ps.length ? `<tr class="tot"><td>Total</td>${cel(tot, null, '', '').html}</tr>` : ''}</tbody></table></div>
     <div class="small muted" style="margin-top:6px">Clique na transportadora para abrir as UFs e na UF para abrir capital, região metropolitana e interior.</div></div>
   <div class="foot-src">Período: envios (data de envio) de ${ini ? fmtDate(ini) : '—'} a ${AC.fim ? fmtDate(AC.fim) : '—'}, ${AC_SEM} semanas de segunda a domingo. Fonte: pedidos do Kondado (Tiny) × XML de CT-e × recotação pela tabela vigente × reembolsos e recuperados importados no painel. Calculado em ${new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.</div>`);
 }
-const FC_ABAS = [['acr', 'Acréscimo necessário'], ['ped', 'Pedido a pedido'], ['regra', 'Regra aplicada']];
+/* ===== Análises › Frete ao cliente › Adicional sugerido (10/12/2026, Rafaele) =====
+   Uma linha por transportadora × UF × Capital/Interior (Capital inclui a região metropolitana). Sem Amazon (tabela própria).
+   Mesma conta do Acréscimo necessário (janela de AC_SEM semanas, mínimo AC_MIN envios, maturação AC_MAT dias), com duas diferenças:
+   - entram as UFs da DIFAL, com a regra de imposto (% da NF) tratada como neutra: a receita dela é tirada do frete pago (= imposto pago);
+   - Margem aplicada = média, ponderada pela ida, das regras de MARGEM (% sobre a cotação) que valiam na data de cada pedido
+     (pedido anterior à 1ª versão cadastrada usa a 1ª versão).
+   Sugerido = margem aplicada + (necessário − praticado), arredondado para cima em 0,5 p.p.; com amostra pequena a diferença vem da UF
+   e, se ainda faltar, da transportadora. Repasse, canal e sazonal não entram na margem, mas o efeito delas está no praticado. */
+const AS = { fim: '', transps: new Set(), ufs: new Set(), so: '' };
+/* Só as regras da carga inicial (transcritas em 09–10/12/2026) valem para pedidos anteriores à 1ª versão; regras criadas depois
+   (ex.: atualização de 11/12/2026) valem só a partir da própria data. */
+const RFC_CARGA_INI = '2026-12-10';
+/* Intelipost: regras com a mesma ação (mesmo tipo: % da cotação, R$ fixo, % da NF) não se somam; vale a de maior prioridade
+   (menor número). Linhas com a mesma prioridade são partes da mesma regra (ex.: TEC + margem) e ficam juntas (Rafaele, 10/12/2026). */
+function rfcPorAcao(lista) { const min = {}; for (const g of lista) { const p = Number(g.prioridade) || 1e9; if (!(g.tipo in min) || p < min[g.tipo]) min[g.tipo] = p; }
+  return lista.filter(g => (Number(g.prioridade) || 1e9) === min[g.tipo]); }
+const asServe = (g, r) => (!g.transportadoraId || g.transportadoraId === '*' || g.transportadoraId === r.transp) && (!(g.canais || []).length || g.canais.some(c => norm(c) === norm(r.canal)))
+  && (!(g.ufs || []).length || g.ufs.includes(r.uf)) && rfcRegiaoOk(g, r);
+function asPedidos() {
+  const vers = [...rfcVersoes().values()].map(vs => vs.slice().sort((a, b) => (a.vigInicio || '').localeCompare(b.vigInicio || '')));
+  const cache = new Map();
+  const naData = d => { if (cache.has(d)) return cache.get(d); const o = [];
+    for (const asc of vers) { const ini0 = (asc[0] && asc[0].vigInicio) || ''; const v = d && ini0 && d < ini0 ? (ini0 <= RFC_CARGA_INI ? asc[0] : null) : asc.find(x => (!x.vigInicio || x.vigInicio <= d) && (!x.vigFim || d <= x.vigFim)); if (v && v.ativa !== false) o.push(v); }
+    cache.set(d, o); return o; };
+  const out = [];
+  for (const x of (CC.rows || [])) {
+    const r = x.r; if (!r.logVend || x.semEfeito || x.soCusto || anaAmazon(r)) continue;
+    const ls = x.cteLines || []; const norm1 = ls.find(l => l.tipo === 'normal'); if (!norm1) continue;
+    const dIda = (r.dtEnvio || String(norm1.c.emissao || '').slice(0, 10) || x.dataRef || '').slice(0, 10); if (!dIda) continue;
+    let I = 0, R = 0, A = 0, T = 0;
+    for (const l of ls) { const v = Number(l.valor) || 0, a = Number(l.acima) || 0; if (r.troca || l.dupExp) { T += v; continue; } A += a; if (l.tipo === 'normal') I += v - a; else R += v - a; }
+    const rs = rfcPorAcao(naData((r.dtPedido || r.emissao || dIda).slice(0, 10)).filter(g => asServe(g, r)));
+    let mg = 0, pNf = 0; const nomes = [];
+    for (const g of rs) { if (g.natureza === 'margem' && g.tipo === 'pct_cot') { mg += Number(g.valor) || 0; nomes.push(g.nome || ''); } if (g.natureza === 'imposto' && g.tipo === 'pct_nf') pNf += Number(g.valor) || 0; }
+    const C0 = Number(r.frete) || 0; const dif = pNf ? Math.max(0, (Number(r.total) || 0) - C0) * pNf / 100 : 0;
+    out.push({ x, r, dIda, sem: acSeg(dIda), I, R, A, T, C: Math.max(0, C0 - dif), dif, M: Number(x.reemb) || 0, Rec: Number(x.recuperado) || 0, E: Number(x.freteReemb) || 0,
+      shp: r.canal === 'Shopee' ? 1 : 0, km: 1 + acMetaDe(r) / 100, mg, reg: regiaoCap(r) === 'Interior' ? 'Interior' : 'Capital' });
+  }
+  return out;
+}
+function asRegraHoje(t, uf, reg, nat = 'margem', dRef) {
+  const hoje = dRef || addDays(todayISO(), 1); let R = []; // padrão: inclui regras que começam amanhã (mudança feita hoje na Intelipost)
+  for (const vs of rfcVersoes().values()) { const v = vs.find(x => x.vigInicio && x.vigInicio <= hoje && (!x.vigFim || hoje <= x.vigFim)); if (!v || v.ativa === false || v.tipo !== 'pct_cot' || (v.canais || []).length) continue;
+    if (v.transportadoraId && v.transportadoraId !== '*' && v.transportadoraId !== t) continue; if ((v.ufs || []).length && !v.ufs.includes(uf)) continue;
+    const rg = v.regiao || 'Todas'; if (rg !== 'Todas' && rg !== reg && !(reg === 'Todas' && ['Capital', 'Interior'].includes(rg))) continue; R.push(v); }
+  R = rfcPorAcao(R).filter(v => v.natureza === nat);
+  return R.length ? { v: R.reduce((s, x) => s + (Number(x.valor) || 0), 0), nome: R.map(x => x.nome || '').filter(Boolean).join(' + '), ini: R.reduce((m, x) => (x.vigInicio || '') > m ? x.vigInicio : m, '') } : null;
+}
+/* Reformulação de 14/12/2026 (Rafaele): duas janelas.
+   - Custo estrutural: necessário calculado com AS_EST dias de envios já maduros (terminando há AC_MAT dias); muda devagar.
+   - Praticado atual: só pedidos com a regra vigente (desde o início dela; regra da carga inicial: últimos AS_PRAT dias), sem maturação.
+   Configurar = margem atual + (necessário − praticado), arredondado para cima em 0,5 p.p., com passo máximo de ±AS_PASSO p.p.;
+   regra mudada há menos de AS_ESPERA dias: aguardar. Confiança: firme (30+ pedidos com a regra e custo com amostra própria),
+   preliminar (AS_PMIN a 29 pedidos ou custo da UF/transportadora), pouca amostra (diferença vem da UF ou da transportadora). */
+const AS_EST = 120, AS_PRAT = 28, AS_PMIN = 10, AS_PASSO = 10, AS_ESPERA = 14;
+AS.exp = new Set(); AS.ref = ''; AS.histAll = new Set();
+function asCalc() {
+  const todos = asPedidos(); const hoje = AS.ref || todayISO(); const dRegra = AS.ref || addDays(todayISO(), 1);
+  const estFim = addDays(hoje, -AC_MAT), estIni = addDays(estFim, -AS_EST + 1);
+  const fT = p => !AS.transps.size || AS.transps.has(p.r.transp), fU = p => !AS.ufs.size || AS.ufs.has(p.r.uf);
+  const k2 = p => p.r.transp + '|' + (p.r.uf || '—'), k3 = p => k2(p) + '|' + p.reg;
+  for (const p of todos) p.dPed = String(p.r.dtPedido || p.r.emissao || p.dIda).slice(0, 10);
+  const E = [new Map(), new Map(), new Map()]; const push = (M, k, p) => (M.get(k) || M.set(k, []).get(k)).push(p);
+  for (const p of todos) if (fT(p) && fU(p) && p.dIda >= estIni && p.dIda <= estFim) { push(E[0], p.r.transp, p); push(E[1], k2(p), p); push(E[2], k3(p), p); }
+  const agE = new Map(); const eAg = (n, k) => { const kk = n + '#' + k; if (!agE.has(kk)) agE.set(kk, acAg(E[n].get(k) || [])); return agE.get(kk); };
+  const rec = todos.filter(p => fU(p) && p.dPed >= addDays(hoje, -120) && p.dPed <= hoje); // recentes (todas as transportadoras: participação)
+  const keys = new Set([...E[2].keys()]); for (const p of rec) if (fT(p) && p.dPed >= addDays(hoje, -AS_PRAT * 2)) keys.add(k3(p));
+  const L = [...keys].map(k => { const [t, uf, reg] = k.split('|'); return { t, uf, reg }; });
+  const temTU = new Set(L.map(o => o.t + '|' + o.uf)); const amanha = dRegra;
+  for (const vs of rfcVersoes().values()) { const v = vs.find(x => x.vigInicio && x.vigInicio <= amanha && (!x.vigFim || amanha <= x.vigFim));
+    if (!v || v.ativa === false || v.natureza !== 'margem' || v.tipo !== 'pct_cot' || !v.transportadoraId || v.transportadoraId === '*') continue;
+    if (AS.transps.size && !AS.transps.has(v.transportadoraId)) continue;
+    for (const uf of (v.ufs || [])) { if (AS.ufs.size && !AS.ufs.has(uf)) continue; const rg = ['Capital', 'Interior'].includes(v.regiao) ? v.regiao : 'Todas';
+      if (rg === 'Todas' ? temTU.has(v.transportadoraId + '|' + uf) : keys.has(v.transportadoraId + '|' + uf + '|' + rg)) continue;
+      if (!L.some(o => o.t === v.transportadoraId && o.uf === uf && o.reg === rg)) L.push({ t: v.transportadoraId, uf, reg: rg }); } }
+  const gapOf = (P, N) => P && N && P.n && N.n && P.prat != null && N.nec != null ? P.prat - N.nec : null;
+  for (const o of L) {
+    const kk2 = o.t + '|' + o.uf, kk3 = kk2 + '|' + o.reg;
+    const rh = asRegraHoje(o.t, o.uf, o.reg, 'margem', dRegra); o.atual = rh ? rh.v : null; o.regra = rh ? rh.nome : ''; o.vig = rh ? rh.ini : '';
+    const rr = asRegraHoje(o.t, o.uf, o.reg, 'repasse', dRegra); o.rep = rr ? rr.v : 0;
+    o.nova = !!(o.vig && o.vig > RFC_CARGA_INI);
+    o.ini = o.nova ? o.vig : addDays(hoje, -AS_PRAT + 1);
+    const desde = rec.filter(p => p.dPed >= o.ini);
+    const pOwn = desde.filter(p => k3(p) === kk3), pUF = desde.filter(p => k2(p) === kk2), pT = desde.filter(p => p.r.transp === o.t);
+    o.pAg = acAg(pOwn); o.pn = pOwn.length;
+    o.eAg = eAg(2, kk3); o.en = o.eAg.n;
+    const eU = eAg(1, kk2), eT = eAg(0, o.t);
+    o.eNivel = o.en >= AC_MIN ? 'própria' : eU.n >= AC_MIN ? 'UF' : eT.n >= AC_MIN ? 'transportadora' : '';
+    const eRef = o.en >= AC_MIN ? o.eAg : eU.n >= AC_MIN ? eU : eT.n >= AC_MIN ? eT : null;
+    o.nec = eRef ? eRef.nec : null;
+    const aU = acAg(pUF), aT = acAg(pT);
+    if (o.pn >= AS_PMIN && eRef) { o.gap = gapOf(o.pAg, eRef); o.conf = o.pn >= AC_MIN && o.eNivel === 'própria' ? 'firme' : 'preliminar'; o.gNivel = 'própria'; }
+    else if (aU.n >= AS_PMIN && (eU.n >= AC_MIN || eT.n >= AC_MIN)) { o.gap = gapOf(aU, eU.n >= AC_MIN ? eU : eT); o.conf = 'pouca amostra'; o.gNivel = 'UF'; }
+    else if (aT.n >= AS_PMIN && eT.n >= AC_MIN) { o.gap = gapOf(aT, eT); o.conf = 'pouca amostra'; o.gNivel = 'transportadora'; }
+    else { o.gap = null; o.conf = ''; o.gNivel = ''; }
+    o.aplic = o.pAg.I > 0 ? pOwn.reduce((s, p) => s + p.mg * p.I, 0) / o.pAg.I : null;
+    const base = o.pn >= AS_PMIN && o.aplic != null ? o.aplic : (o.atual || 0);
+    o.ideal = o.gap == null ? null : Math.max(0, Math.ceil((base - o.gap) * 2 - 1e-9) / 2);
+    const at = o.atual || 0; const d = o.ideal == null ? null : o.ideal - at;
+    o.limitado = d != null && Math.abs(d) > AS_PASSO;
+    o.cfg = d == null ? null : Math.max(0, at + Math.max(-AS_PASSO, Math.min(AS_PASSO, d)));
+    o.intelAtual = o.atual == null && !o.rep ? null : at + o.rep; o.intelCfg = o.cfg == null ? null : o.cfg + o.rep;
+    o.espera = o.nova && hoje < addDays(o.vig, AS_ESPERA) ? addDays(o.vig, AS_ESPERA) : '';
+    o.acao = !o.pn && !o.en ? ['sem envios: avaliar a regra', ''] : o.gap == null ? ['pouca amostra: aguardar', '']
+      : o.espera ? [`aguardar até ${fmtDate(o.espera)}`, ''] : Math.abs(d) <= AC_TOL ? ['manter', 'ok']
+      : o.atual == null ? (o.cfg > 0 ? ['criar regra', 'bad'] : ['sem regra · não precisa', 'ok']) : d > 0 ? ['aumentar', 'bad'] : ['reduzir', 'warn'];
+    // participação da transportadora nos envios da UF × região (todas as transportadoras): antes × depois do início
+    const antes = rec.filter(p => p.r.uf === o.uf && p.reg === o.reg && p.dPed >= addDays(o.ini, -AS_PRAT) && p.dPed < o.ini);
+    const dep = rec.filter(p => p.r.uf === o.uf && p.reg === o.reg && p.dPed >= o.ini);
+    const sh = a => a.length ? 100 * a.filter(p => p.r.transp === o.t).length / a.length : null;
+    o.shA = sh(antes); o.shD = sh(dep); o.shNA = antes.length; o.shND = dep.length;
+    o.shAlerta = o.shA != null && o.shD != null && o.shND >= 20 && o.shA - o.shD > 5;
+  }
+  const ordReg = { Capital: 0, Interior: 1, Todas: 2 };
+  L.sort((a, b) => (trNome(a.t) || '').localeCompare(trNome(b.t) || '') || a.uf.localeCompare(b.uf) || ordReg[a.reg] - ordReg[b.reg]);
+  return { L, estIni, estFim, todos, hoje };
+}
+/* Histórico da regra da região: versões das regras % sobre a cotação (margem + repasse) que valeram para transportadora × UF × região,
+   com pedidos, praticado, lucro do frete com perdas (fechado 30 dias depois do fim do período) e participação na UF × região. */
+function asHist(o, todos, hoje) {
+  const regOk = v => { const rg = v.regiao || 'Todas'; return rg === 'Todas' || rg === o.reg || (o.reg === 'Todas' && ['Capital', 'Interior'].includes(rg)); };
+  const serve = v => v.ativa !== false && v.tipo === 'pct_cot' && !(v.canais || []).length && (!v.transportadoraId || v.transportadoraId === '*' || v.transportadoraId === o.t) && (!(v.ufs || []).length || v.ufs.includes(o.uf)) && regOk(v);
+  const R = [...(S.rfc || new Map()).values()].filter(serve);
+  const vale = d => rfcPorAcao(R.filter(v => v.vigInicio && v.vigInicio <= d && (!v.vigFim || d <= v.vigFim)));
+  const bs = [...new Set(R.flatMap(v => [v.vigInicio, v.vigFim ? addDays(v.vigFim, 1) : null]).filter(d => d && d > RFC_CARGA_INI && d <= hoje))].sort();
+  const segs = []; let ini = ''; for (const b of [...bs, null]) { const probe = ini || RFC_CARGA_INI; const rs = vale(probe); const key = rs.map(v => v._id).sort().join(',');
+    const fim = b ? addDays(b, -1) : ''; const last = segs[segs.length - 1];
+    if (last && last.key === key) last.fim = fim; else segs.push({ ini, fim, key, rs }); ini = b || ''; }
+  const k3 = o.t + '|' + o.uf + '|' + o.reg;
+  return segs.map(sg => {
+    const em = p => (!sg.ini || p.dPed >= sg.ini) && p.dPed <= (sg.fim || hoje);
+    const ped = todos.filter(p => p.r.transp + '|' + (p.r.uf || '—') + '|' + p.reg === k3 && em(p)); const a = acAg(ped);
+    const tod = todos.filter(p => p.r.uf === o.uf && p.reg === o.reg && em(p));
+    const mg = sg.rs.filter(v => v.natureza === 'margem').reduce((x, v) => x + (Number(v.valor) || 0), 0), rp = sg.rs.filter(v => v.natureza === 'repasse').reduce((x, v) => x + (Number(v.valor) || 0), 0);
+    return { ini: sg.ini, fim: sg.fim, sem: !sg.rs.length, mg, rp, nome: sg.rs.map(v => v.nome || '').filter((x, i, A) => x && A.indexOf(x) === i).join(' + '), n: a.n, ag: a,
+      fechado: !!sg.fim && addDays(sg.fim, AC_MAT) <= todayISO(), sh: tod.length ? 100 * ped.length / tod.length : null, shN: tod.length };
+  }).reverse();
+}
+function renderFCAdic(el) {
+  const c = asCalc(); AS.linhas = c.L;
+  const opts = f => [...new Set(c.todos.map(f).filter(Boolean))].sort();
+  const vis = AS.so === 'mudar' ? c.L.filter(o => ['bad', 'warn'].includes(o.acao[1])) : c.L;
+  const cnt = cl => c.L.filter(o => o.acao[1] === cl).length;
+  const nAum = c.L.filter(o => o.acao[0] === 'aumentar' || o.acao[0] === 'criar regra').length, nRed = cnt('warn'), nOk = cnt('ok'), nEsp = c.L.filter(o => o.espera && o.gap != null).length, nPouca = c.L.filter(o => o.acao[0].startsWith('pouca')).length;
+  const confChip = o => !o.conf ? '<span class="muted">—</span>' : `<span class="chip ${o.conf === 'firme' ? 'ok' : o.conf === 'preliminar' ? 'warn' : ''}" title="${o.conf === 'firme' ? `${o.pn} pedidos com a regra atual e custo estrutural com amostra própria` : o.conf === 'preliminar' ? `${o.pn} pedidos com a regra atual; custo estrutural: ${o.eNivel || '—'}` : `Poucos pedidos na região: diferença vem do nível ${o.gNivel}`}">${o.conf}</span>`;
+  const sh = o => o.shD == null ? '<span class="muted">—</span>' : `<span class="${o.shAlerta ? 'bad' : ''}" title="Participação da transportadora nos envios de ${esc(o.uf)} ${esc(o.reg)}: ${o.shNA} envios antes, ${o.shND} depois do início (${fmtDate(o.ini)})">${o.shA == null ? '—' : INT.format(Math.round(o.shA))}% → ${INT.format(Math.round(o.shD))}%${o.shAlerta ? ' ⚠' : ''}</span>`;
+  const intel = (v, m) => v == null ? '<span class="muted">sem regra</span>' : `<b>${pc1(v)}</b>${m}`;
+  const linhas = vis.map(o => { const k = o.t + '|' + o.uf + '|' + o.reg, ab = AS.exp.has(k);
+    const sub = (m) => o.rep ? `<div class="small muted">margem ${pc1(m)} + TEC ${pc1(o.rep)}</div>` : '';
+    let h = `<tr class="click${ab ? ' exp' : ''}" data-as-exp="${esc(k)}" tabindex="0" aria-expanded="${ab}"><td><span class="chev" aria-hidden="true">▸</span>${esc(trNome(o.t) || o.t)}</td><td>${esc(o.uf)}</td><td>${esc(o.reg)}</td>
+      <td class="r">${intel(o.intelAtual, sub(o.atual || 0))}</td>
+      <td class="r">${o.intelCfg == null ? '—' : `<b style="font-size:15px">${pc1(o.intelCfg)}</b>${o.limitado ? `<div class="small muted" title="Passo máximo de ${AS_PASSO} p.p. por ajuste">ideal ${pc1(o.ideal + o.rep)} · passo limitado</div>` : sub(o.cfg)}`}</td>
+      <td><span class="chip ${o.acao[1]}">${esc(o.acao[0])}</span></td><td>${confChip(o)}</td><td class="r">${sh(o)}</td></tr>`;
+    if (ab) h += `<tr class="sub"><td colspan="8" style="padding-left:28px"><div class="small" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 18px">
+      <div><b>Margem necessária (custo estrutural)</b><br>Acréscimo necessário ${pc1(o.nec)} sobre a ida · ${INT.format(o.en)} envios de ${fmtDate(c.estIni)} a ${fmtDate(c.estFim)}${o.eNivel && o.eNivel !== 'própria' ? ` · usa ${o.eNivel}` : ''}<br>Lucro do frete nesse período ${o.en ? pc1(o.eAg.lucro) : '—'} (meta ${o.en ? pc1(o.eAg.meta) : AC_META + '%'})</div>
+      <div><b>Praticado com a regra atual</b><br>${o.pn ? `${pc1(o.pAg.prat)} sobre a ida · ${INT.format(o.pn)} pedidos desde ${fmtDate(o.ini)}` : `nenhum pedido com CT-e desde ${fmtDate(o.ini)}`}${o.aplic != null ? `<br>Margem aplicada ${pc1(o.aplic)}` : ''}</div>
+      <div><b>Diferença</b> (praticado − necessário): ${o.gap == null ? '—' : pp(o.gap)}${o.gNivel && o.gNivel !== 'própria' ? ` · nível ${o.gNivel}` : ''}<br>Regra na Intelipost: ${esc(o.regra || '—')}${o.vig ? ` · desde ${fmtDate(o.vig > RFC_CARGA_INI ? o.vig : RFC_CARGA_INI)}${o.nova ? '' : ' (ou antes)'}` : ''}<br><button type="button" class="link" data-as-tend="${esc(k)}" style="padding-left:0">ver na Tendência (Acréscimo necessário) ›</button></div></div>
+      ${(() => { const H = asHist(o, c.todos, c.hoje); const todas = AS.histAll.has(k); const V = todas ? H : H.slice(0, 4);
+        return `<div class="small" style="margin-top:8px"><b>Histórico da regra</b> (mais recente primeiro)</div><div class="tablebox"><table class="ctable small"><thead><tr><th>Período</th><th class="r">Na Intelipost</th><th class="r">Pedidos</th><th class="r">Praticado</th><th class="r">Lucro do frete (com perdas)</th><th class="r">Participação na UF</th><th>Regra</th></tr></thead><tbody>${V.map(h => `<tr><td style="white-space:nowrap">${h.ini ? fmtDate(h.ini) : 'início da base'} a ${h.fim ? fmtDate(h.fim) : (AS.ref ? fmtDate(c.hoje) : 'hoje')}</td><td class="r">${h.sem ? '<span class="muted">sem regra</span>' : pc1(h.mg + h.rp) + (h.rp ? ` <span class="muted">(${pc1(h.mg)} + TEC ${pc1(h.rp)})</span>` : '')}</td><td class="r">${INT.format(h.n)}</td><td class="r">${h.n ? pc1(h.ag.prat) : '—'}</td><td class="r">${h.n ? `<span class="${h.ag.lucro != null && h.ag.lucro < h.ag.meta - 0.05 ? 'neg' : ''}">${pc1(h.ag.lucro)}</span> <span class="chip ${h.fechado ? 'ok' : ''}" title="${h.fechado ? 'Período terminou há mais de ' + AC_MAT + ' dias: retornos e reembolsos já entraram' : 'Retornos e reembolsos ainda podem entrar: o lucro tende a cair'}">${h.fechado ? 'fechado' : 'em maturação'}</span>` : '—'}</td><td class="r">${h.sh == null ? '—' : INT.format(Math.round(h.sh)) + '%'}</td><td class="small muted">${esc(h.nome || '—')}</td></tr>`).join('')}</tbody></table></div>${H.length > 4 ? `<button type="button" class="link" data-as-hall="${esc(k)}" style="padding-left:0">${todas ? 'mostrar só as 4 mais recentes' : `mostrar todas (${H.length})`}</button>` : ''}${H.length < 2 ? '<div class="small muted">Antes de ' + fmtDate(RFC_CARGA_INI) + ' o cadastro tem uma só versão (vale desde o início da base). Cadastre versões antigas com a data certa no Adicional de frete para separá-las.</div>' : ''}`; })()}</td></tr>`;
+    return h; }).join('');
+  el.insertAdjacentHTML('beforeend', `
+  <div class="vg-head"><div class="ph"><h2>Adicional sugerido (regras da Intelipost)${AS.ref ? ' · situação em ' + fmtDate(AS.ref) : ''}</h2>${info(`Valor a configurar na regra da Intelipost (margem + TEC, % sobre a cotação) por transportadora, UF e Capital/Interior, para o lucro do frete chegar à meta (${AC_META_TXT} sobre o custo CT-e).`)}</div></div>
+  <section class="fbox" aria-label="Filtros do adicional sugerido"><div class="fgrid3">
+    <label class="field"><span class="flab">Situação em</span><input type="date" id="asRef" value="${esc(AS.ref || todayISO())}" max="${todayISO()}"></label>
+    ${multiSel('asTransp', 'Transportadora', opts(p => p.r.transp).map(t => [t, trNome(t)]), AS.transps)}
+    ${multiSel('asUf', 'UF', opts(p => p.r.uf).map(u => [u, u]), AS.ufs)}
+    <label class="field"><span class="flab">Mostrar</span><select id="asSo"><option value=""${AS.so ? '' : ' selected'}>Todas as regiões</option><option value="mudar"${AS.so === 'mudar' ? ' selected' : ''}>Só o que muda</option></select></label>
+  </div></section>
+  ${AS.ref ? `<div class="callout">Situação em ${fmtDate(AS.ref)}: regras vigentes nesse dia, praticado dos pedidos até essa data e custo estrutural dos ${AS_EST} dias maduros anteriores, calculados com os dados de hoje (retornos e CT-e que chegaram depois entram). <button type="button" class="link" data-as-hoje="1">voltar para hoje</button></div>` : ''}
+  <div class="box"><div class="ctg-ctl"><button type="button" id="asExport">Exportar CSV</button></div>
+    <p class="cem-frase" style="font-size:15px">${INT.format(c.L.length)} regiões: <b style="color:var(--bad)">${INT.format(nAum)}</b> para aumentar ou criar regra, <b style="color:var(--warn)">${INT.format(nRed)}</b> para reduzir, <b style="color:var(--ok)">${INT.format(nOk)}</b> para manter, ${INT.format(nEsp)} aguardando a regra nova completar ${AS_ESPERA} dias e ${INT.format(nPouca)} com pouca amostra.</p>
+    <div class="tablebox cc-scroll"><table class="ctable"><thead><tr><th>Transportadora</th><th>UF</th><th>Região</th><th class="r">Na Intelipost hoje</th><th class="r">Configurar</th><th>Ação</th><th>Confiança</th><th class="r">Participação na UF</th></tr></thead>
+    <tbody>${linhas || '<tr><td colspan="8" class="muted">Nenhum envio.</td></tr>'}</tbody></table></div>
+    <div class="small muted" style="margin-top:6px">Clique na linha para ver o cálculo. <b>Configurar</b> = valor da regra na Intelipost (margem + TEC, % sobre a cotação) = margem atual + (acréscimo necessário − praticado), arredondado para cima em 0,5 p.p.; cada ajuste muda no máximo ${AS_PASSO} p.p. ("ideal" mostra o valor sem limite). <b>Necessário</b>: custo estrutural com ${AS_EST} dias de envios já maduros (${fmtDate(c.estIni)} a ${fmtDate(c.estFim)}): retornos, cobrado a mais, trocas e reembolsos. <b>Praticado</b>: frete pago ÷ ida pela tabela, só pedidos com a regra atual (regra anterior a ${fmtDate(RFC_CARGA_INI)}: últimos ${AS_PRAT} dias), sem esperar maturação. <b>Ação</b>: "manter" até ±${AC_TOL} p.p.; regra mudada há menos de ${AS_ESPERA} dias fica em "aguardar". <b>Confiança</b>: firme = ${AC_MIN}+ pedidos com a regra atual e custo com amostra própria; preliminar = ${AS_PMIN} a ${AC_MIN - 1} pedidos ou custo da UF/transportadora; pouca amostra = diferença da UF ou da transportadora. <b>Participação</b>: % dos envios da UF × região que foram com a transportadora, ${AS_PRAT} dias antes × depois do início da regra; ⚠ = queda de mais de 5 p.p. (possível perda de competitividade; não prova a causa). Amazon fora; na DIFAL, o % da NF é tratado como neutro.</div></div>
+  <div class="foot-src">Fonte: pedidos do Kondado (Tiny) × XML de CT-e × recotação pela tabela vigente × reembolsos e recuperações × cadastro Adicional de frete. Custo estrutural: envios de ${fmtDate(c.estIni)} a ${fmtDate(c.estFim)}; praticado: pedidos até ${fmtDate(c.hoje)}. Calculado em ${esc(new Date().toLocaleString('pt-BR'))}.</div>`);
+}
+document.addEventListener('change', e => { if (e.target.id === 'asRef') { const v = e.target.value; AS.ref = !v || v >= todayISO() ? '' : v; render(); return; } if (e.target.id === 'asFim') { AS.fim = e.target.value; render(); } else if (e.target.id === 'asSo') { AS.so = e.target.value; render(); } });
+document.addEventListener('click', e => {
+  const at = e.target.closest('[data-as-tend]'); if (at) { const [t, uf, reg] = at.dataset.asTend.split('|'); AC.tsel = { t, uf, pr: reg === 'Interior' ? 'Interior' : reg === 'Capital' ? 'Capital*' : '' }; FC.aba = 'acr'; try { localStorage.setItem('sbx.fcAba', 'acr'); } catch (err) {} render(); return; }
+  const ha = e.target.closest('[data-as-hall]'); if (ha) { const k = ha.dataset.asHall; if (AS.histAll.has(k)) AS.histAll.delete(k); else AS.histAll.add(k); render(); return; }
+  if (e.target.closest('[data-as-hoje]')) { AS.ref = ''; render(); return; }
+  const tr = e.target.closest('[data-as-exp]'); if (tr) { const k = tr.dataset.asExp; if (AS.exp.has(k)) AS.exp.delete(k); else AS.exp.add(k); render(); return; }
+  if (!e.target.closest('#asExport')) return;
+  const f = v => v == null || !isFinite(v) ? '' : num(Math.round(v * 10) / 10);
+  const csv = ['transportadora;uf;regiao;intelipost_hoje_pct;margem_atual_pct;tec_repasse_pct;configurar_intelipost_pct;configurar_margem_pct;ideal_margem_pct;acao;confianca;necessario_pct;envios_custo_estrutural;base_custo;praticado_pct;pedidos_regra_atual;desde;diferenca_pp;margem_aplicada_pct;participacao_antes_pct;participacao_depois_pct;regra_intelipost'].concat((AS.linhas || []).map(o => [trNome(o.t) || o.t, o.uf, o.reg, f(o.intelAtual), f(o.atual), f(o.rep || null), f(o.intelCfg), f(o.cfg), f(o.ideal), o.acao[0], o.conf, f(o.nec), o.en, o.eNivel, f(o.pn ? o.pAg.prat : null), o.pn, o.ini, f(o.gap), f(o.aplic), f(o.shA), f(o.shD), o.regra].map(csvCell).join(';')));
+  download(`adicional_sugerido_${todayISO()}.csv`, csv.join('\n')); });
+const FC_ABAS = [['adic', 'Adicional sugerido'], ['acr', 'Acréscimo necessário'], ['ped', 'Pedido a pedido']];
 const fcTabs = () => `<div class="atabs" role="tablist" style="margin-bottom:12px">${FC_ABAS.map(([k, n]) => `<button role="tab" aria-selected="${FC.aba === k}" data-fc-aba="${k}">${n}</button>`).join('')}</div>`;
 function renderFC() {
   const el = $('#fc');
   if (!db || !P.loadedMeta || !AUX.ctesLoaded) { el.innerHTML = '<div class="empty"><strong>Carregando…</strong></div>'; return; }
   if (!ensureConc()) { el.innerHTML = '<div class="empty"><strong>Calculando…</strong>Ligando pedidos, cotações e regras.</div>'; return; }
+  if (!FC_ABAS.some(a => a[0] === FC.aba)) FC.aba = 'adic';
   if (FC.aba === 'ped') return renderFCPed();
   el.innerHTML = fcTabs();
+  if (FC.aba === 'adic') return renderFCAdic(el);
   if (FC.aba === 'regra') {
     el.insertAdjacentHTML('beforeend', `<div class="vg-head"><div class="ph"><h2>Regra aplicada</h2></div></div>
     <div class="callout">Em construção. Vai conferir se a Intelipost aplica a regra como configurada, pela <b>Lista de Cotações</b> (frete que o cliente viu no checkout): frete exibido ÷ custo de envio por transportadora × UF, separando as taxas que completam o custo (TEC, taxas de praça, DIFAL) do acréscimo de margem, e comparando com Cadastros › Frete ao cliente. Aguarda a forma de leitura da Lista de Cotações (a tela da Intelipost não traz o ID da cotação no pedido).</div>`);
@@ -7048,19 +7601,19 @@ function renderFC() {
 document.addEventListener('change', e => { if (e.target.id === 'acFim') { AC.fim = e.target.value; render(); } });
 document.addEventListener('click', e => {
   const ab = e.target.closest('[data-fc-aba]'); if (ab) { FC.aba = ab.dataset.fcAba; try { localStorage.setItem('sbx.fcAba', FC.aba); } catch (err) {} render(); return; }
+  const tb = e.target.closest('[data-ac-tend]'); if (tb) { const [t, uf, pr] = tb.dataset.acTend.split('|'); AC.tsel = t === '*' ? null : { t, uf: uf || '', pr: pr || '' }; render(); return; }
   const tr = e.target.closest('[data-ac-exp]'); if (tr) { const k = tr.dataset.acExp; if (AC.exp.has(k)) AC.exp.delete(k); else AC.exp.add(k); render(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-ac-exp]')) e.target.click(); });
 
 /* ===== Análises › Frete ao cliente: frete pago pelo cliente × cotação Intelipost + regra de acréscimo ===== */
-const FC = { aba: (() => { try { return localStorage.getItem('sbx.fcAba') || 'acr'; } catch (e) { return 'acr'; } })(), mes: '', iniciado: false, canais: new Set(), ufs: new Set(), transps: new Set(), sts: new Set(['menos', 'mais', 'ok', 'semCot']), q: '', lim: 200 };
+const FC = { aba: (() => { try { return localStorage.getItem('sbx.fcAba') || 'adic'; } catch (e) { return 'acr'; } })(), mes: '', iniciado: false, canais: new Set(), ufs: new Set(), transps: new Set(), sts: new Set(['menos', 'mais', 'ok', 'semCot']), q: '', lim: 200 };
 const FC_ST = { menos: ['Cobrado a menos do cliente', 'bad', 1], mais: ['Cobrado a mais do cliente', 'warn', 2], semCot: ['Sem cotação Intelipost', 'warn', 3], ok: ['De acordo com a regra', 'ok', 4], gratisMkt: ['Frete grátis Amazon', '', 5], semRegra: ['Sem regra cadastrada', '', 6] };
 function rfcDoPedido(r, data) {
-  const rs = [...(S.rfc || new Map()).values()].filter(x => x.ativa !== false && x.vigInicio && x.vigInicio <= data && (!x.vigFim || data <= x.vigFim)
-    && (!x.transportadoraId || x.transportadoraId === '*' || x.transportadoraId === r.transp) && (!(x.canais || []).length || x.canais.some(c => norm(c) === norm(r.canal))) && (!(x.ufs || []).length || x.ufs.includes(r.uf)));
-  const esp = x => (x.transportadoraId && x.transportadoraId !== '*' ? 1 : 0) + ((x.canais || []).length ? 1 : 0) + ((x.ufs || []).length ? 1 : 0);
-  const base = rs.filter(x => !x.soma).sort((a, b) => esp(b) - esp(a) || (b.vigInicio || '').localeCompare(a.vigInicio || ''))[0];
-  return (base ? [base] : []).concat(rs.filter(x => x.soma));
+  // regras vigentes na data que servem para o pedido; mesma ação não soma: vale a de maior prioridade (rfcPorAcao)
+  return rfcPorAcao([...(S.rfc || new Map()).values()].filter(x => x.ativa !== false && x.vigInicio && x.vigInicio <= data && (!x.vigFim || data <= x.vigFim)
+    && (!x.transportadoraId || x.transportadoraId === '*' || x.transportadoraId === r.transp) && (!(x.canais || []).length || x.canais.some(c => norm(c) === norm(r.canal)))
+    && (!(x.ufs || []).length || x.ufs.includes(r.uf)) && rfcRegiaoOk(x, r))).sort((a, b) => (Number(a.prioridade) || 1e9) - (Number(b.prioridade) || 1e9));
 }
 function fcLinhas() {
   const out = [];
@@ -7090,10 +7643,10 @@ function renderFCPed() {
   if (!db || !P.loadedMeta || !AUX.ctesLoaded) { el.innerHTML = '<div class="empty"><strong>Carregando…</strong></div>'; return; }
   if (!ensureConc()) { el.innerHTML = '<div class="empty"><strong>Calculando…</strong>Ligando pedidos, cotações e regras.</div>'; return; }
   const todas = fcLinhas(); const comRegra = todas.filter(y => y.st !== 'semRegra');
-  const meses = [...new Set(comRegra.map(y => y.mes).filter(Boolean))].sort();
+  const meses = [...new Set(comRegra.map(y => y.mes).filter(m => m && m >= BASE_MES()))].sort();
   if (!FC.iniciado && meses.length) { FC.iniciado = true; FC.mes = meses.includes('2026-10') ? '2026-10' : meses[meses.length - 1]; }
   const q = norm(FC.q);
-  const base = todas.filter(y => (!FC.mes || y.mes === FC.mes) && (!FC.canais.size || FC.canais.has(y.r.canal)) && (!FC.ufs.size || FC.ufs.has(y.r.uf)) && (!FC.transps.size || FC.transps.has(y.r.transp)));
+  const base = todas.filter(y => (FC.mes ? y.mes === FC.mes : y.mes >= BASE_MES()) && (!FC.canais.size || FC.canais.has(y.r.canal)) && (!FC.ufs.size || FC.ufs.has(y.r.uf)) && (!FC.transps.size || FC.transps.has(y.r.transp)));
   const rows = base.filter(y => (!FC.sts.size || FC.sts.has(y.st)) && (!q || String(y.r.nf).includes(q) || norm(y.r.pedido).includes(q))).sort((a, b) => FC_ST[a.st][2] - FC_ST[b.st][2] || (a.dif ?? 0) - (b.dif ?? 0));
   FC.vis = rows;
   const conf = base.filter(y => ['ok', 'menos', 'mais'].includes(y.st)); const by = k => base.filter(y => y.st === k);
@@ -7104,7 +7657,7 @@ function renderFCPed() {
   const grupo = (f, nomeF) => { const m = new Map(); for (const y of conf) { const k = f(y); const o = m.get(k) || { n: 0, ok: 0, menos: 0, mais: 0, acr: [] }; o.n++; if (y.st === 'ok') o.ok++; if (y.st === 'menos') o.menos += -y.dif; if (y.st === 'mais') o.mais += y.dif; o.acr.push(y.acrReal); m.set(k, o); } return [...m].sort((a, b) => b[1].n - a[1].n).map(([k, o]) => `<tr><td>${esc(nomeF(k))}</td><td class="r">${INT.format(o.n)}</td><td class="r">${pctFmt(100 * o.ok / o.n)}</td><td class="r">${pctFmt(med(o.acr))}</td><td class="r">${o.menos ? fmtBRL(o.menos) : '—'}</td><td class="r">${o.mais ? fmtBRL(o.mais) : '—'}</td></tr>`).join(''); };
   const tabG = (tit, f, nomeF) => `<div class="box"><h3 style="margin:0 0 8px">${tit}</h3><div class="tablebox"><table class="ptable"><thead><tr><th>${tit.replace('Por ', '')}</th><th class="r">Pedidos</th><th class="r">De acordo</th><th class="r">Acréscimo real (mediana)</th><th class="r">Cobrado a menos</th><th class="r">Cobrado a mais</th></tr></thead><tbody>${grupo(f, nomeF)}</tbody></table></div></div>`;
   el.innerHTML = fcTabs() + `
-  <div class="vg-head"><div class="ph"><h2>Pedido a pedido · ${FC.mes ? mesTxt(FC.mes) : 'todo o período'}</h2>${info('Confere se o frete pago pelo cliente (Tiny/Kondado) segue a regra de acréscimo da Intelipost: cotação (Frete do TMS da Pré-fatura Intelipost) + acréscimo da regra vigente na data do pedido para a transportadora, o canal e a UF. Tolerância: R$ 1,00 ou 1%. Só pedidos com logística do vendedor; pedidos Amazon com frete grátis ficam à parte. Regras em Cadastros › Frete ao cliente.')}</div></div>
+  <div class="vg-head"><div class="ph"><h2>Pedido a pedido · ${FC.mes ? mesTxt(FC.mes) : 'todo o período'}</h2>${info('Confere se o frete pago pelo cliente (Tiny/Kondado) segue a regra de acréscimo da Intelipost: cotação (Frete do TMS da Pré-fatura Intelipost) + acréscimo da regra vigente na data do pedido para a transportadora, o canal e a UF. Tolerância: R$ 1,00 ou 1%. Só pedidos com logística do vendedor; pedidos Amazon com frete grátis ficam à parte. Regras em Cadastros › Adicional de frete.')}</div></div>
   <section class="fbox" aria-label="Filtros do frete ao cliente"><div class="fgrid3">
     <label class="field"><span class="flab">Mês do pedido</span><select id="fcMes"><option value="">Todo o período</option>${meses.slice().sort().map(m => `<option value="${m}"${m === FC.mes ? ' selected' : ''}>${mesTxt(m)}</option>`).join('')}</select></label>
     ${multiSel('fcTransp', 'Transportadora', opts(y => y.r.transp).map(t => [t, trNome(t)]), FC.transps)}
@@ -7113,7 +7666,7 @@ function renderFCPed() {
     ${multiSel('fcSt', 'Situação', Object.entries(FC_ST).map(([k, v]) => [k, v[0]]), FC.sts)}
     <label class="field"><span class="flab">Busca</span><input type="search" id="fcQ" value="${esc(FC.q)}" placeholder="NF ou pedido"></label>
   </div></section>
-  ${!(S.rfc && S.rfc.size) ? '<div class="callout warn">Nenhuma regra cadastrada. Cadastre em Cadastros › Frete ao cliente.</div>' : ''}
+  ${!(S.rfc && S.rfc.size) ? '<div class="callout warn">Nenhuma regra cadastrada. Cadastre em Cadastros › Adicional de frete.</div>' : ''}
   <div class="kpis">
     ${kpiCard({ lbl: 'Pedidos conferidos', val: INT.format(conf.length), sub: `${pctFmt(conf.length ? 100 * by('ok').length / conf.length : null)} de acordo com a regra · ${INT.format(by('semCot').length)} sem cotação`, cls: 'hl', inf: 'Pedidos com regra vigente e cotação da Intelipost. Sem cotação: o pedido não está na Pré-fatura importada.' })}
     ${kpiCard({ lbl: 'Cobrado a menos do cliente', val: BRL0.format(-S_(by('menos'), y => y.dif)), sub: `${INT.format(by('menos').length)} pedidos abaixo do frete esperado`, cls: by('menos').length ? 'bad' : 'ok', inf: 'Soma de (frete esperado − frete pago) nos pedidos abaixo da tolerância: valor que a Sanbox deixou de cobrar.' })}
@@ -7128,7 +7681,7 @@ function renderFCPed() {
       ${rows.slice(0, FC.lim).map(y => `<tr><td><span class="chip ${FC_ST[y.st][1]}">${FC_ST[y.st][0]}</span></td><td>${fmtDate(y.data)}</td><td class="r"><button type="button" class="link" data-ct-nf="${esc(String(y.r.nf))}">${esc(String(y.r.nf))}</button></td><td>${esc(y.r.pedido || '')}</td><td>${esc(y.r.canal || '')}</td><td>${esc(y.r.uf || '')}</td><td>${esc(trNome(y.r.transp))}</td><td class="small">${esc(regraTxt(y))}</td><td class="r">${y.cot != null ? fmtBRL(y.cot) : '—'}</td><td class="r">${y.esperado != null ? fmtBRL(y.esperado) : '—'}</td><td class="r">${fmtBRL(y.pago)}</td><td class="r">${y.dif != null ? `<b style="color:var(${y.st === 'menos' ? '--bad' : y.st === 'mais' ? '--warn' : '--ink'})">${fmtBRL(y.dif)}</b>` : '—'}</td><td class="r">${pctFmt(y.acrReal)}</td></tr>`).join('')}
     </tbody></table></div>${rows.length > FC.lim ? `<div class="pager"><button id="fcMais">Mostrar mais</button></div>` : ''}` : '<div class="empty"><strong>Nenhum pedido no filtro</strong></div>'}
   </div>
-  <div class="foot-src">Fonte: pedidos do Tiny (Kondado) com logística do vendedor × Pré-fatura Intelipost (Frete do TMS = cotação) × regras cadastradas em Cadastros › Frete ao cliente. Período pela data do pedido.</div>`;
+  <div class="foot-src">Fonte: pedidos do Tiny (Kondado) com logística do vendedor × Pré-fatura Intelipost (Frete do TMS = cotação) × regras cadastradas em Cadastros › Adicional de frete. Período pela data do pedido.</div>`;
 }
 document.addEventListener('change', e => {
   if (e.target.id === 'fcMes') { FC.mes = e.target.value; FC.lim = 200; render(); }
@@ -7147,13 +7700,16 @@ function renderVG() {
   if (!ensureConc()) { el.innerHTML = `<div class="empty"><strong>Calculando…</strong>Ligando pedidos, CT-e e tabelas.</div>`; return; }
   const D = vgData();
   dtSync(GV);
-  const gvMeses = [...new Set(CC.rows.map(x => dtRow(x, DT.base).slice(0, 7)).filter(Boolean))].sort();
+  const gvMeses = [...new Set(CC.rows.map(x => dtRow(x, DT.base).slice(0, 7)).filter(m => m && m >= BASE_MES()))].sort();
   if (!GV.iniciado && gvMeses.length) { GV.iniciado = true; GV.mes = gvMeses[gvMeses.length - 1]; GV.de = GV.mes + '-01'; GV.ate = fimDoMes(GV.mes); }
   dtSync(GV);
   const filtro = x => anaFiltro(x.r) && (!GV.canais.size || GV.canais.has(x.r.canal)) && (!GV.transps.size || GV.transps.has(x.r.transp)) && (!GV.ufs.size || GV.ufs.has(x.r.uf)) && (!GV.nfDe || x.r.emissao >= GV.nfDe) && (!GV.nfAte || x.r.emissao <= GV.nfAte);
   GV.mesesDisp = gvMeses; GV.nfMesesDisp = [...new Set(CC.rows.map(x => (x.r.emissao || '').slice(0, 7)).filter(Boolean))].sort();
-  const noPeriodo = d => d && (!GV.de || d >= GV.de) && (!GV.ate || d <= GV.ate);
+  const noPeriodo = d => naBase(d) && (!GV.de || d >= GV.de) && (!GV.ate || d <= GV.ate);
   const doMes = CC.rows.filter(x => noPeriodo(dtRow(x, DT.base)) && filtro(x));
+  // CT-e da base cuja NF/pedido é anterior ao início: fora com data de referência NF/pedido
+  const foraBase = DT.base === 'cte' ? [] : CC.rows.filter(x => x.r.logVend && !x.semEfeito && x.vCte != null && filtro(x) && !naBase(dtRow(x, DT.base)) && noPeriodo(x.dataRef));
+  const foraTxt = foraBase.length ? `<div class="callout warn small">${INT.format(foraBase.length)} pedido(s) com CT-e no período (${BRL0.format(foraBase.reduce((s, x) => s + (x.vCte || 0), 0))}) têm ${DT.base === 'nf' ? 'NF emitida' : 'pedido feito'} antes do início da base (${fmtDate(BASE_INI())}) e ficam fora com esta data de referência. Use "emissão do CT-e" para vê-los.</div>` : '';
   const periodoTxt = !GV.de && !GV.ate ? 'todo o período' : GV.mes ? mesTxt(GV.mes) : `${fmtDate(GV.de)} a ${fmtDate(GV.ate)}`;
   const ufsAll = [...new Set(CC.rows.filter(x => x.r.logVend).map(x => x.r.uf))].sort();
   // todos os indicadores: só logística do vendedor; logística do marketplace aparece só como informação no (i) de Envios
@@ -7215,7 +7771,7 @@ function renderVG() {
   el.innerHTML = `
   <div class="vg-head">
     <div class="ph"><h2>${esc(ANA_NOME[ANA])} · ${esc(periodoTxt)} · <span class="muted" style="font-weight:400">${DT_POR[DT.base]}</span></h2>${info((ANA_DESC[ANA] ? ANA_DESC[ANA] + ' ' : '') + 'Resultado do frete no período, pela data de emissão do CT-e (pedido ainda sem CT-e: data de envio). Todos os números são só dos pedidos com logística do vendedor (os que geram CT-e para a Sanbox). Clique nos cards com "ver composição" para abrir o detalhe.')}</div>
-    <div class="ph-r"><span class="src-mini">Kondado ${esc(lido)} · CT-e ${esc(cteTxt)}</span>
+    <div class="ph-r"><span class="src-mini">Base desde ${fmtDate(BASE_INI())} · Kondado ${esc(lido)} · CT-e ${esc(cteTxt)}</span>
     <span class="cob-badge ${cobertura == null || !temCte ? '' : cobertura >= 95 ? 'ok' : cobertura >= 80 ? 'warn' : 'bad'}" title="Pedidos do período que já têm CT-e. Com cobertura baixa, o custo e o lucro ainda estão incompletos."><span class="dot"></span>Cobertura CT-e <b>${temCte ? pctFmt(cobertura) : '—'}</b> <span class="muted small">${INT.format(comCte.length)} de ${INT.format(lvE.length)}</span></span></div>
   </div>
   <div class="stick">
@@ -7231,6 +7787,7 @@ function renderVG() {
     </div>
   </section>
   <div class="kstrip" role="toolbar" aria-label="Resumo"></div></div>
+  ${foraTxt}
   <div class="kpi-grp">Resultado</div>
   <div class="kpis">
     ${C.total}
@@ -7255,9 +7812,9 @@ function renderVG() {
   <div class="box"><div class="khead"><h2>Evolução mês a mês</h2>${info('Frete recebido (pago pelo cliente + reembolso do marketplace, empilhados) e custo dos CT-e por mês, pela data de referência escolhida no filtro, na mesma escala, com o lucro do frete de cada mês. Passe o mouse na barra para ver os valores. Com muitos meses, a área rola na horizontal.')}</div>
     ${barrasMes(meses, temCte)}</div>
   <div class="box"><div class="khead"><h2>Frete médio por faixa de peso</h2>${info('Frete médio (custo de CT-e ÷ envios) por faixa de peso e UF ou transportadora, no período do filtro. A faixa usa o mesmo peso para todas as transportadoras (maior entre o peso da NF e a cubagem das medidas do cadastro), para a comparação não depender do fator de cubagem de cada uma. Clique na quantidade de envios para ver os SKUs; em "ver mais", compare as transportadoras da faixa. Segue os filtros de análise, canal, transportadora e UF.')}</div>
-    ${ctTempo(CC.rows.filter(x => filtro(x) && x.r.logVend && !x.semEfeito), DT.base)}</div>
+    ${ctTempo(CC.rows.filter(x => filtro(x) && x.r.logVend && !x.semEfeito && naBase(dtRow(x, DT.base))), DT.base)}</div>
   <div class="box"><div class="khead"><h2>Evolução mensal: envios e custo de CT-e</h2>${info('Envios com CT-e e custo de CT-e por mês, ' + DT_POR[DT.base] + '. No custo, dá para ver só um tipo de CT-e (normal, reentrega, devolução…). Segue os filtros de análise, canal, transportadora e UF.')}</div>
-    ${evolMensal(CC.rows.filter(x => filtro(x) && x.r.logVend && !x.semEfeito), DT.base)}</div>
+    ${evolMensal(CC.rows.filter(x => filtro(x) && x.r.logVend && !x.semEfeito && naBase(dtRow(x, DT.base))), DT.base)}</div>
   ${ANA === 'difal' ? `<div class="box"><div class="khead"><h2>DIFAL: acréscimo necessário no frete</h2>${info('Quanto do valor da NF o frete dos pedidos com DIFAL precisa ter para, depois das saídas (CT-e, DIFAL pago e frete devolvido ao cliente), sobrar a meta de lucro. Por UF, no período e filtros da análise.')}</div>${difalMetaBox(lv)}</div>` : ''}
 
   ${tabelaAnalise({ id: 'canal', titulo: 'Análise por canal e UF', aba: GV.abaCanal, temCte, cols: ['n', 'cte', 'lucro', 'pLucro'],
@@ -7289,7 +7846,7 @@ document.addEventListener('change', e => {
   if (false) { const v = e.target.value; if (!v) return; if (id === 'gvDe') GV.de = v; else GV.ate = v; if (GV.de > GV.ate) { if (id === 'gvDe') GV.ate = v; else GV.de = v; } GV.mes = (GV.de.slice(0, 7) === GV.ate.slice(0, 7) && GV.de.endsWith('-01') && GV.ate === fimDoMes(GV.de.slice(0, 7))) ? GV.de.slice(0, 7) : ''; render(); return; }
   const ms = e.target.dataset && e.target.dataset.ms;
   if (ms) {
-    const [O, key] = { gvCanal: [GV, 'canais'], gvTransp: [GV, 'transps'], gvUf: [GV, 'ufs'], ccSt: [CC, 'sts'], ccTipo: [CC, 'tipos'], ccTransp: [CC, 'transps'], ccCanal: [CC, 'canais'], ccUf: [CC, 'ufs'], ccFrete: [CC, 'fretes'], ccDif: [CC, 'difs'], ccPeso: [CC, 'pesos'], ccNat: [CC, 'nats'], ccAna: [CC, 'anas'], cpTransp: [CP, 'transps'], cpForn: [CP, 'forns'], ctTransp: [CT, 'transps'], ctSt: [CT, 'sts'], ctTipo: [CT, 'tipos'], ctPct: [CT, 'pcts'], fcTransp: [FC, 'transps'], fcCanal: [FC, 'canais'], fcUf: [FC, 'ufs'], fcSt: [FC, 'sts'], acTransp: [AC, 'transps'], acCanal: [AC, 'canais'], acUf: [AC, 'ufs'], amSt: [AM, 'sts'], amUf: [AM, 'ufs'], enCanal: [EN, 'canais'], enTransp: [EN, 'transps'], enUf: [EN, 'ufs'], enPraca: [EN, 'pracas'], ftTransp: [FT, 'transps'], ftSt: [FT, 'sts'] }[ms]; const box = e.target.closest('.ms-pop');
+    const [O, key] = { gvCanal: [GV, 'canais'], gvTransp: [GV, 'transps'], gvUf: [GV, 'ufs'], ccSt: [CC, 'sts'], ccTipo: [CC, 'tipos'], ccTransp: [CC, 'transps'], ccCanal: [CC, 'canais'], ccUf: [CC, 'ufs'], ccFrete: [CC, 'fretes'], ccDif: [CC, 'difs'], ccPeso: [CC, 'pesos'], ccNat: [CC, 'nats'], ccAna: [CC, 'anas'], cpTransp: [CP, 'transps'], cpForn: [CP, 'forns'], ctTransp: [CT, 'transps'], ctSt: [CT, 'sts'], ctTipo: [CT, 'tipos'], ctPct: [CT, 'pcts'], fcTransp: [FC, 'transps'], fcCanal: [FC, 'canais'], fcUf: [FC, 'ufs'], fcSt: [FC, 'sts'], acTransp: [AC, 'transps'], acCanal: [AC, 'canais'], acUf: [AC, 'ufs'], asTransp: [AS, 'transps'], asUf: [AS, 'ufs'], amSt: [AM, 'sts'], amUf: [AM, 'ufs'], enCanal: [EN, 'canais'], enTransp: [EN, 'transps'], enUf: [EN, 'ufs'], enPraca: [EN, 'pracas'], enLog: [EN, 'logs'], ftTransp: [FT, 'transps'], ftSt: [FT, 'sts'] }[ms]; const box = e.target.closest('.ms-pop');
     const itens = $$('input[data-ms]:not([data-all])', box);
     if (e.target.dataset.all) itens.forEach(i => { i.checked = e.target.checked; });
     const marcados = itens.filter(i => i.checked).map(i => i.value);
