@@ -363,7 +363,9 @@ progress{width:100%;height:14px;accent-color:var(--ac)}
   $('#st').innerHTML = `Conectado como <b>${esc(me.email)}</b> (admin). Destino: Firebase <b>sanbox-logistica</b>.`;
   $('#passo1').hidden = false;
 
-  let dados = null;
+  const PROTEGIDAS = ['acesso', 'usuarios', '_assets', '_migracao'];
+  const COM_PARTES = ['pedidos', 'ctes', 'tabelas'];
+  let dados = null, orfaos = null, calculando = false;
   $('#arq').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
     $('#passo2').hidden = false; $('#passo2').textContent = 'Lendo o arquivo…'; $('#passo3').hidden = true;
@@ -385,19 +387,63 @@ progress{width:100%;height:14px;accent-color:var(--ac)}
       <tr><td><b>Total</b></td><td class="r"><b>${INT.format(dados.docs.length)}</b></td><td class="r"><b>${INT.format(Math.round(bytes / 1024))}</b></td></tr></tbody></table>
       ${grandes.length ? `<p class="bad">${grandes.length} documento(s) acima do limite do Firebase (1 MB): ${esc(grandes.slice(0, 5).join(', '))}. Eles serão pulados.</p>` : ''}
       <h2 style="margin-top:14px">Amostra</h2>${amostra.map(([p, d]) => `<div class="mu">${esc(p)}</div><pre>${esc(resumo(d))}</pre>`).join('')}
-      ${jaTem ? '<p class="warn"><b>A base do Firebase já tem dados.</b> Documentos com o mesmo caminho serão substituídos; os demais ficam como estão.</p>' : ''}
+      ${jaTem ? '<p class="warn"><b>A base do Firebase já tem dados.</b> Documentos com o mesmo caminho serão substituídos.</p>' : ''}
+      <div style="margin:12px 0;padding:10px 12px;border:1px solid var(--ln);border-radius:8px">
+        <label><input type="checkbox" id="subst"> <b>Substituir as coleções do arquivo</b>: apagar no Firebase os documentos dessas coleções que não vieram no arquivo (ex.: leituras antigas do Kondado já compactadas, registros excluídos no painel).</label>
+        <div class="mu" style="font-size:13px;margin-top:4px">Nunca apaga: ${esc(PROTEGIDAS.join(', '))}. Sem esta opção, documentos que não vieram no arquivo ficam como estão.</div>
+        <div id="orf"></div>
+      </div>
       <label><input type="checkbox" id="conf"> Conferi os totais e a amostra: pode gravar no Firebase.</label>
       <div style="margin-top:10px"><button class="p" id="gravar" disabled>Gravar no Firebase</button></div>`;
-    $('#conf').onchange = () => { $('#gravar').disabled = !$('#conf').checked; };
+    orfaos = null; calculando = false;
+    const atualiza = () => { $('#gravar').disabled = !$('#conf').checked || calculando || ($('#subst').checked && !(orfaos && $('#confApagar') && $('#confApagar').checked)); };
+    $('#conf').onchange = atualiza;
+    $('#subst').onchange = async () => {
+      if (!$('#subst').checked) { orfaos = null; $('#orf').innerHTML = ''; atualiza(); return; }
+      calculando = true; atualiza(); $('#orf').innerHTML = '<p class="mu">Comparando o arquivo com o Firebase…</p>';
+      try { orfaos = await calcularOrfaos(); } catch (err) { orfaos = null; calculando = false; $('#subst').checked = false; $('#orf').innerHTML = `<p class="bad">Não consegui comparar com o Firebase (${esc(err.code || err.message)}). Nada será apagado.</p>`; atualiza(); return; }
+      calculando = false;
+      const porC = new Map(); orfaos.forEach(p => { const k = p.split('/')[0] + (p.includes('/partes/') ? ' › partes' : ''); porC.set(k, (porC.get(k) || 0) + 1); });
+      $('#orf').innerHTML = orfaos.length
+        ? `<p class="warn" style="margin-bottom:6px"><b>${INT.format(orfaos.length)} documento(s) serão apagados antes de gravar:</b></p>
+           <table><thead><tr><th>Coleção</th><th class="r">A apagar</th></tr></thead><tbody>${[...porC].sort((a, b) => a[0].localeCompare(b[0])).map(([k, n]) => `<tr><td>${esc(k)}</td><td class="r">${INT.format(n)}</td></tr>`).join('')}</tbody></table>
+           <label style="display:block;margin-top:8px"><input type="checkbox" id="confApagar"> Conferi: pode apagar esses ${INT.format(orfaos.length)} documento(s). Não dá para desfazer.</label>`
+        : '<p class="ok">Nenhum documento a apagar: o Firebase não tem nada além do que está no arquivo.<input type="checkbox" id="confApagar" checked hidden></p>';
+      if ($('#confApagar')) $('#confApagar').onchange = atualiza;
+      atualiza();
+    };
     $('#gravar').onclick = () => gravar(grandes);
   });
 
+  // documentos do Firebase, nas coleções do arquivo, que não vieram no arquivo
+  async function calcularOrfaos() {
+    const caminhos = new Set(dados.docs.map(([p]) => p));
+    const cols = new Set(dados.docs.map(([p]) => p.split('/')[0]));
+    for (const c of COM_PARTES) if (cols.has(c) || dados.docs.some(([p]) => p.startsWith(c + '/'))) cols.add(c);
+    const fora = [];
+    for (const c of [...cols].filter(c => !PROTEGIDAS.includes(c)).sort()) {
+      const snap = await db.collection(c).get();
+      for (const d of snap.docs) {
+        const p = c + '/' + d.id;
+        if (!caminhos.has(p)) fora.push(p);
+        if (COM_PARTES.includes(c)) { const ps = await db.collection(p + '/partes').get(); ps.docs.forEach(x => { const pp = p + '/partes/' + x.id; if (!caminhos.has(pp)) fora.push(pp); }); }
+      }
+      // partes de documentos pai que não existem mais no Firebase, mas cujo pai veio no arquivo
+      if (COM_PARTES.includes(c)) for (const p of new Set(dados.docs.filter(([q]) => q.startsWith(c + '/') && !q.includes('/partes/')).map(([q]) => q))) {
+        if (snap.docs.some(d => c + '/' + d.id === p)) continue;
+        const ps = await db.collection(p + '/partes').get(); ps.docs.forEach(x => { const pp = p + '/partes/' + x.id; if (!caminhos.has(pp)) fora.push(pp); });
+      }
+    }
+    return fora;
+  }
+
   async function gravar(pular) {
-    $('#gravar').disabled = true; $('#conf').disabled = true; $('#arq').disabled = true;
+    $('#gravar').disabled = true; $('#conf').disabled = true; $('#arq').disabled = true; $('#subst').disabled = true; if ($('#confApagar')) $('#confApagar').disabled = true;
     const p3 = $('#passo3'); p3.hidden = false;
     const docs = dados.docs.filter(([p]) => !pular.includes(p));
     const assets = dados.assets || [];
-    const total = docs.length + assets.length; let feitos = 0; const erros = [];
+    const apagar = ($('#subst').checked && orfaos) ? orfaos.filter(p => !PROTEGIDAS.includes(p.split('/')[0])) : [];
+    const total = docs.length + assets.length + apagar.length; let feitos = 0; const erros = []; let apagados = 0;
     p3.innerHTML = `<h2>3. Gravando</h2><progress id="pg" max="${total}" value="0"></progress><div id="pt" class="mu"></div><div id="pe"></div>`;
     const upd = () => { $('#pg').value = feitos; $('#pt').textContent = `${INT.format(feitos)} de ${INT.format(total)}${erros.length ? ` · ${erros.length} com erro` : ''}`; };
     const tarefa = async ([p, d]) => {
@@ -415,10 +461,18 @@ progress{width:100%;height:14px;accent-color:var(--ac)}
       } catch (e) { erros.push(['_assets/' + a.id, e.code || e.message]); }
       feitos++; upd();
     }
-    try { await db.collection('_migracao').doc(new Date().toISOString().replace(/[:.]/g, '-')).set({ origem: 'painel claude.ai', exportadoEm: dados.exportadoEm, importadoEm: new Date().toISOString(), por: me.email, docs: docs.length, anexos: assets.length, erros: erros.length, pulados: pular }); } catch (e) {}
+    // apagar só depois de gravar tudo sem erro: se algo falhou, nada é apagado
+    let apagarPulado = false;
+    if (apagar.length && erros.length) apagarPulado = true;
+    else for (const p of apagar) {
+      try { await db.doc(p).delete(); apagados++; } catch (e) { erros.push([p + ' (apagar)', e.code || e.message]); }
+      feitos++; if (feitos % 10 === 0) upd();
+    }
+    upd();
+    try { await db.collection('_migracao').doc(new Date().toISOString().replace(/[:.]/g, '-')).set({ origem: 'painel claude.ai', exportadoEm: dados.exportadoEm, importadoEm: new Date().toISOString(), por: me.email, docs: docs.length, anexos: assets.length, substituir: $('#subst').checked, apagados, apagarPulado, erros: erros.length, pulados: pular }); } catch (e) {}
     $('#pe').innerHTML = erros.length
-      ? `<p class="bad"><b>${erros.length} documento(s) não gravados.</b> Rode a importação de novo com o mesmo arquivo: os já gravados são só substituídos.</p><pre>${esc(erros.slice(0, 50).map(e => e.join(' · ')).join('\n'))}</pre>`
-      : `<p class="ok"><b>Concluído:</b> ${INT.format(docs.length)} documentos e ${INT.format(assets.length)} anexos gravados no Firebase.</p><p><a href="./">Abrir o painel</a></p>`;
+      ? `<p class="bad"><b>${erros.length} documento(s) com erro.</b>${apagarPulado ? ' Como houve erro na gravação, <b>nada foi apagado</b>.' : ''} Rode a importação de novo com o mesmo arquivo: os já gravados são só substituídos.</p><pre>${esc(erros.slice(0, 50).map(e => e.join(' · ')).join('\n'))}</pre>`
+      : `<p class="ok"><b>Concluído:</b> ${INT.format(docs.length)} documentos e ${INT.format(assets.length)} anexos gravados no Firebase${apagados ? `; ${INT.format(apagados)} documento(s) que não vieram no arquivo foram apagados` : ''}.</p><p><a href="./">Abrir o painel</a></p>`;
   }
 })();
 </script>
