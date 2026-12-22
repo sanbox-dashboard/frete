@@ -313,13 +313,13 @@ window.SBX_FIREBASE_CONFIG = {
   });
 })();
 
-</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+</script><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Sanbox Logística</title>
 <meta name="claude:search" content="Painel de logística de um e-commerce: conciliação de frete (NF × CT-e × tabela contratada), contestações, faturas de transportadoras, monitoramento de entregas e análises de lucro do frete. Tem abas de análises, conciliação, entregas e cadastros, com indicadores, tabelas por transportadora e UF e filtros. Laranja e grafite, tema claro e escuro.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&amp;display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 /* Layout: ferramenta operacional — cabeçalho com módulos, sub-abas de cadastro, lista à esquerda e editor em painel lateral (estilo ficha de CT-e: campos em caixas rotuladas). */
@@ -494,6 +494,7 @@ details.hist ul { list-style: none; margin: 0; padding: 0 12px 10px; display: fl
 #ccResumo .kpi-grp { margin: 14px 0 8px; } #ccResumo .kpi-grp:first-child { margin-top: 4px; }
 .kpi-txt .val { font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; } .kpi { min-width: 0; }
 .kpi.clk { cursor: pointer; } .kpi.clk:hover { border-color: var(--accent); } .kpi .lnk { color: var(--accent-text); font-weight: 600; white-space: nowrap; }
+.en-pzb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 6px 0 -2px; } .en-pzb .kpi-grp { margin: 0; } .en-pzb select { min-width: 220px; }
 .kpi-grp { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #6b6b6b); margin: 6px 0 -4px; }
 .cob-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line, #e5e5e5); white-space: nowrap; }
 .cob-badge b { font-variant-numeric: tabular-nums; }
@@ -831,14 +832,14 @@ details.ms summary .sl { display: none; }
     </nav>
   </header>
   <div id="banner"></div>
-  <section class="vg" id="vg" hidden></section>
-  <section class="vg" id="cc" hidden></section>
-  <section class="vg" id="en" hidden></section>
-  <section class="vg" id="cp" hidden></section>
-  <section class="vg" id="ft" hidden></section>
-  <section class="vg" id="am" hidden></section>
-  <section class="vg" id="ct" hidden></section>
-  <section class="vg" id="fc" hidden></section>
+  <section class="vg" id="vg" hidden=""></section>
+  <section class="vg" id="cc" hidden=""></section>
+  <section class="vg" id="en" hidden=""></section>
+  <section class="vg" id="cp" hidden=""></section>
+  <section class="vg" id="ft" hidden=""></section>
+  <section class="vg" id="am" hidden=""></section>
+  <section class="vg" id="ct" hidden=""></section>
+  <section class="vg" id="fc" hidden=""></section>
   <div class="subtabs" role="tablist" id="subtabs"></div>
   <main id="view" aria-live="polite"></main>
   <details class="hist" id="hist"><summary>Histórico de alterações</summary><ul id="histList"><li class="muted">Nenhuma alteração registrada ainda.</li></ul></details>
@@ -862,7 +863,7 @@ async function exportarFonte() {
   } catch (e) {}
 }
 /* cópia completa da base do painel (documentos + anexos) num arquivo JSON, para importar no site do GitHub (Firebase) */
-const SBX_COLS = ['transportadoras', 'tabelas', 'taxas', 'fontes', 'regrasFreteCli', 'config', 'historico', 'pedidos', 'ctes', 'entregasIp', 'faturas', 'contestacoes', 'cteAjustes', 'cteManual', 'cteServ', 'duasTransp', 'entregaManual', 'amzAjuste', 'amzRepasse', 'amzLiquidacao', 'cobrRuns', 'cobranca', 'ipRuns', 'kondadoRuns', 'kondadoImport', 'marcadorMkt', 'marcadorNF', 'nfSituacao', 'notionTrat', 'pedidoAjustes', 'portalEntregas', 'portalRuns', 'regrasRuns', 'tratFila', 'tratManual', 'tratRuns', 'tarefas', 'intelipostCot', 'nfEntrada', 'nfse', 'recuperados', 'reembolsoAmazon', 'regrasAmazon', 'driveImport', 'tinySituacao', 'difalGuias', 'produtosCat', 'prazoAdicional', 'pzAnalise', 'prazoAdicionalPdf', 'contestLotes', 'contestHist', 'contestObs'];
+const SBX_COLS = ['transportadoras', 'tabelas', 'taxas', 'fontes', 'regrasFreteCli', 'config', 'historico', 'pedidos', 'ctes', 'entregasIp', 'faturas', 'contestacoes', 'cteAjustes', 'cteManual', 'cteServ', 'duasTransp', 'entregaManual', 'amzAjuste', 'amzRepasse', 'amzLiquidacao', 'cobrRuns', 'cobranca', 'ipRuns', 'kondadoRuns', 'kondadoImport', 'marcadorMkt', 'marcadorNF', 'nfSituacao', 'notionTrat', 'pedidoAjustes', 'portalEntregas', 'portalRuns', 'regrasRuns', 'tratFila', 'tratManual', 'tratRuns', 'tarefas', 'intelipostCot', 'nfEntrada', 'nfse', 'recuperados', 'reembolsoAmazon', 'shopeeFrete', 'amzTabela', 'amzTabRuns', 'regrasAmazon', 'driveImport', 'tinySituacao', 'difalGuias', 'produtosCat', 'prazoAdicional', 'pzAnalise', 'prazoAdicionalPdf', 'contestLotes', 'contestHist', 'contestObs'];
 const SBX_SUB = new Set(['pedidos', 'ctes', 'tabelas']);
 async function exportarBase(btn) {
   if (!db || readOnly) return;
@@ -2386,7 +2387,8 @@ function mountRegras() {
    prazoAdicional/p0: {itens: [[transp, uf ('*' = demais UFs), regiao ('Capital' | 'Interior' | 'Todas' | nome da faixa de CEP), dias, nomeRegra, ativa?]], fonte, criticosRJ}
    prazoAdicionalPdf/run: último PDF enviado {runId, assetId, nome, status, mensagem}; prazoAdicionalPdf/proposta: regras lidas do PDF {runId, itens, observacoes, status}
    Toda gravação substitui a lista inteira e fica no histórico com o motivo. */
-const PZR_REG = ['Capital', 'Interior', 'Todas'];
+// regiões das regras de prazo (21/12/2026: + Somente capital e Região metropolitana, sem a outra parte)
+const PZR_REG = ['Capital', 'Somente capital', 'Região metropolitana', 'Interior', 'Todas'];
 const PZR_UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
 const pzrK = x => x[0] + '|' + x[1] + '|' + x[2];
 const pzrUfTxt = u => u === '*' ? 'Demais UFs' : u;
@@ -2437,7 +2439,7 @@ function openPzrEditor(k) {
   const body = `<div class="form"><fieldset><legend>Regra</legend>
     <div class="field"><label for="pzT">Transportadora</label><select id="pzT"><option value="">Escolha…</option>${pzrTransps().map(([id, nm]) => `<option value="${esc(id)}"${id === v[0] ? ' selected' : ''}>${esc(nm)}</option>`).join('')}</select></div>
     <div class="field"><label for="pzU">UF</label><select id="pzU"><option value="">Escolha…</option><option value="*"${v[1] === '*' ? ' selected' : ''}>Demais UFs (regra geral)</option>${PZR_UFS.map(u => `<option${u === v[1] ? ' selected' : ''}>${u}</option>`).join('')}</select></div>
-    <div class="field"><label for="pzR">Região</label><select id="pzR"><option value="Capital"${v[2] === 'Capital' ? ' selected' : ''}>Capital (com região metropolitana)</option><option value="Interior"${v[2] === 'Interior' ? ' selected' : ''}>Interior</option><option value="Todas"${v[2] === 'Todas' ? ' selected' : ''}>UF inteira</option><option value="faixa"${faixa ? ' selected' : ''}>Faixa de CEP (cidade)</option></select></div>
+    <div class="field"><label for="pzR">Região</label><select id="pzR"><option value="Capital"${v[2] === 'Capital' ? ' selected' : ''}>Capital (com região metropolitana)</option><option value="Somente capital"${v[2] === 'Somente capital' ? ' selected' : ''}>Somente capital</option><option value="Região metropolitana"${v[2] === 'Região metropolitana' ? ' selected' : ''}>Somente região metropolitana</option><option value="Interior"${v[2] === 'Interior' ? ' selected' : ''}>Interior</option><option value="Todas"${v[2] === 'Todas' ? ' selected' : ''}>UF inteira</option><option value="faixa"${faixa ? ' selected' : ''}>Faixa de CEP (cidade)</option></select></div>
     ${fld('pzF', 'Cidade da faixa de CEP', faixa ? v[2] : '', 'placeholder="ex.: Itaboraí"')}
     ${numFld('pzD', 'Dias úteis adicionais', v[3])}
     ${fld('pzN', 'Nome da regra na Intelipost', v[4], 'placeholder="ex.: Prazo | Alfa | D+3 | SP / ES / MG"', 'wide')}
@@ -2472,7 +2474,7 @@ async function pzrBaixarXlsx() {
   const L = pzrSort(pzrAtuais());
   const aoa = [['Transportadora', 'UF', 'Região', 'Dias adicionais', 'Nome da regra', 'Ativa', 'ID transportadora']].concat(L.map(x => [trNome(x[0]), pzrUfTxt(x[1]), PZR_REG.includes(x[2]) ? (x[2] === 'Todas' ? 'UF inteira' : x[2]) : 'CEP: ' + x[2], x[3], x[4], x[5] ? 'Sim' : 'Não', x[0]]));
   const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 22 }, { wch: 12 }, { wch: 18 }, { wch: 14 }, { wch: 44 }, { wch: 7 }, { wch: 20 }];
-  const ins = XLSX.utils.aoa_to_sheet([['Como editar'], ['Uma linha por regra. Para mudar, altere a linha; para excluir, apague a linha; para criar, inclua uma linha nova.'], ['UF: sigla (SP) ou "Demais UFs" para a regra geral da transportadora.'], ['Região: Capital (inclui região metropolitana), Interior, UF inteira ou "CEP: <cidade>" para regra por faixa de CEP.'], ['Ativa: Sim ou Não. Ao importar, o painel mostra o que muda antes de gravar.']]);
+  const ins = XLSX.utils.aoa_to_sheet([['Como editar'], ['Uma linha por regra. Para mudar, altere a linha; para excluir, apague a linha; para criar, inclua uma linha nova.'], ['UF: sigla (SP) ou "Demais UFs" para a regra geral da transportadora.'], ['Região: Capital (inclui região metropolitana), Somente capital, Região metropolitana (só a região metropolitana, sem a capital), Interior, UF inteira ou "CEP: <cidade>" (várias cidades separadas por vírgula) para regra por faixa de CEP.'], ['Ativa: Sim ou Não. Ao importar, o painel mostra o que muda antes de gravar.']]);
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Regras'); XLSX.utils.book_append_sheet(wb, ins, 'Como editar');
   const dl = window.claude && await window.claude.use('downloads'); if (!dl) { toast('O download não está disponível nesta visualização.'); return; }
   try { await dl.save({ filename: `regras_prazo_adicional_${todayISO()}.xlsx`, data: new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) }); }
@@ -2489,7 +2491,7 @@ function pzrLerLinhas(linhas) {
     const t = pzrAcharTransp(cI >= 0 && r[cI] ? r[cI] : r[cT]) || pzrAcharTransp(r[cT]);
     const us = String(r[cU] ?? '').trim().toUpperCase(); const u = /^DEMAIS|^\*$|^TODAS/.test(us) ? '*' : us;
     const rs = String(r[cR] ?? '').trim(); const rn = norm(rs);
-    const reg = /^capital|^regiao metrop/.test(rn) ? 'Capital' : /^interior/.test(rn) ? 'Interior' : /^uf inteira|^todas|^estado/.test(rn) || (!rn && u === '*') ? 'Todas' : rs.replace(/^(faixa de )?cep:?\s*/i, '').trim();
+    const reg = /^(somente|so) capital/.test(rn) ? 'Somente capital' : /^(somente |so )?regiao metrop/.test(rn) ? 'Região metropolitana' : /^capital/.test(rn) ? 'Capital' : /^interior/.test(rn) ? 'Interior' : /^uf inteira|^todas|^estado/.test(rn) || (!rn && u === '*') ? 'Todas' : rs.replace(/^(faixa de )?cep:?\s*/i, '').trim();
     const d = Math.round(Number(String(r[cD] ?? '').replace(/[^\d,.-]/g, '').replace(',', '.')));
     const a = cA < 0 || !/^(n|nao|não|0|false|inativa|desativada)$/i.test(String(r[cA] ?? '').trim());
     const prob = !t ? `transportadora "${r[cT]}" não encontrada no cadastro` : !(u === '*' || PZR_UFS.includes(u)) ? `UF "${r[cU]}" inválida` : !reg ? 'região vazia' : !(d >= 0 && d <= 60) ? `dias "${r[cD]}" inválidos` : '';
@@ -3109,7 +3111,8 @@ function barChart(series, mes) {
    Período pela data de envio, compartilhado entre as duas abas. Dias úteis: segunda a sexta, sem feriados nacionais (FERIADOS).
    Só o prazo da transportadora (SLA): o prazo prometido ao cliente fica fora até haver fonte confiável. Meta: 95% no prazo (verde). */
 const EN = { aba: (() => { try { return localStorage.getItem('sbx.ent') || 'envios'; } catch (e) { return 'envios'; } })(), de: '', ate: '', mes: '', iniciado: false,
-  canais: new Set(), ufs: new Set(), transps: new Set(), pracas: new Set(), logs: new Set(), troca: '', abertos: new Set(), lst: 'aberto', q: '', lim: 100, tSem: '' };
+  canais: new Set(), ufs: new Set(), transps: new Set(), pracas: new Set(), logs: new Set(), troca: '', abertos: new Set(), lst: 'aberto', q: '', lim: 100, tSem: '',
+  pzBase: (() => { try { const v = localStorage.getItem('sbx.enPzBase'); return v === 'tab' ? 'tab' : 'rel'; } catch (e) { return 'rel'; } })() };
 const EN_META = 95, EN_MIN_N = 10;
 const enSlaCls = p => p == null ? '' : p >= EN_META ? 'ok' : p >= 90 ? 'warn' : 'bad';
 const ehUtil = iso => { const d = new Date(iso + 'T12:00:00Z'), w = d.getUTCDay(); return w !== 0 && w !== 6 && !FERIADOS.has(iso); };
@@ -3276,9 +3279,20 @@ function enSemanal(rows, hoje, tSel) {
    sem a expedição) e a entrega; entregue no prazo = 0; em aberto depois do prazo conta o atraso até hoje. Sugestão = menor adicional que
    faz a cobertura escolhida (padrão 90%) chegar no prazo. Com menos de PZ_MIN envios usa o número da transportadora na UF e, se ainda faltar,
    o da transportadora no Brasil. Regras atuais: coleção prazoAdicional (transcritas da Intelipost). */
-const PZ = { cob: 90, dias: 90, so: '' }; try { const v = JSON.parse(localStorage.getItem('sbx.pzAdic') || 'null'); if (v) Object.assign(PZ, v); } catch (e) {}
+const PZ = { cob: 90, dias: 90, so: '', rel: false }; try { const v = JSON.parse(localStorage.getItem('sbx.pzAdic') || 'null'); if (v) Object.assign(PZ, v); } catch (e) {}
 const PZ_MIN = 20;
-function pzRegiao(r, crit) { const fx = (AUX.pzAdic || []).find(x => x[0] === r.transp && x[1] === r.uf && x[5] !== false && !['Capital', 'Interior', 'Todas'].includes(x[2]) && normCid(x[2]) === normCid(r.cidade)); if (fx) return fx[2]; if (r.transp === 'rio-express-carga' && r.uf === 'RJ') { if (crit.has(normCid(r.cidade))) return 'CEPs críticos'; return regiaoCap(r); } return regiaoCap(r) === 'Interior' ? 'Interior' : 'Capital'; }
+/* região do envio para as regras de prazo: faixa de CEP por cidade (aceita várias cidades separadas por vírgula) › CEPs críticos (Rio RJ) ›
+   Interior › Somente capital / Região metropolitana (quando há regra própria) › Capital (capital + região metropolitana) */
+function pzRegiao(r, crit) {
+  const R = (AUX.pzAdic || []).filter(x => x[0] === r.transp && x[1] === r.uf && x[5] !== false); const cid = normCid(r.cidade);
+  const fx = R.find(x => !PZR_REG.includes(x[2]) && String(x[2]).split(/\s*[,;\/]\s*/).some(c => normCid(c) === cid)); if (fx) return fx[2];
+  if (r.transp === 'rio-express-carga' && r.uf === 'RJ' && crit.has(cid)) return 'CEPs críticos';
+  const rc = regiaoCap(r); if (rc === 'Interior') return 'Interior';
+  if (rc === 'Capital' && R.some(x => x[2] === 'Somente capital')) return 'Somente capital';
+  if (rc === 'Região metropolitana' && R.some(x => x[2] === 'Região metropolitana')) return 'Região metropolitana';
+  if (r.transp === 'rio-express-carga' && r.uf === 'RJ') return rc;
+  return 'Capital';
+}
 function pzRegra(t, uf, reg) { const R = (AUX.pzAdic || []).filter(x => x[5] !== false); const f = p => R.find(x => x[0] === t && x[1] === uf && x[2] === p); const g = pr => R.find(x => x[0] === t && x[1] === '*' && x[2] === pr); return f(reg) || (!['Capital', 'Interior', 'Todas'].includes(reg) ? f('Capital') : null) || f('Todas') || g('Todas') || null; }
 function pzBox(base, hoje) {
   const meta = (AUX.pzAdicMeta || {}); const crit = new Set((meta.criticosRJ || []).map(normCid));
@@ -3292,7 +3306,8 @@ function pzBox(base, hoje) {
   for (const e of ev) { push(G, e.t + '|' + e.uf + '|' + e.reg, e); push(GU, e.t + '|' + e.uf, e); push(GT, e.t, e); }
   // linhas: grupos com envio + regras atuais sem envio no período
   const L = [...G].map(([k, es]) => { const [t, uf, reg] = k.split('|'); return { t, uf, reg, es }; });
-  for (const x of (AUX.pzAdic || []).filter(x => x[5] !== false && x[1] !== '*')) { if (x[2] === 'Todas') { if (![...G.keys()].some(k => k.startsWith(x[0] + '|' + x[1] + '|'))) L.push({ t: x[0], uf: x[1], reg: 'Todas', es: [] }); } else if (!G.has(x[0] + '|' + x[1] + '|' + x[2])) L.push({ t: x[0], uf: x[1], reg: x[2], es: [] }); }
+  // regras atuais sem envio no período: só das transportadoras/UFs do filtro da aba (como as outras tabelas)
+  for (const x of (AUX.pzAdic || []).filter(x => x[5] !== false && x[1] !== '*' && (!EN.transps.size || EN.transps.has(x[0])) && (!EN.ufs.size || EN.ufs.has(x[1])))) { if (x[2] === 'Todas') { if (![...G.keys()].some(k => k.startsWith(x[0] + '|' + x[1] + '|'))) L.push({ t: x[0], uf: x[1], reg: 'Todas', es: [] }); } else if (!G.has(x[0] + '|' + x[1] + '|' + x[2])) L.push({ t: x[0], uf: x[1], reg: x[2], es: [] }); }
   for (const o of L) {
     const own = o.es.length >= PZ_MIN, uE = GU.get(o.t + '|' + o.uf) || [], tE = GT.get(o.t) || [];
     o.fonte = !o.es.length ? '' : own ? 'própria' : uE.length >= PZ_MIN ? 'UF' : tE.length >= PZ_MIN ? 'transportadora' : 'pouca amostra';
@@ -3300,10 +3315,17 @@ function pzBox(base, hoje) {
     o.sug = o.es.length ? q(ref, PZ.cob) : null; o.pNo = cobCom(o.es, 0);
     const rg = pzRegra(o.t, o.uf, o.reg); o.atual = rg ? rg[3] : null; o.regra = rg ? rg[4] : '';
     o.pAtual = o.es.length ? cobCom(o.es, o.atual || 0) : null;
+    // comparativo com o relatório da transportadora (os dois prazos contados do envio, em dias úteis)
+    const md = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    const comRel = o.es.filter(e => e.r.portal && e.r.portal.prev);
+    o.przTab = md(o.es.map(e => uteis(e.r.dtEnvio, e.r.prevTabela)));
+    o.przRel = md(comRel.map(e => uteis(e.r.dtEnvio, e.r.portal.prev))); o.nRel = comRel.length;
+    o.przDif = o.przRel != null ? md(comRel.map(e => uteis(e.r.dtEnvio, e.r.portal.prev) - uteis(e.r.dtEnvio, e.r.prevTabela))) : null;
+    o.pRel = comRel.length ? 100 * comRel.filter(e => (e.r.dtEntrega || hoje) <= e.r.portal.prev).length / comRel.length : null;
     o.acao = !o.es.length ? ['sem envios no período: avaliar excluir', ''] : o.fonte === 'pouca amostra' ? [`poucos envios (${o.es.length}): aguardar`, ''] : o.atual == null ? (o.sug > 0 ? [`criar regra +${o.sug}`, 'bad'] : ['sem regra · não precisa', 'ok'])
       : o.sug > o.atual ? [`aumentar para +${o.sug}`, 'bad'] : o.sug < o.atual ? [`reduzir para +${o.sug}`, 'warn'] : ['manter', 'ok'];
   }
-  const ordReg = { Capital: 0, 'Região metropolitana': 1, 'CEPs críticos': 2, 'Itaboraí': 2.5, Interior: 3, Todas: 4 };
+  const ordReg = { Capital: 0, 'Somente capital': 0.5, 'Região metropolitana': 1, 'CEPs críticos': 2, 'Itaboraí': 2.5, Interior: 3, Todas: 4 };
   L.sort((a, b) => (trNome(a.t) || '').localeCompare(trNome(b.t) || '') || a.uf.localeCompare(b.uf) || (ordReg[a.reg] ?? 2.5) - (ordReg[b.reg] ?? 2.5));
   const vis = PZ.so === 'mudar' ? L.filter(o => o.acao[1] === 'bad' || o.acao[1] === 'warn' || !o.es.length) : L;
   PZ.linhas = L; PZ.ev = ev; PZ.ini = ini; PZ.hoje = hoje;
@@ -3311,16 +3333,47 @@ function pzBox(base, hoje) {
   const p1 = v => v == null ? '—' : pctFmt(v);
   const chipPct = v => v == null ? '<span class="muted">—</span>' : `<span class="chip ${v >= PZ.cob ? 'ok' : v >= PZ.cob - 10 ? 'warn' : 'bad'}">${p1(v)}</span>`;
   const sel = (k, opts, lbl) => `<label class="ctg-sel-tipo"><span class="small muted">${lbl}</span><select data-pz="${k}">${opts.map(([v, t]) => `<option value="${v}"${String(PZ[k]) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
-  return `<div class="ctg-ctl">${sel('cob', [[80, '80%'], [85, '85%'], [90, '90%'], [95, '95%']], 'Cobertura')}${sel('dias', [[60, 'últimos 60 dias'], [90, 'últimos 90 dias'], [120, 'últimos 120 dias']], 'Envios')}${sel('so', [['', 'Todas as regiões'], ['mudar', 'Só o que muda']], 'Mostrar')}<button type="button" id="pzExport">Exportar CSV</button><button type="button" class="ed-only" id="pzEnviar" title="Grava o resumo desta análise (atraso por transportadora, UF, região e cidade; sem dados de cliente) para o Claude montar a proposta de regras">Enviar análise ao Claude</button></div>
+  return `<div class="ctg-ctl">${sel('cob', [[80, '80%'], [85, '85%'], [90, '90%'], [95, '95%']], 'Cobertura')}${sel('dias', [[30, 'últimos 30 dias'], [60, 'últimos 60 dias'], [90, 'últimos 90 dias'], [120, 'últimos 120 dias']], 'Envios')}${sel('so', [['', 'Todas as regiões'], ['mudar', 'Só o que muda']], 'Mostrar')}<button type="button" id="pzRel" aria-pressed="${PZ.rel ? 'true' : 'false'}"${PZ.rel ? ' class="primary"' : ''} title="Mostra o prazo médio da tabela e do relatório da transportadora e o % no prazo pelo relatório, por região">${PZ.rel ? 'Ocultar comparação com relatório' : 'Comparar com relatório'}</button><button type="button" id="pzExport">Exportar CSV</button><button type="button" class="ed-only" id="pzEnviar" title="Grava o resumo desta análise (atraso por transportadora, UF, região e cidade; sem dados de cliente) para o Claude montar a proposta de regras">Enviar análise ao Claude</button></div>
     <p class="cem-frase" style="font-size:15px">${INT.format(n.length)} regiões com envios: <b style="color:var(--bad)">${INT.format(nAum)}</b> precisam de mais prazo (ou de regra nova) para ${PZ.cob}% chegarem no prazo, <b style="color:var(--warn)">${INT.format(nRed)}</b> têm prazo sobrando e ${INT.format(nSem)} regras atuais não tiveram envio no período.</p>
-    <div class="tablebox cc-scroll"><table class="ctable small"><thead><tr><th>Transportadora</th><th>UF</th><th>Região</th><th class="r">Envios</th><th class="r">No prazo da tabela</th><th class="r">Adicional atual</th><th class="r">No prazo com o atual</th><th class="r">Sugerido (${PZ.cob}%)</th><th>Base</th><th>Ação</th></tr></thead><tbody>
-    ${vis.map(o => `<tr${!o.es.length ? ' class="muted"' : ''}><td>${esc(trNome(o.t) || o.t)}</td><td>${esc(o.uf)}</td><td>${esc(o.reg)}</td><td class="r">${o.es.length ? INT.format(o.es.length) : '—'}</td><td class="r">${chipPct(o.pNo)}</td><td class="r" title="${esc(o.regra)}">${o.atual == null ? '<span class="muted">sem regra</span>' : '+' + o.atual}</td><td class="r">${chipPct(o.pAtual)}</td><td class="r"><b>${o.sug == null ? '—' : '+' + o.sug}</b></td><td class="small muted">${esc(o.fonte)}</td><td>${o.acao[1] ? `<span class="chip ${o.acao[1]}">${esc(o.acao[0])}</span>` : `<span class="small muted">${esc(o.acao[0])}</span>`}</td></tr>`).join('')}</tbody></table></div>
-    <div class="small muted" style="margin-top:6px">Envios de ${esc(fmtDate(ini))} a ${esc(fmtDate(hoje))}, com os filtros da aba (exceto o período). Atraso = dias úteis entre o prazo da tabela de frete (contado do envio, sem a expedição) e a entrega; em aberto depois do prazo conta até hoje. Sugerido = menor adicional, em dias úteis, para ${PZ.cob}% dos envios chegarem no prazo. Base: "própria" = ${PZ_MIN}+ envios na região; "UF" ou "transportadora" = poucos envios na região, usa o número mais amplo. Regiões como na Intelipost: Capital inclui a região metropolitana; na Rio Express (regras por CEP) a região metropolitana e os CEPs críticos (${esc((meta.criticosRJ || []).join(', '))}) ficam separados. Regras atuais: ${esc(meta.fonte || '—')}.</div>`;
+    <div class="tablebox cc-scroll"><table class="ctable small"><thead><tr><th>Transportadora</th><th>UF</th><th>Região</th><th class="r">Envios</th><th class="r">No prazo da tabela</th>${PZ.rel ? '<th class="r">Prazo tabela (d)</th><th class="r">Prazo relatório (d)</th><th class="r">No prazo do relatório</th>' : ''}<th class="r">Adicional atual</th><th class="r" title="Aplica a regra de hoje aos envios do período (simulação; as regras têm vigência)">No prazo com a regra de hoje</th><th class="r">Sugerido (${PZ.cob}%)</th><th>Base</th><th>Ação</th></tr></thead><tbody>
+    ${vis.map(o => `<tr${!o.es.length ? ' class="muted"' : ''}><td>${esc(trNome(o.t) || o.t)}</td><td>${esc(o.uf)}</td><td>${esc(o.reg)}</td><td class="r">${o.es.length ? INT.format(o.es.length) : '—'}</td><td class="r">${chipPct(o.pNo)}</td>${PZ.rel ? `<td class="r">${o.przTab == null ? '—' : n1(o.przTab)}</td><td class="r" title="${o.nRel ? esc(INT.format(o.nRel) + ' envio(s) com relatório; diferença média relatório − tabela: ' + (o.przDif >= 0 ? '+' : '') + n1(o.przDif) + ' d') : 'sem relatório da transportadora'}">${o.przRel == null ? '<span class="muted">—</span>' : n1(o.przRel) + (Math.abs(o.przDif) >= 0.5 ? ` <span class="small"${o.przDif > 0 ? ' style="color:var(--warn)"' : ' style="color:var(--muted)"'}>(${o.przDif > 0 ? '+' : ''}${n1(o.przDif)})</span>` : '')}</td><td class="r">${chipPct(o.pRel)}</td>` : ''}<td class="r" title="${esc(o.regra)}">${o.atual == null ? '<span class="muted">sem regra</span>' : '+' + o.atual}</td><td class="r">${chipPct(o.pAtual)}</td><td class="r"><b>${o.sug == null ? '—' : '+' + o.sug}</b></td><td class="small muted">${esc(o.fonte)}</td><td>${o.acao[1] ? `<span class="chip ${o.acao[1]}">${esc(o.acao[0])}</span>` : `<span class="small muted">${esc(o.acao[0])}</span>`}</td></tr>`).join('')}</tbody></table></div>
+    <div class="small muted" style="margin-top:6px">Envios de ${esc(fmtDate(ini))} a ${esc(fmtDate(hoje))}, com os filtros da aba (exceto o período). Atraso = dias úteis entre o prazo da tabela de frete (contado do envio, sem a expedição) e a entrega; em aberto depois do prazo conta até hoje. Sugerido = menor adicional, em dias úteis, para ${PZ.cob}% dos envios chegarem no prazo (sempre sobre a tabela). "No prazo com a regra de hoje" aplica a regra atual a todo o período (simulação: as regras têm vigência).${PZ.rel ? ' Comparação: prazos médios em dias úteis contados do envio; entre parênteses, a diferença média relatório − tabela nos envios com relatório. Se ela for próxima do sugerido, a transportadora já informa esse prazo maior no relatório.' : ''} Base: "própria" = ${PZ_MIN}+ envios na região; "UF" ou "transportadora" = poucos envios na região, usa o número mais amplo. Regiões como na Intelipost: Capital inclui a região metropolitana; na Rio Express (regras por CEP) a região metropolitana e os CEPs críticos (${esc((meta.criticosRJ || []).join(', '))}) ficam separados. Regras atuais: ${esc(meta.fonte || '—')}.</div>`;
+}
+/* base do prazo nos indicadores de Entregas (21/12/2026, Rafaele): 'rel' = previsão de referência (relatório da transportadora; sem relatório, tabela;
+   senão Intelipost/P90) — a que vale para cobrar; 'tab' = tabela contratada vigente no envio (por CEP). A regra da Intelipost não entra (tem vigência).
+   Muda os indicadores, a distribuição, o % por semana, a performance por transportadora e as regiões mais afetadas; a lista de ação continua na
+   previsão de referência. Pedido sem prazo na tabela (entregue ou em aberto) fica fora e é contado à parte ("Sem tabela"). */
+/* escopo da aba (21/12/2026): só entregas ao cliente final saindo do CD de Serra (CEP 29173-795) — sem devolução, sem CEP de destino da Sanbox
+   e sem NF cujo CT-e saiu de outra origem (compras/coletas). NF de entrada (compras) nunca entra na base de Entregas. */
+function enEscopo(r, TXo) {
+  if (r.devolucao || r.situacao === 'Devolução' || SANBOX_CEPS.has(digits(r.cep))) return false;
+  const L = TXo && TXo.get(Number(r.nf));
+  if (L && L.length && L.every(x => x.c.munIni && !(norm(x.c.munIni) === 'serra' && String(x.c.ufIni || '').toUpperCase() === 'ES'))) return false;
+  return true;
+}
+const EN_PZB = { rel: 'Relatório da transportadora', tab: 'Tabela contratada' };
+function enRebase(rows, modo) {
+  if (modo !== 'tab') return rows;
+  return rows.map(r => {
+    const o = Object.assign({}, r); const pc = prazoContrato(r);
+    // sem prazo na tabela: fora do % no prazo e do "em aberto" (sem data para dizer se está no prazo); falha continua falha
+    if (!pc) { o.prevTransp = null; o.fonteRef = 'semTab'; if (r.st !== 'falha') o.st = 'semTab'; return o; }
+    const prev = pc.prev;
+    o.prevTransp = prev; o.fonteRef = 'contrato';
+    const hj = r.hojeRef || todayISO();
+    if (r.dtEntrega) o.st = r.dtEntrega > prev ? 'foraPrazo' : 'noPrazo';
+    else if (!['cancelado', 'falha'].includes(r.st)) o.st = hj > prev ? 'atrasado' : (dias(hj, prev) <= 1 ? 'risco' : 'transito');
+    return o;
+  });
 }
 function renderENMon(D) {
   const el = $('#en'); const PR = enPeriodos(D); const hoje = ((AUX.ipEntMeta && AUX.ipEntMeta.lidoEm) || D.hoje || todayISO()).slice(0, 10);
-  const base = D.rows.filter(r => r.logVend && r.dtEnvio && r.marcador !== 1 && r.st !== 'cancelado' && enFiltroBase(r) && (!EN.pracas.size || EN.pracas.has(regiaoCap(r))));
-  const rs = base.filter(r => r.dtEnvio >= PR.de && r.dtEnvio <= PR.ate);
+  const TXo = transpPorCte();
+  const base0 = D.rows.filter(r => r.logVend && r.dtEnvio && r.marcador !== 1 && r.st !== 'cancelado' && enEscopo(r, TXo) && enFiltroBase(r) && (!EN.pracas.size || EN.pracas.has(regiaoCap(r))));
+  const rs0 = base0.filter(r => r.dtEnvio >= PR.de && r.dtEnvio <= PR.ate);
+  const pzB = EN_PZB[EN.pzBase] ? EN.pzBase : 'rel';
+  const base = enRebase(base0, pzB), rs = enRebase(rs0, pzB);
+  const nSemTab = pzB === 'rel' ? 0 : rs.filter(r => r.fonteRef === 'semTab').length;
   const M = enMet(rs, hoje);
   const per = `${fmtDate(PR.de)} a ${fmtDate(PR.ate)}`;
   // distribuição do atraso (dias úteis após o prazo; entregues e atrasados em aberto)
@@ -3330,7 +3383,7 @@ function renderENMon(D) {
   // por transportadora → UF → praça
   const grp = (arr, f) => { const m = new Map(); for (const r of arr) { const k = f(r); (m.get(k) || m.set(k, []).get(k)).push(r); } return m; };
   const porT = [...grp(rs, r => r.transp)].map(([t, a]) => [t, a, enMet(a, hoje)]).sort((a, b) => b[2].n - a[2].n);
-  const fontes = a => { const c = { contrato: 0, portal: 0, intelipost: 0, p90: 0 }; a.forEach(r => { if (c[r.fonteRef] != null) c[r.fonteRef]++; }); const t = a.length || 1; return [['Tabela', c.contrato], ['Portal', c.portal], ['Intelipost', c.intelipost], ['P90', c.p90]].filter(x => x[1]).map(x => `${x[0]} ${x[1] / t < .01 ? '<1' : Math.round(100 * x[1] / t)}%`).join(' · '); };
+  const fontes = a => { const c = { contrato: 0, portal: 0, intelipost: 0, p90: 0, semTab: 0 }; a.forEach(r => { if (c[r.fonteRef] != null) c[r.fonteRef]++; }); const t = a.length || 1; return [['Tabela', c.contrato], ['Portal', c.portal], ['Intelipost', c.intelipost], ['P90', c.p90], ['Sem tabela', c.semTab]].filter(x => x[1]).map(x => `${x[0]} ${x[1] / t < .01 ? '<1' : Math.round(100 * x[1] / t)}%`).join(' · '); };
   const pctCel = (m) => m.ent ? `<span class="chip ${m.n >= EN_MIN_N || m.pct >= EN_META ? enSlaCls(m.pct) : ''}" title="${INT.format(m.ok)} de ${INT.format(m.ent)} entregues no prazo">${pctFmt(m.pct)}</span>` : '<span class="muted">—</span>';
   const lin = (cls, nome, m, attrs = '', extra = '') => `<tr class="${cls}"${attrs}><td>${nome}</td><td class="r">${INT.format(m.n)}</td><td class="r">${INT.format(m.ent)}</td><td class="r">${pctCel(m)}</td><td class="r">${n1(m.real)}</td><td class="r muted">${n1(m.contr)}</td><td class="r">${m.atrE != null ? n1(m.atrE) : '—'}</td><td class="r">${m.atrasados ? `<b style="color:var(--bad)">${INT.format(m.atrasados)}</b>` : '0'}</td><td class="r">${m.risco ? `<span style="color:var(--warn)">${INT.format(m.risco)}</span>` : '0'}</td><td class="r">${m.falha ? INT.format(m.falha) : '0'}</td>${extra}</tr>`;
   const ORD = ['Capital', 'Região metropolitana', 'Interior'];
@@ -3349,17 +3402,17 @@ function renderENMon(D) {
   // lista de ação
   const tSel = EN.tSem && porT.some(x => x[0] === EN.tSem) ? EN.tSem : (porT[0] ? porT[0][0] : '');
   const q = norm(EN.q || '');
-  const lstAll = rs.filter(r => (EN.lst === 'aberto' ? ['atrasado', 'risco', 'falha'].includes(r.st) : EN.lst === 'fora' ? r.st === 'foraPrazo' : EN.lst === 'manual' ? !!r.entManual : EN.lst === 'semRec' ? recPede(r) && !cpPedido(r) : EN.lst === 'comRec' ? ['D', 'N'].includes(recDe(r)) : true) && (!q || norm(r.pedido).includes(q) || String(r.nf).includes(q) || norm(r.cidade).includes(q)))
+  const lstAll = rs0.filter(r => (EN.lst === 'aberto' ? ['atrasado', 'risco', 'falha'].includes(r.st) : EN.lst === 'fora' ? r.st === 'foraPrazo' : EN.lst === 'manual' ? !!r.entManual : EN.lst === 'semRec' ? recPede(r) && !cpPedido(r) : EN.lst === 'comRec' ? ['D', 'N'].includes(recDe(r)) : true) && (!q || norm(r.pedido).includes(q) || String(r.nf).includes(q) || norm(r.cidade).includes(q)))
     .map(r => Object.assign(r, { _atr: r.prevTransp ? (r.st === 'foraPrazo' || r.st === 'atrasado' ? Math.max(1, uteis(r.prevTransp, r.dtEntrega || hoje)) : uteis(r.prevTransp, r.dtEntrega || hoje)) : null })).sort((a, b) => (ST[a.st][2] - ST[b.st][2]) || (b._atr ?? -99) - (a._atr ?? -99));
   EN.lstVis = lstAll; const lst = lstAll.slice(0, EN.lim);
   el.innerHTML = `
-  <div class="vg-head"><div class="ph"><h2>Monitoramento das entregas · ${esc(per)}</h2>${info('Prazo da transportadora (SLA), só logística do vendedor, pela data de envio. Prazo de referência (o que vale para cobrar o atraso): a previsão do relatório da transportadora importado (portal); sem relatório para a NF, o prazo da tabela contratada (por CEP, em dias úteis a partir do envio); senão a previsão original da Intelipost; sem nenhuma, a referência provisória P90. A tabela continua calculada para o comparativo no fim da página. Dias úteis sem fins de semana e feriados nacionais. Meta: 95% no prazo.')}</div>
+  <div class="vg-head"><div class="ph"><h2>Monitoramento das entregas · ${esc(per)}</h2>${info('Só entregas ao cliente final saindo do CD de Serra (CEP 29173-795), com logística do vendedor, pela data de envio; sem compras, devoluções nem CT-e com destino à Sanbox. Prazo da transportadora (SLA). Prazo de referência (o que vale para cobrar o atraso): a previsão do relatório da transportadora importado (portal); sem relatório para a NF, o prazo da tabela contratada (por CEP, em dias úteis a partir do envio); senão a previsão original da Intelipost; sem nenhuma, a referência provisória P90. A tabela continua calculada para o comparativo no fim da página. Dias úteis sem fins de semana e feriados nacionais. Meta: 95% no prazo.')}</div>
     <div class="ph-r"><span class="src-mini">Situação até ${esc(fmtDate(hoje))} · Intelipost ${esc(AUX.ipEntMeta && AUX.ipEntMeta.lidoEm ? new Date(AUX.ipEntMeta.lidoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—')}</span><button class="link ed-only" id="enImportArq" title="Importar o download da planilha Sanbox – Integrações (alternativa manual)">importar arquivo</button><button class="primary ed-only" id="enImport" title="Aciona a tarefa que lê a Intelipost (planilha Sanbox – Integrações) e atualiza o painel">Atualizar entregas</button></div></div>${ipStatus()}
   <div class="stick">${enFiltrosHTML(D, true)}<div class="kstrip" role="toolbar" aria-label="Resumo"></div></div>
-  <div class="kpi-grp">Prazo da transportadora</div>
+  <div class="en-pzb"><div class="kpi-grp">Prazo da transportadora</div><label class="ctg-sel-tipo"><span class="small muted">Base do prazo</span><select id="enPzBase">${Object.entries(EN_PZB).map(([k, t]) => `<option value="${k}"${k === pzB ? ' selected' : ''}>${t}${k === 'rel' ? ' (padrão)' : ''}</option>`).join('')}</select></label>${info('Relatório da transportadora (padrão): a previsão que vale para cobrar o atraso — a do relatório/portal da transportadora; sem relatório para a NF, a tabela contratada; senão a Intelipost ou P90. Tabela contratada: o prazo da tabela de frete vigente na data de envio, por CEP, contado do envio. A base muda os indicadores, a distribuição do atraso, o % no prazo por semana, a performance por transportadora e as regiões mais afetadas; a lista de pedidos continua na previsão de referência. Na base Tabela, pedidos sem prazo na tabela (entregues ou em aberto) ficam fora e são contados ao lado.')}${nSemTab ? `<span class="small muted">${INT.format(nSemTab)} pedido(s) sem prazo na tabela ficaram fora</span>` : ''}</div>
   <div class="kpis">
-    ${kpiCard({ lbl: 'Entregues no prazo', val: pctFmt(M.pct), sub: `${INT.format(M.ok)} de ${INT.format(M.ent)} entregues · meta ${EN_META}%`, cls: enSlaCls(M.pct) || 'hl', inf: 'Entregues até a data prevista da transportadora ÷ entregues no período. Verde a partir de 95%, amarelo de 90% a 95%, vermelho abaixo de 90%.' })}
-    ${kpiCard({ lbl: 'Prazo médio de entrega', val: M.real != null ? n1(M.real) + ' d' : '—', sub: `real, dias úteis · contratado ${M.contr != null ? n1(M.contr) + ' d' : '—'}`, inf: 'Real: dias úteis do envio até a entrega, nos pedidos entregues. Contratado: dias úteis do envio até a data prevista da transportadora, em todos os pedidos do período.' })}
+    ${kpiCard({ lbl: 'Entregues no prazo', val: pctFmt(M.pct), sub: `${INT.format(M.ok)} de ${INT.format(M.ent)} entregues · meta ${EN_META}%`, cls: enSlaCls(M.pct) || 'hl', inf: 'Entregues até a data prevista (pela base do prazo escolhida) ÷ entregues no período. Verde a partir de 95%, amarelo de 90% a 95%, vermelho abaixo de 90%.' })}
+    ${kpiCard({ lbl: 'Prazo médio de entrega', val: M.real != null ? n1(M.real) + ' d' : '—', sub: `real, dias úteis · previsto ${M.contr != null ? n1(M.contr) + ' d' : '—'}`, inf: 'Real: dias úteis do envio até a entrega, nos pedidos entregues. Previsto: dias úteis do envio até a data prevista pela base do prazo escolhida (padrão: previsão do relatório da transportadora), em todos os pedidos do período.' })}
     ${kpiCard({ lbl: 'Atraso médio dos atrasados', val: M.atrE != null ? n1(M.atrE) + ' d' : '—', sub: `${INT.format(M.fora)} entregues com atraso · em aberto ${M.atrA != null ? n1(M.atrA) + ' d' : '—'} (${INT.format(M.atrasados)})`, cls: M.fora ? 'warn' : '', inf: 'Só os pedidos atrasados, sem misturar com os adiantados: dias úteis entre a data prevista e a entrega. "Em aberto" = atrasados ainda não entregues, contados até hoje.' })}
     ${kpiCard({ lbl: 'Em aberto', val: INT.format(M.atrasados + M.risco + M.falha + M.transito), sub: `${INT.format(M.atrasados)} atrasados · ${INT.format(M.risco)} em risco · ${INT.format(M.falha)} com falha · ${INT.format(M.transito)} no prazo`, cls: M.atrasados || M.falha ? 'bad' : '', inf: 'Pedidos do período ainda não entregues. Em risco = vence em até 1 dia. Falha = falha na entrega ou averiguação (Intelipost).' })}
   </div>
@@ -3371,12 +3424,12 @@ function renderENMon(D) {
       ${enSemanal(base, hoje, tSel)}</div>
   </div>
   <div class="box"><div class="khead"><h2>Performance por transportadora</h2>${info('Clique na transportadora para abrir por UF e por praça (capital, região metropolitana e interior, a mesma divisão das tabelas de frete). Prazos em dias úteis. A cor do % no prazo só aparece a partir de 10 pedidos.')}</div>
-    <div class="tablebox cc-scroll"><table class="ctable gtable"><thead><tr><th>Transportadora / UF / praça</th><th class="r">Envios</th><th class="r">Entregues</th><th class="r">% no prazo</th><th class="r">Prazo real</th><th class="r">Contratado</th><th class="r">Atraso médio</th><th class="r">Atrasados</th><th class="r">Em risco</th><th class="r">Falhas</th><th>Fonte do prazo</th></tr></thead><tbody>
+    <div class="tablebox cc-scroll"><table class="ctable gtable"><thead><tr><th>Transportadora / UF / praça</th><th class="r">Envios</th><th class="r">Entregues</th><th class="r">% no prazo</th><th class="r">Prazo real</th><th class="r">Previsto</th><th class="r">Atraso médio</th><th class="r">Atrasados</th><th class="r">Em risco</th><th class="r">Falhas</th><th>Fonte do prazo</th></tr></thead><tbody>
     ${tabT}${lin('tot', '<b>Total</b>', M, '', '<td></td>')}</tbody></table></div></div>
   <div class="box"><div class="khead"><h2>Regiões mais afetadas</h2>${info('Transportadora × UF × praça com pelo menos 10 pedidos avaliáveis (entregues ou atrasados), pelo % atrasado. Atrasado = entregue depois do prazo ou ainda em aberto após o prazo.')}</div>
-    ${regs.length ? `<div class="tablebox"><table class="ctable"><thead><tr><th>Transportadora</th><th>UF · praça</th><th class="r">Pedidos</th><th class="r">% atrasado</th><th class="r">Prazo real</th><th class="r">Contratado</th><th class="r">Atraso médio</th></tr></thead><tbody>
+    ${regs.length ? `<div class="tablebox"><table class="ctable"><thead><tr><th>Transportadora</th><th>UF · praça</th><th class="r">Pedidos</th><th class="r">% atrasado</th><th class="r">Prazo real</th><th class="r">Previsto</th><th class="r">Atraso médio</th></tr></thead><tbody>
     ${regs.slice(0, 12).map(x => `<tr><td>${esc(trNome(x.t))}</td><td>${esc(x.uf)} · ${esc(x.pc)}${x.pc === 'Capital' ? ' (' + esc(x.cid || '') + ')' : ''}</td><td class="r">${INT.format(x.av)}</td><td class="r"><span class="chip ${x.m.pctAtr > 10 ? 'bad' : x.m.pctAtr > 5 ? 'warn' : ''}">${pctFmt(x.m.pctAtr)}</span></td><td class="r">${n1(x.m.real)}</td><td class="r muted">${n1(x.m.contr)}</td><td class="r">${x.m.atrE != null ? n1(x.m.atrE) : '—'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="small muted">Nenhuma região com atraso entre as que têm 10 pedidos ou mais.</div>'}</div>
-  ${(() => { const rowsMes = rs; VG.enRows = rs;
+  ${(() => { const rowsMes = rs0; VG.enRows = rs0;
      const lvM = rowsMes.filter(r => r.logVend && r.dtEnvio); const porT = new Map();
     for (const r of lvM) { const o = porT.get(r.transp) || { n: 0, pt: 0, cmp: 0, igual: 0, maior: 0, emi: 0, prz: 0, outro: 0, menor: 0, dCls: 0, tab: 0, emiS: 0, emiN: 0 }; o.n++; if (r.prevTabela) o.tab++; const dv = r.divergT;
       if (r.portal && r.portal.prev) { o.pt++; if (dv && dv.base === 'tabela') { o.cmp++; const c = dv.causa || []; if (!c.length) o.igual++; else if (c[0] === 'portalMenor') o.menor++; else { o.maior++; if (c.includes('emissao')) o.emi++; if (c.includes('prazo')) o.prz++; if (c.includes('outro')) o.outro++; } if (dv.emiCte) { o.emiN++; o.emiS += dv.emiAtr; } if (r.dtEntrega && dv.ptAtr !== dv.tbAtr) o.dCls++; } } porT.set(r.transp, o); }
@@ -3387,7 +3440,7 @@ function renderENMon(D) {
       ${lin.map(([t, o]) => { const p = AUX.portal && AUX.portal.get(t); return `<tr><td>${esc(trNome(t))}</td><td class="r">${INT.format(o.n)}</td><td class="r">${o.pt ? `${INT.format(o.pt)} <span class="muted small">(${pctFmt(100 * o.pt / o.n)})</span>` : '<span class="chip warn">sem relatório</span>'}</td><td class="r">${o.tab ? `${INT.format(o.tab)} <span class="muted small">(${pctFmt(100 * o.tab / o.n)})</span>` : '<span class="chip warn">sem prazo na tabela</span>'}</td><td class="r">${o.cmp ? pctFmt(100 * o.igual / o.cmp) : '—'}</td><td class="r">${o.cmp ? nz(o.maior, 'warn') : '—'}</td><td class="r">${o.cmp ? nz(o.emi, 'warn') : '—'}</td><td class="r">${o.cmp ? nz(o.prz, 'bad') : '—'}</td><td class="r">${o.cmp ? nz(o.outro, 'warn') : '—'}</td><td class="r">${o.cmp ? INT.format(o.menor) : '—'}</td><td class="r">${o.emiN ? n1(o.emiS / o.emiN) + ' d' : '—'}</td><td class="r">${o.cmp ? nz(o.dCls, 'bad') : '—'}</td><td class="small">${p && p.importadoEm ? new Date(p.importadoEm).toLocaleDateString('pt-BR') : '—'}</td></tr>`; }).join('')}
       </tbody></table></div>
       <div class="toolbar" style="margin-top:8px"><button id="enImportPortal">Importar relatório do portal</button><button id="enExportDiv">Exportar divergências (CSV)</button></div></div>`;  })()}
-  <div class="box"><div class="khead"><h2>Prazo adicional sugerido (regras da Intelipost)</h2>${info('Quantos dias úteis somar ao prazo da tabela de frete, por transportadora, UF e região, para a cobertura escolhida (padrão 90%) dos envios chegar no prazo prometido. Compara com as regras de prazo adicional atuais da Intelipost.')}</div>${pzBox(base, hoje)}</div>
+  <div class="box"><div class="khead"><h2>Prazo adicional sugerido (regras da Intelipost)</h2>${info('Quantos dias úteis somar ao prazo da tabela de frete, por transportadora, UF e região, para a cobertura escolhida (padrão 90%) dos envios chegar no prazo prometido. Compara com as regras de prazo adicional atuais da Intelipost.')}</div>${pzBox(base0, hoje)}</div>
   ${enPortalBox(D, hoje)}
   <div class="foot-src">Período: ${esc(per)}, pela data de envio; situação dos pedidos em aberto até ${esc(fmtDate(hoje))}. Fonte: ${esc(D.fontes.join(' · ') || 'Kondado (Tiny)')}; entrega e status: Intelipost e relatórios dos portais; prazo: tabelas contratadas (Cadastros). Dias úteis sem fins de semana e feriados nacionais. Prazo prometido ao cliente fora da análise (sem fonte confiável).</div>`;
 }
@@ -3933,6 +3986,7 @@ document.addEventListener('change', e => {
   const map = { vgLog: 'log', vgSt: 'st', vgTransp: 'transp', vgCanal: 'canal', vgUf: 'uf' };
   if (map[e.target.id]) { VG[map[e.target.id]] = e.target.value; VG.lim = 50; renderVGList(); }
   if (e.target.id === 'enTSem') { EN.tSem = e.target.value; render(); return; }
+  if (e.target.id === 'enPzBase') { EN.pzBase = e.target.value; try { localStorage.setItem('sbx.enPzBase', EN.pzBase); } catch (x) {} render(); return; }
   if (e.target.id === 'enLst') { EN.lst = e.target.value; EN.lim = 100; render(); return; }
   if (e.target.id === 'vgMes') { VG.mes = e.target.value; VG.lim = 50; VG.renderedEn = ''; render(); }
 });
@@ -3949,13 +4003,45 @@ const CC = { exp: new Set(), de: '', ate: '', nfMes: '', nfDe: '', nfAte: '', st
 const AUX = { ctesMeta: new Map(), ctesPartes: new Map(), ctesWatched: new Set(), ctesLoaded: false, ipCot: null, ipEnt: null, ipEntMeta: null, portal: null, cteAj: new Map(), cteAjKey: '', amz: null, rec: null, cfg: null };
 const ccRowsOf = arr => (arr || []).map(r => Object.fromEntries(CTE_COLS.map((c, i) => [c, r[i]])));
 
+/* Regra de desacordo (16/12/2026, Rafaele): contestação Enviada ou Aprovada cujo CT-e foi substituído (CT-e substituto de valor menor),
+   anulado ou cancelado pela transportadora conta como recuperada: valor recuperado = valor do CT-e − valor do substituto (limitado ao contestado).
+   Substituto de valor igual ou maior não baixa nada. Não grava na base: o registro continua como foi lançado e o painel mostra a baixa pelo XML. */
+function aplicarCtst() {
+  const raw = AUX.ctstRaw || new Map(); const by = new Map(), subs = new Map(), anul = new Set(), canc = new Set();
+  for (const pm of AUX.ctesPartes.values()) for (const p of pm.values()) { for (const r of (p.rows || [])) { by.set(r[0], r); const t = Number(r[4]); if (r[18] && !r[19] && t === 3) subs.set(r[18], r); if (r[18] && !r[19] && t === 2) anul.add(r[18]); } (p.cancel || []).forEach(k => canc.add(k)); }
+  const m = new Map();
+  for (const [k, x] of raw) {
+    let y = x;
+    if (x.status === 'enviada' || x.status === 'aprovada') {
+      const s = subs.get(x.chave), o = by.get(x.chave), a = anul.has(x.chave), cc = canc.has(x.chave) || !!(o && o[19]);
+      const vC = Number(x.valorCte) || Number(o && o[6]) || 0, vCont = Number(x.valor) || vC, vS = s ? Number(s[6]) || 0 : 0;
+      // anulado/cancelado e reemitido (novo CT-e da mesma transportadora para a mesma NF, emitido depois): o custo continua, não baixa
+      const nfK = String(x.nf || ''), raizT = String(o ? o[5] : '').slice(0, 8);
+      const reemit = !s && (a || cc) && o && nfK && [...by.values()].some(z => z !== o && !z[19] && (Number(z[4]) === 0 || Number(z[4]) === 3) && String(z[5] || '').slice(0, 8) === raizT && (z[3] || '') > (o[3] || '') && String(z[10] || '').split(';').some(q => q.length === 44 && String(Number(q.slice(25, 34))) === nfK));
+      if ((s || a || cc) && vC > 0 && !(s && vS >= vC) && !reemit) {
+        const rec = Math.round(Math.min(vCont, Math.max(0, vC - vS)) * 100) / 100;
+        const mot = s ? `CT-e substituto ${s[1]} de ${fmtBRL(vS)} em ${fmtDate(s[3])}` : a ? 'CT-e anulado pela transportadora' : 'CT-e cancelado pela transportadora';
+        y = Object.assign({}, x, { status: rec >= vCont - 0.05 ? 'recuperada' : 'parcial', valorRec: rec, respostaEm: x.respostaEm || (s ? s[3] : ''), autoDesacordo: mot, obs: (x.obs ? x.obs + ' · ' : '') + mot + ' (baixa automática pelo XML)' });
+      }
+    }
+    m.set(k, y);
+  }
+  AUX.ctst = m; AUX.ctstKey = [...m.values()].map(x => (x.status || '') + (x.valorRec || '') + (x.atualizadoEm || '')).sort().join();
+}
 function subscribeConc() {
   db.collection('ctes').onSnapshot(snap => {
     const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); });
     AUX.ctesMeta = m; AUX.ctesLoaded = true;
-    for (const mes of m.keys()) {
-      if (AUX.ctesWatched.has(mes)) continue; AUX.ctesWatched.add(mes);
-      db.collection('ctes/' + mes + '/partes').onSnapshot(ps => { const pm = new Map(); ps.docs.forEach(d => { if (d.exists) pm.set(d.id, d.data()); }); AUX.ctesPartes.set(mes, pm); CC.key = ''; scheduleRender(); }, () => {});
+    // 16/12/2026: a leitura de um mês de CT-e que falha volta a ser tentada (antes ficava sem os CT-e do mês até recarregar a página,
+    // e as NFs com CT-e só naquele mês apareciam como "CT-e faltante")
+    // leitura única (get) por mês, refeita quando o resumo do mês (ctes/<mês>) muda: o listener do 3º mês falhava ao abrir o painel
+    AUX.ctesSig = AUX.ctesSig || new Map();
+    const lerMes = (mes, sig, tent) => db.collection('ctes/' + mes + '/partes').get().then(ps => { if (AUX.ctesSig.get(mes) !== sig) return; const pm = new Map(); ps.docs.forEach(d => { if (d.exists) pm.set(d.id, d.data()); }); AUX.ctesPartes.set(mes, pm); AUX.ctesErro && AUX.ctesErro.delete(mes); if (AUX.ctstRaw) aplicarCtst(); CC.key = ''; scheduleRender(); },
+      () => { if (AUX.ctesSig.get(mes) !== sig) return; (AUX.ctesErro || (AUX.ctesErro = new Set())).add(mes); scheduleRender(); setTimeout(() => lerMes(mes, sig, (tent || 0) + 1), Math.min(60000, 4000 * ((tent || 0) + 1))); });
+    for (const [mes, meta] of m) {
+      const sig = [meta.importadoEm || '', meta.n || 0, meta.partes || 0, meta.valor || 0, meta.atualizadoEm || '', (meta.cancel || []).length].join('|');
+      if (AUX.ctesSig.get(mes) === sig) continue; AUX.ctesSig.set(mes, sig); AUX.ctesWatched.add(mes);
+      lerMes(mes, sig, 0);
     }
     CC.key = ''; scheduleRender();
   }, () => { AUX.ctesLoaded = true; scheduleRender(); });
@@ -3965,7 +4051,7 @@ function subscribeConc() {
   db.collection('contestHist').onSnapshot(snap => { AUX.ctHist = snap.docs.filter(d => d.exists).map(d => Object.assign({ _id: d.id }, d.data())); if (modulo === 'contest') scheduleRender(); }, () => {});
   db.collection('contestLotes').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); }); AUX.ctLotes = m; if (modulo === 'contest') scheduleRender(); }, () => {});
   db.collection('contestObs').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) { const x = d.data(); m.set(x.transp || d.id, x); } }); AUX.ctObs = m; if (modulo === 'contest') scheduleRender(); }, () => {});
-  db.collection('contestacoes').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) { const x = d.data(); m.set(x.chave || d.id, x); } }); AUX.ctst = m; AUX.ctstKey = [...m.values()].map(x => (x.status || '') + (x.valorRec || '') + (x.atualizadoEm || '')).sort().join(); scheduleRender(); }, () => { AUX.ctst = new Map(); });
+  db.collection('contestacoes').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) { const x = d.data(); m.set(x.chave || d.id, x); } }); AUX.ctstRaw = m; aplicarCtst(); if (false) AUX.ctstKey = [...m.values()].map(x => (x.status || '') + (x.valorRec || '') + (x.atualizadoEm || '')).sort().join(); scheduleRender(); }, () => { AUX.ctst = new Map(); });
   db.collection('kondadoImport').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); }); AUX.kddImp = m; AUX.kddKey = [...m.keys()].sort().join(); VG.key = ''; CC.key = ''; scheduleRender(); }, () => { AUX.kddImp = new Map(); });
   db.collection('kondadoRuns').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); }); AUX.kddRuns = m; if (modulo === 'conc') { const e = $('#ccKddSt'); if (e) e.outerHTML = kddStatus(); } }, () => { AUX.kddRuns = new Map(); });
   db.collection('notionTrat').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); }); AUX.notionTrat = m; if (modulo === 'entregas') scheduleRender(); }, () => { AUX.notionTrat = new Map(); });
@@ -3995,7 +4081,7 @@ function subscribeConc() {
       const it = new Map(); for (const a of L) for (const x of (a.itens || [])) it.set(x[0], x); for (const x of (p.itens || [])) it.set(x[0], x);
       m.set(t, Object.assign({}, p, { itens: [...it.values()], n: it.size, nPrincipal: (p.itens || []).length, arquivos: p.arquivos, mesesArquivo: L.map(a => a.arquivo).sort() })); }
     AUX.portal = m; AUX.portalMain = main; VG.key = ''; scheduleRender(); }, () => { AUX.portal = new Map(); AUX.portalMain = new Map(); });
-  db.doc('entregasIp/meta').onSnapshot(s => { AUX.ipEntMeta = s.exists ? s.data() : null; VG.key = ''; scheduleRender(); }, () => {}); watchParts('reembolsoAmazon', 'amz'); watchParts('nfEntrada', 'nfE'); watchParts('nfse', 'nfse'); watchParts('regrasAmazon', 'amzRegras'); watchParts('produtosCat', 'prodCat'); watchParts('tinySituacao', 'tinySit'); watchParts('difalGuias', 'difalG'); db.collection('prazoAdicional').onSnapshot(snap => { const all = []; let meta = {}; let hist = []; snap.docs.forEach(d => { if (d.exists) { const x = d.data(); if (d.id === 'historico') { hist = x.versoes || []; return; } all.push(...(x.itens || [])); if (x.criticosRJ) meta = x; } }); AUX.pzHist = hist; AUX.pzAdic = all; AUX.pzAdicMeta = meta; scheduleRender(); }, () => { AUX.pzAdic = []; }); db.collection('prazoAdicionalPdf').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); }); AUX.pzPdf = m; scheduleRender(); }, () => {}); db.doc('tarefas/prazoPdf').onSnapshot(s => { AUX.pzPdfCfg = s.exists ? s.data() : null; }, () => {});
+  db.doc('entregasIp/meta').onSnapshot(s => { AUX.ipEntMeta = s.exists ? s.data() : null; VG.key = ''; scheduleRender(); }, () => {}); watchParts('reembolsoAmazon', 'amz'); watchParts('shopeeFrete', 'shpF'); db.collection('amzTabela').onSnapshot(snap => { const a = []; snap.docs.forEach(d => { if (d.exists) a.push(Object.assign({ _id: d.id }, d.data())); }); AUX.amzTab = a; scheduleRender(); }, () => { AUX.amzTab = []; }); db.doc('tarefas/amzTabela').onSnapshot(s => { AUX.amzTabCfg = s.exists ? { triggerId: s.data().triggerId } : null; scheduleRender(); }, () => {}); db.collection('amzTabRuns').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); }); AUX.amzTabRuns = m; scheduleRender(); }, () => { AUX.amzTabRuns = new Map(); }); watchParts('nfEntrada', 'nfE'); watchParts('nfse', 'nfse'); watchParts('regrasAmazon', 'amzRegras'); watchParts('produtosCat', 'prodCat'); watchParts('tinySituacao', 'tinySit'); watchParts('difalGuias', 'difalG'); db.collection('prazoAdicional').onSnapshot(snap => { const all = []; let meta = {}; let hist = []; snap.docs.forEach(d => { if (d.exists) { const x = d.data(); if (d.id === 'historico') { hist = x.versoes || []; return; } all.push(...(x.itens || [])); if (x.criticosRJ) meta = x; } }); AUX.pzHist = hist; AUX.pzAdic = all; AUX.pzAdicMeta = meta; scheduleRender(); }, () => { AUX.pzAdic = []; }); db.collection('prazoAdicionalPdf').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); }); AUX.pzPdf = m; scheduleRender(); }, () => {}); db.doc('tarefas/prazoPdf').onSnapshot(s => { AUX.pzPdfCfg = s.exists ? s.data() : null; }, () => {});
   db.collection('marcadorNF').onSnapshot(snap => { const M = { troca: new Set(), dev: new Set(), origem: new Map(), lidoEm: '' }; snap.docs.forEach(d => { if (!d.exists) return; const x = d.data(); (x.troca || []).forEach(n => M.troca.add(Number(n))); (x.devolvido || []).forEach(n => M.dev.add(Number(n))); Object.entries(x.origem || {}).forEach(([n, p]) => M.origem.set(Number(n), String(p))); if ((x.lidoEm || '') > M.lidoEm) M.lidoEm = x.lidoEm; }); AUX.mkNF = M; AUX.mkKey = M.troca.size + '|' + M.dev.size + '|' + M.lidoEm; VG.key = ''; CC.key = ''; scheduleRender(); }, () => { AUX.mkNF = null; });
   db.collection('marcadorMkt').onSnapshot(snap => { const s2 = new Set(); snap.docs.forEach(d => { if (d.exists) (d.data().pedidos || []).forEach(p => s2.add(String(p).trim().toUpperCase())); }); AUX.mktColeta = s2; CC.key = ''; scheduleRender(); }, () => { AUX.mktColeta = new Set(); });
   db.collection('faturas').onSnapshot(snap => { const m = new Map(); snap.docs.forEach(d => { if (d.exists) m.set(d.id, Object.assign({ _id: d.id }, d.data())); }); AUX.faturas = m; CC.key = ''; VG.key = ''; scheduleRender(); }, () => { AUX.faturas = new Map(); }); watchParts('amzLiquidacao', 'amzLiq');
@@ -4079,7 +4165,26 @@ const m3Unid = i => { const n = String(i.dims || '').replace(/cm/i, '').split(/x
 const kitUmVolume = r => (Number(r.volumes) || 1) === 1 && new Set((r.itens || []).map(i => i.sku)).size > 1;
 const m3Pedido = r => kitUmVolume(r) ? Math.max(0, ...(r.itens || []).map(m3Unid).filter(v => v != null)) : m3DosItens(r.itens || []);
 const semMedidasPedido = r => { const it = r.itens || []; if (!it.length) return !r.devolucao; return kitUmVolume(r) ? !it.some(i => m3Unid(i) != null) : it.some(i => m3Unid(i) == null); };
-const reembolsoShopee = (r) => { const c = (AUX.cfg && AUX.cfg.shopee) || { valor: 30, desde: '2000-01-01' }; return r.canal === 'Shopee' && r.dtEnvio && r.dtEnvio >= (c.desde || '2000-01-01') ? Number(c.valor) || 0 : 0; };
+/* Frete Shopee pelo relatório de pedidos da Shopee (Order.all…xlsx; 16/12/2026, Rafaele). Item: [pedido, data de criação, frete no checkout
+   (Valor estimado do frete), pago pelo comprador, desconto de frete da Shopee (reembolso à Sanbox), parte da loja (Total de frete pago pela loja)].
+   Cupom de frete: a Shopee reembolsa o desconto e a Sanbox paga a parte da loja (em geral R$ 10). Sem cupom: sem reembolso.
+   Pedido Shopee fora do relatório: estimativa = média do desconto por pedido nos últimos 60 dias do relatório. Sem relatório: valor fixo do cadastro. */
+function shpMapa() {
+  const L = AUX.shpF || []; if (shpMapa._src === L) return shpMapa._m;
+  const m = new Map(L.map(x => [String(x[0]).trim().toUpperCase(), x]));
+  const ult = L.map(x => x[1] || '').filter(Boolean).sort().pop() || ''; const lim = ult ? addDays(ult, -59) : '';
+  const rec = L.filter(x => x[1] && x[1] >= lim && !x[6]); // só não cancelados
+  m.media = rec.length ? Math.round(100 * rec.reduce((a, x) => a + (Number(x[4]) || 0), 0) / rec.length) / 100 : null;
+  m.ult = ult; shpMapa._src = L; shpMapa._m = m; return m;
+}
+// NF que conta no frete do pedido Shopee: fora NF cancelada/substituída; se alguma NF válida do pedido foi enviada, só as enviadas (16/12/2026)
+const shpNfValida = r => !(Number(r.sitNF) === 3 || r.substNF || r.cancManual || (r.situacao === 'Cancelado' && !r.dtEnvio));
+function shpFretePorPedido(rows) { const g = new Map(); for (const r of rows) if (r.canal === 'Shopee' && r.pedido && shpNfValida(r)) { const k = String(r.pedido).trim().toUpperCase(); (g.get(k) || g.set(k, []).get(k)).push(r); }
+  const m = new Map(); for (const [k, rs] of g) { const env = rs.filter(r => r.dtEnvio); const use = env.length ? env : rs; m.set(k, { frete: use.reduce((a, r) => a + (Number(r.frete) || 0), 0), nfs: use.length, set: new Set(use) }); } return m; }
+function shpFrete(r) { if (r.canal !== 'Shopee') return null; const m = shpMapa(); const x = m.get(String(r.pedido || '').trim().toUpperCase());
+  if (x) { const pago = Number(x[3]) || 0, reemb = Number(x[4]) || 0; return { reemb, cot: Number(x[2]) || 0, pago, loja: x[6] || x[7] ? 0 : Number(x[5]) || 0, canc: !!x[6], devol: !!x[7], est: false }; } // canc: cancelado na Shopee
+  return null; }
+const reembolsoShopee = (r) => { const f = shpFrete(r); if (f) return f.reemb; const m = shpMapa(); if (m.media != null && r.canal === 'Shopee' && r.dtEnvio) return m.media; const c = (AUX.cfg && AUX.cfg.shopee) || { valor: 30, desde: '2000-01-01' }; return r.canal === 'Shopee' && r.dtEnvio && r.dtEnvio >= (c.desde || '2000-01-01') ? Number(c.valor) || 0 : 0; };
 
 const QMEMO = new Map(); // recotações já calculadas (limpa quando tabelas ou taxas mudam)
 // entrega municipal da Brasil Web em Serra/ES: a transportadora emite NFS-e (nota de serviço), não CT-e
@@ -4087,17 +4192,22 @@ const nfseMunicipal = r => { if (!['brasil-web', 'total-express'].includes(r.tra
 const cepValido = v => /^\d{8}$/.test(digits(v)) && !/^0+$/.test(digits(v));
 const RE_DADOS = /CEP de destino ausente|Peso real ausente|Medidas \(cubagem\) ausentes|NF com valor zero/;
 // completa o pedido quando o Tiny/Kondado veio sem dado: correção manual (pedidoAjustes) > CT-e (CEP e peso real)
+/* chave da correção do pedido (pedidoAjustes): o número da NF; linha sem NF (CT-e ligado à mão a pedido fora da base, NF "—") usa a chave do CT-e
+   (22/12/2026: antes gravava com id "—" e nf inválida, e o painel recusava a gravação) */
+const pedAjK = r => /^\d+$/.test(String(r.nf)) ? String(r.nf) : (r._links && r._links[0] && r._links[0].chave ? 'cte-' + r._links[0].chave : '');
 function pedCompleto(r, links) {
-  const aj = AUX.pedAj && AUX.pedAj.get(String(r.nf));
+  const aj = AUX.pedAj && AUX.pedAj.get(pedAjK(r));
   const c = links.find(x => (x.tipo === 0 || x.tipo === 3) && !SANBOX_CEPS.has(digits(x.cep))) || null;
   let o = r; const fix = []; const cp = () => { if (o === r) o = Object.assign({}, r); };
-  if (aj && (aj.cep || aj.peso || aj.medidas)) {
-    cp(); if (aj.cep) o.cep = digits(aj.cep); if (aj.peso) o.peso = Number(aj.peso);
+  if (aj && (aj.cep || aj.peso || aj.medidas || aj.valor)) {
+    cp(); if (aj.cep) o.cep = digits(aj.cep); if (aj.peso) o.peso = Number(aj.peso); if (Number(aj.valor) > 0) o.total = Number(aj.valor);
     if (aj.medidas) o.itens = [{ sku: '(medidas informadas no painel)', qtd: 1, peso: Number(aj.peso) || o.peso || 0, dims: aj.medidas }];
     fix.push('corrigido no painel');
   }
   if (!r.devolucao && !cepValido(o.cep) && c && cepValido(c.cep)) { cp(); o.cep = digits(c.cep); if (!o.cidade) o.cidade = c.munFim || ''; if (!o.uf) o.uf = c.ufFim || ''; fix.push('CEP do CT-e'); }
   if (!(o.peso > 0) && c && Number(c.pesoReal) > 0) { cp(); o.peso = Number(c.pesoReal); fix.push('peso do CT-e'); }
+  // linha sem NF na base (CT-e ligado à mão): sem valor informado, usa o valor da carga do CT-e para a recotação (ad valorem/GRIS)
+  if (r.manual && !(o.total > 0)) { const vc = links.map(x => Number(x.vCarga) || 0).find(v => v > 0); if (vc) { cp(); o.total = vc; fix.push('valor da carga do CT-e'); } }
   if (fix.length) o.dadoCompl = fix;
   // transportadora trocada (carta de correção): o CT-e normal da venda é de outra transportadora do cadastro → vale a do CT-e
   const cn = links.find(x => (x.tipo === 0 || x.tipo === 3) && !SANBOX_CEPS.has(digits(x.cep)));
@@ -4121,8 +4231,20 @@ function difalPorNf(D) {
   for (const n of [...aberto.keys()]) if (pago.has(n)) aberto.delete(n);
   return { pago, aberto };
 }
+// meses de CT-e ainda não carregados por completo (linhas lidas < total da importação): enquanto houver, NF sem CT-e fica "aguardando", não "faltante"
+let CTE_INC = [];
+function ctesIncompletos() {
+  const out = [];
+  for (const [mes, meta] of AUX.ctesMeta) {
+    const pm = AUX.ctesPartes.get(mes); const lidas = pm ? [...pm.values()].reduce((s, p) => s + ((p.rows || []).length), 0) : 0;
+    const n = Number(meta.n) || 0; if (n && lidas < n) out.push({ mes, lidas, n, erro: !!(AUX.ctesErro && AUX.ctesErro.has(mes)) });
+  }
+  return out.sort((a, b) => a.mes.localeCompare(b.mes));
+}
+const ctesIncTxt = () => { const L = ctesIncompletos(); return L.length ? ` <span class="chip warn" title="Enquanto os CT-e destes meses não carregam por completo, NF sem CT-e fica como Aguardando (não como CT-e faltante). Se não sumir em alguns segundos, recarregue a página.">CT-e ${L.map(x => `${x.mes.slice(5)}/${x.mes.slice(0, 4)}: ${INT.format(x.lidas)} de ${INT.format(x.n)}${x.erro ? ' (falhou, tentando de novo)' : ''}`).join(' · ')} carregando</span>` : ''; };
 async function buildConc() {
   const D = vgData();
+  CTE_INC = ctesIncompletos();
   const ctes = allCtes();
   const byChave = new Map(ctes.map(c => [c.chave, c]));
   const reembVisto = new Set(); // reembolso do marketplace conta uma vez por pedido (pedido com duas NFs/envios não duplica)
@@ -4183,6 +4305,9 @@ async function buildConc() {
   const ipPorNf = new Map(), ipPorPed = new Map();
   for (const x of (AUX.ipCot || [])) { if (Array.isArray(x[12]) || (x[12] && typeof x[12] === 'object') || String(x[0]).length === 44) { if (x[1]) (ipPorNf.get(x[1]) || ipPorNf.set(x[1], []).get(x[1])).push(x); } else ipPorPed.set(String(x[0]).trim(), [x[0], x[0], null, x[1], x[2], null, 'P', '', null, '', null, '', {}]); }
   const amzMap = new Map((AUX.amz || []).map(x => [String(x[0]).trim(), x]));
+  // Shopee: frete do pedido no Tiny somado em todas as NFs (pedido com duas NFs não gera divergência falsa); divergência mostrada uma vez por pedido
+  const shpFrPedM = shpFretePorPedido(pedidos); const shpFrPed = new Map([...shpFrPedM].map(([k, o]) => [k, o.frete]));
+  const shpDivVisto = new Set();
   const recPorChave = new Map(); for (const x of (AUX.rec || [])) { const k = digits(x.chave_cte) || ('n' + digits(x.numero_cte) + '|' + digits(x.cnpj_transportadora)); (recPorChave.get(k) || recPorChave.set(k, []).get(k)).push(x); }
   const hoje = D.hoje || todayISO();
   const r_ = regras();
@@ -4273,6 +4398,9 @@ async function buildConc() {
       const ipr = ipLs.find(x => x[0] === c.chave) || null; const motX = c.tipo === 0 && /^(reentrega|devolu|coleta reversa)/.test(norm(c.motivo)) ? ' ' + norm(c.motivo) : ''; const mot = norm(ipr ? ipr[11] : '') + motX;
       let auto, dupL = false, reem = null;
       if (c.tipo === 1) auto = tipoDoMotivo(c.motivo) || 'complemento';
+      // CT-e substituto (desacordo) quando a NF já tem outro CT-e normal válido da mesma transportadora: não é reentrega nem entra na conferência
+      // de cobrado a mais (16/12/2026, Rafaele). Substituto sem outro CT-e normal segue como o CT-e de envio
+      else if (c.tipo === 3 && c.ref && links.some(o => o !== c && o.tipo === 0 && String(o.cnpj || '').slice(0, 8) === String(c.cnpj || '').slice(0, 8))) auto = 'substituto';
       else if (r.devolucao || devCh.has(c.chave) || SANBOX_CEPS.has(digits(c.cep)) || /devolu|revers/.test(mot)) {
         // coleta reversa: o cliente recebeu e devolveu (CT-e cita a NF de entrada de devolução, não cita nota da Sanbox, ou a venda já estava entregue);
         // devolução: volta sem ter sido entregue (cita só a NF de venda e a venda não tem entrega)
@@ -4296,6 +4424,7 @@ async function buildConc() {
       const pctT = tipo === 'reentrega' ? pctR : tipo === 'devolucao' ? pctD : tipo === 'reversa' ? pctRv : 100;
       const recMan = aj && aj.cotManual != null && tipo !== 'complemento' ? Number(aj.cotManual) * frac * pctT / 100 : null; // recotação manual (portal da transportadora)
       if (tipo === 'reentrega' && tentativa < reDesde) { ref = 0; fonte = 'contrato'; }
+      else if (tipo === 'substituto') { ref = valor; fonte = 'substituto'; }
       else if (tipo === 'complemento') { if (aj && aj.valorAut != null) { ref = Number(aj.valorAut) * frac; fonte = 'autorizado'; } }
       else if (tipo === 'tfd') {
         // TFD / permanência: % da NF × dias, com mínimo por CT-e (cadastro da transportadora), e o ICMS da tabela por dentro
@@ -4337,23 +4466,31 @@ async function buildConc() {
     }
     const acimaT = cteLines.reduce((s, l) => s + l.acima, 0);
     const reemb = r.canal === 'Amazon' ? Number((amzMap.get(String(r.pedido).trim()) || [])[1]) || 0 : reembolsoShopee(r);
+    const shpF = shpFrete(r); const shpEst = r.canal === 'Shopee' && !shpF && reemb > 0; const shpK = String(r.pedido || '').trim().toUpperCase(), shpTot = shpFrPed.get(shpK) || 0, frR = Number(r.frete) || 0;
+    // devolução aprovada ou venda cancelada na Shopee: o que o Tiny tem acima do pago volta ao comprador (rateado entre as NFs do pedido)
+    const shpConta = !!(shpFrPedM.get(shpK) && shpFrPedM.get(shpK).set.has(r0) || shpFrPedM.get(shpK) && shpFrPedM.get(shpK).set.has(r));
+    const shpDevol = shpF && shpConta && (shpF.devol || shpF.canc) && shpTot > shpF.pago + 0.05 && frR > 0 ? Math.round((shpTot - shpF.pago) * frR / shpTot * 100) / 100 : 0;
+    const shpDiv = shpF && shpConta && !(shpF.devol || shpF.canc) && Math.abs(shpTot - shpF.pago) > 0.05 && !shpDivVisto.has(shpK) ? (shpDivVisto.add(shpK), Math.round((shpTot - shpF.pago) * 100) / 100) : 0;
     const recs = links.flatMap(c => recPorChave.get(c.chave) || recPorChave.get('n' + digits(c.nCT) + '|' + digits(c.cnpj)) || []);
     // contestações registradas no painel (Frete › Contestações) valem para o CT-e que não está na planilha de recuperados
     const ctsP = links.filter(c => !recPorChave.has(c.chave) && !recPorChave.has('n' + digits(c.nCT) + '|' + digits(c.cnpj))).map(c => AUX.ctst && AUX.ctst.get(c.chave)).filter(Boolean);
     const recuperado = recs.reduce((s, x) => s + (Number(x.valor_recuperado) || 0), 0) + ctsP.filter(d => d.status === 'recuperada' || d.status === 'parcial').reduce((s, d) => s + (Number(d.valorRec) || 0), 0);
     const emContest = recs.filter(x => /aberta|analise/i.test(norm(x.status))).reduce((s, x) => s + (Number(x.valor_contestado) || 0), 0) + ctsP.filter(d => d.status === 'enviada' || d.status === 'aprovada').reduce((s, d) => s + (Number(d.status === 'aprovada' ? d.valorAprov || d.valor : d.valor) || 0), 0);
+    // aprovado e ainda não recuperado (Análises › Frete ao cliente conta como recuperado; 16/12/2026, Rafaele)
+    const aprovRec = recs.filter(x => /aprov/i.test(norm(x.status)) && !(Number(x.valor_recuperado) > 0)).reduce((s, x) => s + (Number(x.valor_aprovado) || Number(x.valor_contestado) || 0), 0)
+      + ctsP.filter(d => d.status === 'aprovada').reduce((s, d) => s + (Number(d.valorAprov || d.valor) || 0), 0);
     const diasEnvio = r.dtEnvio ? dias(r.dtEnvio, hoje) : null;
     // pedido cancelado depois do envio, com CT-e: o frete pago pelo cliente é devolvido (o Tiny não zera o valor_frete)
     // cancelado antes do envio com CT-e emitido também devolve o frete ao cliente
     const canceladoPos = r.marcador === 1 || r.marcador === 2 || (/cancel/i.test(r.situacao || '') && !!r.dtEnvio);
-    const freteReemb = temCte && canceladoPos ? (r.frete || 0) : 0;
+    const freteReemb = temCte && canceladoPos ? (r.frete || 0) : temCte ? shpDevol : 0; // Shopee: devolução/reembolso aprovado devolve o frete ao comprador (16/12/2026)
     let st;
     if (r.marcador === 1) st = temCte ? 'cteIndevido' : r.substNF ? 'substituida' : r.ajusteNF ? 'ajusteNF' : 'semCteEsperado';
     else if (!temCte && r.dtEnvio && /cancel/i.test(r.situacao || '')) st = 'cancSemCte';
     else if (!r.logVend) st = 'marketplace';
     else if (r.devolucao && !r.nfOrigem) st = cteLines.some(l => l.dup) ? 'duplicado' : 'devSemPedido';
     else if (!temCte && nfseMunicipal(r)) st = diasEnvio != null && diasEnvio > 5 ? 'nfseFaltante' : 'aguardandoNfse';
-    else if (!temCte) st = diasEnvio != null && diasEnvio > 5 ? 'faltante' : 'aguardando';
+    else if (!temCte) st = diasEnvio != null && diasEnvio > 5 && !CTE_INC.length ? 'faltante' : 'aguardando';
     else if (r.duasTransp && !decDT) st = 'duasTransp';
     else if (cteLines.some(l => l.dup)) st = 'duplicado';
     else if (acimaT > 0) st = 'acima';
@@ -4367,12 +4504,12 @@ async function buildConc() {
     const custoTfd = cteLines.filter(l => l.tipo === 'tfd').reduce((s, l) => s + l.valor, 0);
     // NF cancelada antes do envio e sem CT-e: fora dos indicadores (sem frete do cliente, reembolso ou cotação)
     // tratativa registrada em Frete › Contestações: a situação acompanha a decisão dos CT-e divergentes
-    const acPor = { aberto: 0, aEnviar: 0, contest: 0, rec: 0, neg: 0, aceito: 0 }; let ctInfo = null;
+    const acPor = { aberto: 0, aEnviar: 0, contest: 0, aprov: 0, rec: 0, neg: 0, aceito: 0 }; let ctInfo = null;
     const divL = cteLines.filter(l => l.acima > 0 || cubLinha({ cubDiv, q }, l));
     if (divL.length) {
       const ds = divL.map(l => (AUX.ctst && AUX.ctst.get(l.c.chave)) || null);
       const sts = ds.map(d => (d && CT_ST[d.status] ? d.status : 'triar'));
-      sts.forEach((k, i) => { acPor[k === 'triar' ? 'aberto' : k === 'contestar' ? 'aEnviar' : k === 'enviada' || k === 'aprovada' ? 'contest' : k === 'recuperada' || k === 'parcial' ? 'rec' : k === 'negada' ? 'neg' : 'aceito'] += divL[i].acima; });
+      sts.forEach((k, i) => { acPor[k === 'triar' ? 'aberto' : k === 'contestar' ? 'aEnviar' : k === 'enviada' ? 'contest' : k === 'aprovada' ? 'aprov' : k === 'recuperada' || k === 'parcial' ? 'rec' : k === 'negada' ? 'neg' : 'aceito'] += divL[i].acima; });
       ctInfo = { rec: ds.reduce((a, d) => a + (d && (d.status === 'recuperada' || d.status === 'parcial') ? Number(d.valorRec) || 0 : 0), 0), mot: (ds.find(d => d && (d.motivo || d.obs)) || {}).motivo || (ds.find(d => d && d.obs) || {}).obs || '' };
       if ((st === 'acima' || st === 'cubagem') && !sts.includes('triar')) st = sts.some(k => k === 'contestar' || k === 'enviada' || k === 'aprovada') ? 'emContest' : sts.includes('negada') ? 'negada' : sts.includes('parcial') ? 'recParcial' : sts.includes('recuperada') ? 'recuperado' : 'aceito';
     }
@@ -4386,7 +4523,7 @@ async function buildConc() {
     const rr = soCusto ? Object.assign({}, r, { frete: 0, total: 0, freteOrig: r.frete, totalOrig: r.total }) : r;
     const kRe = String(r.pedido || '').trim(); const reembX = semEfeito || soCusto || r.troca || (kRe && reembVisto.has(kRe)) ? 0 : reemb; if (reembX && kRe) reembVisto.add(kRe); const freteReembX = soCusto ? 0 : freteReemb;
     const dfo = semEfeito || soCusto ? null : DIF.pago.get(Number(r.nf)); const difalX = dfo ? Math.round(dfo.v * 100) / 100 : 0; const difalAb = semEfeito || soCusto ? null : DIF.aberto.get(Number(r.nf));
-    out.push({ difal: difalX, difalGuias: dfo ? dfo.guias : null, difalData: dfo ? dfo.data : '', difalAberto: difalAb ? Math.round(difalAb.v * 100) / 100 : 0, acPor, ctInfo, dataRef: dataRefX, mesRef: dataRefX.slice(0, 7), r: rr, links: lista, vCte: temCte ? vCte : null, recot: semEfeito ? null : recot, recErro: semEfeito ? (st === 'substituida' ? 'Substituída pela NF ' + r.substNF : st === 'ajusteNF' ? 'NF de ajuste' : st === 'cancSemCte' ? 'Cancelado sem CT-e' : 'Cancelada antes do envio') : recErro, q, qp: qpPed || null, dif, cubDiv, pesoFx, pesoCteP: pesoCte, multi, dup, cotIp: semEfeito ? null : cotIp, ipRow: ip, reemb: reembX, recuperado, emContest, st, freteReemb: freteReembX, cteLines, acima: acimaT, semEfeito, soCusto,
+    out.push({ shpDevol, shpCanc: !!(shpF && shpF.canc), shpCot: shpF ? shpF.cot : null, shpLoja: shpF ? shpF.loja : 0, shpEst, shpDiv, aprovRec: Math.round(aprovRec * 100) / 100, difal: difalX, difalGuias: dfo ? dfo.guias : null, difalData: dfo ? dfo.data : '', difalAberto: difalAb ? Math.round(difalAb.v * 100) / 100 : 0, acPor, ctInfo, dataRef: dataRefX, mesRef: dataRefX.slice(0, 7), r: rr, links: lista, vCte: temCte ? vCte : null, recot: semEfeito ? null : recot, recErro: semEfeito ? (st === 'substituida' ? 'Substituída pela NF ' + r.substNF : st === 'ajusteNF' ? 'NF de ajuste' : st === 'cancSemCte' ? 'Cancelado sem CT-e' : 'Cancelada antes do envio') : recErro, q, qp: qpPed || null, dif, cubDiv, pesoFx, pesoCteP: pesoCte, multi, dup, cotIp: semEfeito ? null : cotIp, ipRow: ip, reemb: reembX, recuperado, emContest, st, freteReemb: freteReembX, cteLines, acima: acimaT, semEfeito, soCusto,
       lucro: semEfeito ? 0 : (rr.frete || 0) - (temCte ? vCte : 0) + reembX + recuperado - freteReembX - difalX, cteNum: normais.map(c => c.nCT).join(', '), cteData, carrierCte: normais[0] ? carrierByCnpj(normais[0].cnpj) : null, duasT: r.duasTransp || null, decDT, custoDupExp, custoTfd, tomaFora: links.filter(c => c.toma && !tomaSanbox(c.toma)).map(c => c.chave) });
   }
   // CT-e de compra: todas as NF-e citadas são de outro emitente (fornecedor) — saem dos órfãos e vão para a aba Compras
@@ -4411,7 +4548,7 @@ const limparPedido = p => { const t = String(p || '').trim(); const m = t.match(
 const canalDoPedido = p => { p = String(p || '').trim(); return /^2000\d{12}$/.test(p) ? 'Mercado Livre' : /^LU-/.test(p) ? 'Magalu' : /^\d{3}-\d{7}-\d{7}$/.test(p) ? 'Amazon' : /^\d{6}[A-Z0-9]{8}$/.test(p) ? 'Shopee' : /^\d{11}$/.test(p) ? 'Casas Bahia' : /^\d{3,5}$/.test(p) ? 'Loja Sanbox' : ''; };
 const SANBOX_CEPS = new Set(['29173795', '29168080']); // CEPs da Sanbox: CT-e com destino aqui é devolução/reversa
 const DT_DEC = { indevido: 'cobrança indevida', redespacho: 'redespacho/subcontratação', duplicidade: 'envio em duplicidade (expedição)', outro: 'outro (registrado)' };
-const TIPO_LINHA = { normal: 'Normal', devolucao: 'Devolução', reversa: 'Coleta reversa', reentrega: 'Reentrega', tfd: 'TFD / permanência', complemento: 'Complemento' };
+const TIPO_LINHA = { normal: 'Normal', devolucao: 'Devolução', reversa: 'Coleta reversa', reentrega: 'Reentrega', tfd: 'TFD / permanência', complemento: 'Complemento', substituto: 'Substituto (desacordo)' };
 // percentual do frete original esperado por tipo de CT-e (cadastro da transportadora)
 const pctTipo = (transp, tipo) => { const t = S.trans.get(transp) || {}; return tipo === 'reentrega' ? (t.pctReentrega ?? 50) : tipo === 'devolucao' ? (t.pctDevolucao ?? 100) : tipo === 'reversa' ? (t.pctReversa ?? t.pctDevolucao ?? 100) : 100; };
 const CC_ST = {
@@ -4664,7 +4801,7 @@ function renderCC() {
   el.innerHTML = `
   <div class="vg-head">
     <div class="ph"><h2>Conciliação · ${esc(periodoTxtCC)} · <span class="muted" style="font-weight:400">${DT_POR[DT.base]}</span></h2>${info('Cada pedido com o CT-e da transportadora, o frete esperado (cotação da Intelipost; sem cotação, a recotação pela tabela vigente na emissão do CT-e) e o frete pago pelo cliente. Cobrado a mais = CT-e − frete esperado, acima da tolerância. Só pedidos com logística do vendedor. Clique numa linha para ver o detalhe do pedido.')}</div>
-    <div class="ph-r"><span class="src-mini">Kondado ${esc((() => { const d = vgData(); return d.lidoEm ? new Date(d.lidoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'; })())} · CT-e ${esc(metaCte && metaCte.importadoEm ? new Date(metaCte.importadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'nenhuma importação')}</span><button class="ed-only" id="ccKdd" title="Buscar no Kondado os pedidos/NFs de um período e atualizar o painel">Atualizar pedidos</button><button class="primary" id="ccImport">Importar dados</button></div>${kddStatus()}
+    <div class="ph-r"><span class="src-mini">Kondado ${esc((() => { const d = vgData(); return d.lidoEm ? new Date(d.lidoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'; })())} · CT-e ${esc(metaCte && metaCte.importadoEm ? new Date(metaCte.importadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'nenhuma importação')}${ctesIncTxt()}</span><button class="ed-only" id="ccKdd" title="Buscar no Kondado os pedidos/NFs de um período e atualizar o painel">Atualizar pedidos</button><button class="primary" id="ccImport">Importar dados</button></div>${kddStatus()}
   </div>
   <div class="stick">
   <section class="fbox${FOPEN.cc ? ' aberto' : ''}" aria-label="Filtros da conciliação">
@@ -4719,7 +4856,7 @@ function ccCardMap(rows, ctx = {}) {
   const acima = soma(lv, x => x.acima), nAcima = lv.filter(x => x.acima > 0).length, aRec = soma(lv.filter(x => x.acima > 0 && !x.recuperado && !x.emContest), x => x.acima);
   const cliente = soma(lv, x => x.r.frete), reemb = soma(lv, x => x.reemb), recup = soma(lv, x => x.recuperado), emCont = soma(lv, x => x.emContest), fReemb = soma(lv, x => x.freteReemb), lucro = soma(lv, x => x.lucro);
   const pct = (a, b) => pctFmt(b ? 100 * a / b : null);
-  CCARD = { origem: ctx.origem || 'Conciliação', per: ctx.per || '', dv: ctx.dv || { cliente, custo, reemb, recup, fReemb, lucro, temCte, difal: soma(lv, x => x.difal) }, custoTipos: { porTipo, custo, troca: [lv.filter(x => x.r.troca).length, soma(lv.filter(x => x.r.troca), x => x.vCte)], dev: [lv.filter(x => x.r.devolvido).length, soma(lv.filter(x => x.r.devolvido), x => x.vCte)] }, acimaComp: null };
+  CCARD = { origem: ctx.origem || 'Conciliação', per: ctx.per || '', dv: ctx.dv || { cliente, custo, reemb, reShp: soma(lv.filter(x => x.r.canal === 'Shopee'), x => x.reemb), recup, fReemb, lucro, temCte, difal: soma(lv, x => x.difal) }, custoTipos: { porTipo, custo, troca: [lv.filter(x => x.r.troca).length, soma(lv.filter(x => x.r.troca), x => x.vCte)], dev: [lv.filter(x => x.r.devolvido).length, soma(lv.filter(x => x.r.devolvido), x => x.vCte)] }, acimaComp: null };
   const nReemb = lv.filter(x => x.freteReemb > 0).length;
   const temRec = (AUX.rec || []).length > 0 || (AUX.ctst && AUX.ctst.size > 0);
   const C = {};
@@ -4728,8 +4865,8 @@ function ccCardMap(rows, ctx = {}) {
   C.recebido = kpiCard({ lbl: 'Frete recebido', val: BRL0.format(cliente + reemb), sub: `pago pelo cliente ${BRL0.format(cliente)} · reembolso marketplace ${BRL0.format(reemb)}`, inf: 'Frete pago pelo cliente (Tiny) + reembolso dos marketplaces (Shopee por pedido; Amazon pela planilha do Seller Central).' });
   C.lucro = kpiCard({ lbl: 'Lucro do frete', val: BRL0.format(lucro), sub: temCte ? `${pct(lucro, custo)} sobre o custo CT-e · <span class="lnk">ver composição</span>` : 'sem CT-e o custo ainda não é descontado', cls: (temCte ? (lucro < 0 ? 'bad' : 'ok') : '') + ' clk', pend: pendCte, attrs: ' id="ccLucro" role="button" tabindex="0" title="Ver a composição do lucro"', inf: 'Frete pago pelo cliente − custo CT-e + reembolso marketplace + valor recuperado − frete devolvido ao cliente. Clique no card para ver a composição.' });
   C.esperado = kpiCard({ lbl: 'Frete esperado (recotação)', val: BRL0.format(esp), sub: '', pend: pendCte, inf: 'Soma das recotações dos CT-e: recotação manual (portal), quando informada, ou recotação pela tabela contratada. Reentrega e devolução entram pelo percentual (50% e 100%); complemento pelo valor autorizado.' });
-  (() => { const K = [['aberto', 'Em aberto (a triar)'], ['aEnviar', 'A enviar'], ['contest', 'Em contestação'], ['rec', 'Recuperado (total ou parcial)'], ['neg', 'Negado'], ['aceito', 'Aceito']]; CCARD.acimaComp = { acima, custo, nAcima, linhas: K.map(([k, l]) => [l, soma(lv, x => (x.acPor || {})[k]), lv.filter(x => ((x.acPor || {})[k] || 0) > 0.009).length]) }; return ''; })();
-  C.acima = kpiCard({ lbl: 'Cobrado a mais', val: BRL0.format(acima), sub: `${INT.format(nAcima)} pedidos · ${pct(acima, custo)} do custo · <span class="lnk">ver composição</span>`, cls: (acima > 0 ? 'bad ' : '') + 'clk', pend: pendCte, attrs: ' id="ccAcima" role="button" tabindex="0" title="Ver a composição do cobrado a mais"', inf: 'Soma de CT-e − recotação, onde o CT-e passou da recotação mais a tolerância da transportadora (valor bruto). Clique no card para ver a divisão pela tratativa em Frete › Contestações (em aberto, a enviar, em contestação, recuperado, negado e aceito). O valor efetivamente devolvido está no card Valor recuperado.' });
+  (() => { const K = [['aberto', 'Em aberto (a triar)'], ['aEnviar', 'A enviar'], ['contest', 'Em contestação'], ['aprov', 'Aprovado (a abater em fatura)'], ['rec', 'Recuperado (total ou parcial)'], ['neg', 'Negado'], ['aceito', 'Aceito']]; CCARD.acimaComp = { acima, custo, nAcima, linhas: K.map(([k, l]) => [l, soma(lv, x => (x.acPor || {})[k]), lv.filter(x => ((x.acPor || {})[k] || 0) > 0.009).length]) }; return ''; })();
+  C.acima = kpiCard({ lbl: 'Cobrado a mais', val: BRL0.format(acima), sub: `${INT.format(nAcima)} pedidos · ${pct(acima, custo)} do custo · <span class="lnk">ver composição</span>`, cls: (acima > 0 ? 'bad ' : '') + 'clk', pend: pendCte, attrs: ' id="ccAcima" role="button" tabindex="0" title="Ver a composição do cobrado a mais"', inf: 'Soma de CT-e − recotação, onde o CT-e passou da recotação mais a tolerância da transportadora (valor bruto). Clique no card para ver a divisão pela tratativa em Frete › Contestações (em aberto, a enviar, em contestação, aprovado, recuperado, negado e aceito). O valor efetivamente devolvido está no card Valor recuperado.' });
   C.fReemb = kpiCard({ lbl: 'Frete reembolsado ao cliente', val: BRL0.format(fReemb), sub: `${INT.format(nReemb)} pedidos cancelados com CT-e · ${pct(fReemb, cliente)} do frete pago pelo cliente`, cls: fReemb > 0 ? 'warn' : '', inf: 'Frete devolvido ao cliente em pedidos cancelados que tiveram CT-e (antes ou depois do envio). O Tiny não zera o frete do pedido cancelado, então o valor sai do frete recebido.' });
   C.recup = kpiCard({ lbl: 'Valor recuperado', val: BRL0.format(recup), sub: `${pct(recup, acima)} do cobrado a mais · em contestação ${BRL0.format(emCont)}`, cls: recup > 0 ? 'ok' : '', pend: temRec ? null : 'aguardando planilha', inf: 'Valor recuperado ligado ao CT-e e ao pedido (competência): planilha de recuperados importada e respostas registradas em Frete › Contestações. "Em contestação" = enviado à transportadora e ainda sem resposta.' });
   return C;
@@ -5541,14 +5678,14 @@ function openCCRow(i) {
       const outra = r.pedido && !r.troca ? (CC.rows || []).filter(y => y !== x && !y.r.troca && y.r.pedido === r.pedido && String(y.r.nf) !== String(r.nf)) : [];
       const dica = outra.length ? `<div class="callout">Este pedido também tem a NF ${outra.map(y => `${esc(String(y.r.nf))} (${esc(trNome(y.r.transp))}${(y.cteLines || []).length ? ', com CT-e' : ', sem CT-e'})`).join(', ')}. Se uma delas foi reenvio, marque a NF sem CT-e como "Substituída por outra NF" para o pedido não contar duas vezes.</div>` : '';
       return trTxt + dvTxt + (/^\d+$/.test(String(r.nf)) ? dica + `<div class="ed-only" style="display:flex;gap:8px;align-items:end;margin:6px 0;flex-wrap:wrap"><label class="field"><span class="small muted">Situação da NF</span><select id="nfSitTipo"><option value="ajuste">Ajuste (como cancelada antes do envio)</option><option value="semCotacao">Sem cotação possível (custo conta)</option><option value="cancelado">Cancelado (o Tiny/Kondado ainda não mostra)</option><option value="substituida">Substituída por outra NF (reenvio)</option><option value="troca"${r.troca ? ' selected' : ''}>Troca / reenvio de outro pedido</option></select></label><label class="field"><span class="small muted">Pedido de origem (troca)</span><input type="text" id="nfSitOrig" maxlength="40" value="${esc(r.pedOrig || '')}" placeholder="nº do pedido"></label><label class="field"><span class="small muted">NF nova (reenvio)</span><input type="text" id="nfSitNova" inputmode="numeric" maxlength="9" value="${esc(String(((CC.rows || []).find(y => y !== x && y.r.pedido && y.r.pedido === r.pedido && (y.cteLines || []).length) || { r: { nf: '' } }).r.nf || ''))}" placeholder="nº da NF"></label><label class="field grow"><span class="small muted">Motivo (obrigatório)</span><input type="text" id="nfSitMotivo" maxlength="160" placeholder="ex.: produto sem cadastro enviado fora da venda"></label><button type="button" data-nfsit-set="${r.nf}">Aplicar</button></div>` : ''); })()}
-    ${(() => { const pa = (AUX.pedAj && AUX.pedAj.get(String(r.nf))) || {}; const temCorr = !!(pa.cep || pa.peso || pa.medidas);
+    ${(() => { const paK = pedAjK(r); const pa = (AUX.pedAj && AUX.pedAj.get(paK)) || {}; const temCorr = !!(pa.cep || pa.peso || pa.medidas || pa.valor);
       if (!temCorr && !r.dadoCompl && x.st !== 'dadosInc') return '';
       return `<div class="callout${x.st === 'dadosInc' ? ' warn' : ''}">${x.st === 'dadosInc' ? `<b>Dados do pedido incompletos:</b> ${esc(x.recErro)}. ` : ''}${r.dadoCompl ? `Dados completados: ${esc(r.dadoCompl.join(', '))} (CEP ${fmtCEP(r.cep)}, peso ${fmtNum(r.peso)} kg). ` : ''}${temCorr && pa.motivo ? `Motivo da correção: ${esc(pa.motivo)}.` : ''}
-        <div class="ed-only" style="display:flex;gap:8px;align-items:end;margin-top:8px;flex-wrap:wrap"><label class="field"><span class="small muted">CEP</span><input type="text" id="paCep" inputmode="numeric" maxlength="9" value="${esc(pa.cep ? fmtCEP(pa.cep) : '')}" placeholder="${cepValido(r.cep) ? fmtCEP(r.cep) : '00000-000'}"></label><label class="field"><span class="small muted">Peso (kg)</span><input type="text" id="paPeso" inputmode="decimal" value="${pa.peso != null ? esc(String(pa.peso).replace('.', ',')) : ''}" placeholder="${r.peso ? fmtNum(r.peso) : ''}"></label><label class="field"><span class="small muted">Medidas da carga (A x L x C cm)</span><input type="text" id="paMed" value="${esc(pa.medidas || '')}" placeholder="ex.: 90x60x65"></label><label class="field grow"><span class="small muted">Motivo (obrigatório)</span><input type="text" id="paMot" maxlength="160" value="${esc(pa.motivo || '')}"></label><button type="button" data-pa-save="${r.nf}">Salvar correção</button>${temCorr ? `<button type="button" class="link" data-pa-rm="${r.nf}">remover</button>` : ''}</div></div>`; })()}${rast}${x.soCusto ? `<div class="callout warn">${r.devolucao ? (r.nfOrigem ? `NF de entrada de devolução ${r.nf}, da NF de venda ${esc(r.nfOrigem)} (venda anterior ao período): só o custo do CT-e de devolução entra aqui.` : 'NF de entrada de devolução sem pedido de origem identificado: o CT-e entra como custo de devolução.') : `Envio anterior ao período: só o custo do CT-e entra aqui. Frete do cliente desta venda (${fmtBRL(r.freteOrig)}) pertence ao mês do envio.`}</div>` : ''}
+        <div class="ed-only" style="display:flex;gap:8px;align-items:end;margin-top:8px;flex-wrap:wrap"><label class="field"><span class="small muted">CEP</span><input type="text" id="paCep" inputmode="numeric" maxlength="9" value="${esc(pa.cep ? fmtCEP(pa.cep) : '')}" placeholder="${cepValido(r.cep) ? fmtCEP(r.cep) : '00000-000'}"></label><label class="field"><span class="small muted">Peso (kg)</span><input type="text" id="paPeso" inputmode="decimal" value="${pa.peso != null ? esc(String(pa.peso).replace('.', ',')) : ''}" placeholder="${r.peso ? fmtNum(r.peso) : ''}"></label><label class="field"><span class="small muted">Medidas da carga (A x L x C cm)</span><input type="text" id="paMed" value="${esc(pa.medidas || '')}" placeholder="ex.: 90x60x65"></label>${r.manual || !(r.total > 0) ? `<label class="field"><span class="small muted">Valor da NF (R$)</span><input type="text" id="paVal" inputmode="decimal" value="${pa.valor ? esc(String(pa.valor).replace('.', ',')) : ''}" placeholder="${r.total > 0 ? esc(String(r.total).replace('.', ',')) : ''}"></label>` : ''}<label class="field grow"><span class="small muted">Motivo (obrigatório)</span><input type="text" id="paMot" maxlength="160" value="${esc(pa.motivo || '')}"></label>${paK ? `<button type="button" data-pa-save="${esc(paK)}">Salvar correção</button>${temCorr ? `<button type="button" class="link" data-pa-rm="${esc(paK)}">remover</button>` : ''}` : '<span class="small muted">Sem NF nem CT-e para guardar a correção.</span>'}</div></div>`; })()}${rast}${x.soCusto ? `<div class="callout warn">${r.devolucao ? (r.nfOrigem ? `NF de entrada de devolução ${r.nf}, da NF de venda ${esc(r.nfOrigem)} (venda anterior ao período): só o custo do CT-e de devolução entra aqui.` : 'NF de entrada de devolução sem pedido de origem identificado: o CT-e entra como custo de devolução.') : `Envio anterior ao período: só o custo do CT-e entra aqui. Frete do cliente desta venda (${fmtBRL(r.freteOrig)}) pertence ao mês do envio.`}</div>` : ''}
     ${dtEvid(x)}
     <h2 class="dsec">Pedido e cotação</h2>
     <div class="grid-cards">
-      <div class="card"><h3>Valores</h3><dl class="kv"><dt>CT-e</dt><dd>${x.vCte != null ? fmtBRL(x.vCte) : '—'}</dd><dt>Recotação</dt><dd>${x.recot != null ? fmtBRL(x.recot) : esc(x.recErro || '—')}</dd><dt>Cobrado a mais</dt><dd>${fmtBRL(x.acima)}</dd><dt>Cotação Intelipost</dt><dd>${x.cotIp != null ? fmtBRL(x.cotIp) : '—'}</dd><dt>Frete cliente</dt><dd>${fmtBRL(r.frete)}</dd><dt>Reembolso</dt><dd>${fmtBRL(x.reemb)}</dd><dt>Recuperado</dt><dd>${fmtBRL(x.recuperado)}${x.emContest ? ` · em contestação ${fmtBRL(x.emContest)}` : ''}</dd><dt>Frete reembolsado ao cliente</dt><dd>${x.freteReemb ? fmtBRL(x.freteReemb) + ' (cancelado após o envio)' : '—'}</dd><dt>Lucro do frete</dt><dd><b>${fmtBRL(x.lucro)}</b></dd><dt>Valor da NF sem frete</dt><dd>${fmtBRL((r.total || 0) - (r.frete || 0))}</dd></dl></div>
+      <div class="card"><h3>Valores</h3><dl class="kv"><dt>CT-e</dt><dd>${x.vCte != null ? fmtBRL(x.vCte) : '—'}</dd><dt>Recotação</dt><dd>${x.recot != null ? fmtBRL(x.recot) : esc(x.recErro || '—')}</dd><dt>Cobrado a mais</dt><dd>${fmtBRL(x.acima)}</dd><dt>Cotação Intelipost</dt><dd>${x.cotIp != null ? fmtBRL(x.cotIp) : '—'}</dd><dt>Frete cliente</dt><dd>${fmtBRL(r.frete)}</dd><dt>Reembolso</dt><dd>${fmtBRL(x.reemb)}${x.shpEst ? ' <span class="chip warn" title="Pedido ainda fora do relatório da Shopee: média do desconto de frete por pedido nos últimos 60 dias">estimado</span>' : ''}</dd>${x.shpCot != null ? `<dt>Frete no checkout (Shopee)</dt><dd>${fmtBRL(x.shpCot)}${x.shpDevol ? ` · ${x.shpCanc ? 'venda cancelada na Shopee' : 'devolução/reembolso aprovado na Shopee'}: frete de ${fmtBRL(x.shpDevol)} devolvido ao comprador` : x.shpLoja ? ` · cupom: Shopee ${fmtBRL(x.reemb)}, Sanbox ${fmtBRL(x.shpLoja)}` : ' · sem cupom'}${x.shpDiv ? ` · <span class="chip bad" title="Frete do Tiny diferente do pago pelo comprador no relatório da Shopee">Tiny ${x.shpDiv > 0 ? '+' : ''}${fmtBRL(x.shpDiv)}</span>` : ''}</dd>` : ''}<dt>Recuperado</dt><dd>${fmtBRL(x.recuperado)}${x.emContest ? ` · em contestação ${fmtBRL(x.emContest)}` : ''}</dd><dt>Frete reembolsado ao cliente</dt><dd>${x.freteReemb ? fmtBRL(x.freteReemb) + ' (cancelado após o envio)' : '—'}</dd><dt>Lucro do frete</dt><dd><b>${fmtBRL(x.lucro)}</b></dd><dt>Valor da NF sem frete</dt><dd>${fmtBRL((r.total || 0) - (r.frete || 0))}</dd></dl></div>
       <div class="card"><h3>Carga</h3><dl class="kv"><dt>Peso da NF</dt><dd>${fmtNum(r.peso)} kg · ${r.volumes || 1} vol.</dd><dt>Cubagem</dt><dd>${fmtNum(Math.round(m3Pedido(r) * 1e4) / 1e4)} m³${kitUmVolume(r) ? '<div class="small muted">kit em 1 volume: caixa do maior item; os demais itens só somam no peso</div>' : ''}</dd>${q && !q.erro ? `<dt>Peso taxado</dt><dd>${fmtNum(q.pesoTaxado)} kg (fator ${fmtNum(q.fator)})</dd>` : ''}<dt>SKUs</dt><dd>${r.itens.map(i => esc(skuTxt(i))).join('<br>')}</dd></dl></div>
     </div>
 
@@ -6518,6 +6655,7 @@ function cabecalho(rows) { const i = Math.max(0, rows.findIndex(r => r.filter(c 
 const IMPORTS = {
   cte: { titulo: 'Importar CT-e (XML)', ajuda: 'Escolha os arquivos XML ou o ZIP que o fiscal baixou. Também dá para escolher a pasta inteira. Só são guardados os dados do frete: chave, número, emissão, tipo, CNPJ da transportadora, chaves das NF-e, valores, componentes, pesos, cidade/UF e CEP de destino. Nada de nome, CPF ou endereço do destinatário.', accept: '.xml,.zip', pasta: true },
   intelipost: { titulo: 'Importar Pré-fatura da Intelipost', ajuda: 'Na Intelipost: Conciliação de Frete › Geração de Pré-fatura › filtre a data de emissão do CT-e › "Exportar para o Excel" (faça em cada aba). Pode importar vários arquivos de uma vez. Uso as colunas do pedido, "Frete TMS" (cotação) e "Frete Docto" (CT-e).', accept: '.xlsx,.xls,.csv' },
+  shopee: { titulo: 'Importar relatório de pedidos Shopee', ajuda: 'Arquivo Order.all…xlsx da Central do Vendedor (Meus pedidos › Exportar). Guardo só pedido, data, frete no checkout, frete pago pelo comprador, desconto de frete da Shopee e parte paga pela loja, dos pedidos com Logística do vendedor. Nome, CPF, telefone e endereço do comprador são ignorados.', accept: '.xlsx,.xls,.csv' },
   amazon: { titulo: 'Importar reembolso Amazon', ajuda: 'Planilha do Seller Central com order_id e reembolso_amazon (e dia_de_envio). Guardo só o número do pedido, o valor e a data.', accept: '.xlsx,.xls,.csv' },
   entregas: { titulo: 'Atualizar entregas (Intelipost)', ajuda: 'Abra a planilha "Sanbox – Integrações" › Arquivo › Fazer download › Microsoft Excel (.xlsx) e escolha o arquivo aqui. Uso a aba intelipost_pedidos (status, previsão da transportadora, entrega) e, se vier junto, a intelipost_eventos (data do último evento). Liga pela NF; nada de dados do cliente.', accept: '.xlsx,.csv' },
   portal: { titulo: 'Relatório do portal (transportadora)', ajuda: 'Relatório de envios exportado do portal da transportadora (formatos reconhecidos: Total Express, Brasil Web, Rio Express, Trilog, Alfa, Tecmar, Atual e MMA/SSW; CSV, SSWWEB, XLS ou XLSX). A transportadora é identificada pela chave do CT-e ou pelo nome do arquivo; se não der, escolha abaixo. Guardo só NF, emissão, previsão, entrega e status: nome, CPF, endereço e telefone do destinatário são descartados.', accept: '.csv,.sswweb,.txt,.xls,.xlsx', transp: true },
@@ -6829,6 +6967,34 @@ function openImport(tipoIni) {
             ${muda.length || tOk.length ? `<div class="tablebox"><table><thead><tr><th class="r">NF</th><th>Pedido</th><th>Canal</th><th>Situação atual</th><th>Tiny</th><th>Transportadora</th></tr></thead><tbody>${[...new Set([...tOk.map(([x]) => x), ...muda])].slice(0, 12).map(x => { const r = base.get(x[0]); const id = !r.transp && x[3] ? trPorForma(x[3]) : ''; return `<tr><td class="r">${x[0]}</td><td>${esc(r.pedido || '')}</td><td>${esc(r.canal || '')}</td><td>${esc(r.situacao || '—')}</td><td><b>${esc(x[1])}</b></td><td>${id ? `<b>${esc(trNome(id))}</b> <span class="small muted">(era vazia)</span>` : esc(r.transp ? trNome(r.transp) : '—')}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
             <div class="small muted" style="margin-top:6px">Confira e clique em Gravar. Reimportar substitui as mesmas NFs.</div>`;
           pronto = () => gravarItens('tinySituacao', x => String(x[0]), itens, `${itens.length} NFs com situação do Tiny (${muda.length} alteradas, ${tOk.length} com transportadora pela forma de envio; ${files.map(f => f.name).join(', ')})`, 2500);
+        } else if (tipo === 'shopee') {
+          const porPed = new Map(); let lidas = 0, outras = 0, naoPago = 0;
+          for (const rows of todas) {
+            const { i, H } = cabecalho(rows); const col = n => H.indexOf(norm(n));
+            const cP = col('ID do pedido'), cS = col('Status do pedido'), cDv = col('Status da Devolução / Reembolso'), cO = col('Opção de envio'), cD = col('Data de criação do pedido'), cE = col('Valor estimado do frete'), cDs = col('Desconto de Frete'), cPg = col('Taxa de envio pagas pelo comprador'), cL = col('Total de frete pago pela loja');
+            if ([cP, cE, cDs, cPg, cL].some(c => c < 0)) throw new Error('Não achei as colunas ID do pedido, Valor estimado do frete, Desconto de Frete, Taxa de envio pagas pelo comprador e Total de frete pago pela loja.');
+            for (const r of rows.slice(i + 1)) { const ped = String(r[cP] ?? '').trim().toUpperCase(); if (!ped) continue; lidas++;
+              if (cO > -1 && !/vendedor/i.test(String(r[cO] || ''))) { outras++; continue; }
+              if (cS > -1 && /nao pago/.test(norm(r[cS]))) { naoPago++; continue; }
+              const dv = String(r[cD] ?? '').trim(); const data = /^\d{4}-\d{2}-\d{2}/.test(dv) ? dv.slice(0, 10) : xlData(r[cD]);
+              const n2 = v => Math.round((parseNum(v) || 0) * 100) / 100;
+              porPed.set(ped, [ped, data, n2(r[cE]), n2(r[cPg]), n2(r[cDs]), n2(r[cL]), cS > -1 && /cancel/.test(norm(r[cS])) ? 1 : 0, cDv > -1 && /aprovad/.test(norm(r[cDv])) ? 1 : 0]); }
+          }
+          const itens = [...porPed.values()];
+          if (!itens.length) { out.innerHTML = `<div class="callout bad">Nenhum pedido com Logística do vendedor no arquivo (${fmtNum(lidas)} linhas lidas).</div>`; return; }
+          const D = vgData(); const base = shpFretePorPedido(D.rows); // frete somado nas NFs válidas do pedido
+          const noPainel = itens.filter(x => base.has(x[0])); const cup = itens.filter(x => x[4] > 0 && !x[6]);
+          const dif = noPainel.filter(x => Math.abs((Number(base.get(x[0]).frete) || 0) - x[3]) > 0.05); const devol = dif.filter(x => (x[7] || x[6]) && (Number(base.get(x[0]).frete) || 0) > x[3]); const div = dif.filter(x => !devol.includes(x));
+          const ds = itens.map(x => x[1]).filter(Boolean).sort(); const somaK = k => itens.reduce((a, x) => a + x[k], 0);
+          const canc = itens.filter(x => x[6]); const atv = itens.filter(x => !x[6]); const ok = atv.filter(x => Math.abs(x[2] - (x[3] + x[4] + x[5])) <= 0.02).length; const somaA = k => atv.reduce((a, x) => a + x[k], 0);
+          out.innerHTML = `<div class="callout ok"><b>${fmtNum(itens.length)} pedidos Shopee com Logística do vendedor</b> (${fmtNum(canc.length)} cancelados na Shopee) · criados de ${fmtDate(ds[0])} a ${fmtDate(ds[ds.length - 1])} · ${fmtNum(noPainel.length)} estão no painel</div>
+            <ul class="small"><li>Pedidos não cancelados: ${fmtNum(atv.length)} · com cupom de frete: ${fmtNum(cup.length)} (${pctFmt(100 * cup.length / Math.max(1, atv.length))}) · desconto da Shopee (reembolso) ${fmtBRL(somaA(4))} · parte da Sanbox ${fmtBRL(cup.reduce((a, x) => a + x[5], 0))} · média de reembolso por pedido ${fmtBRL(somaA(4) / Math.max(1, atv.length))}</li>
+              <li>Não cancelados: frete no checkout ${fmtBRL(somaA(2))} = pago pelo comprador ${fmtBRL(somaA(3))} + desconto Shopee ${fmtBRL(somaA(4))} + parte da loja ${fmtBRL(somaA(5))} · conta fecha em ${fmtNum(ok)} de ${fmtNum(atv.length)} pedidos</li>
+              <li>Devolução/reembolso aprovado ou venda cancelada na Shopee, com frete no Tiny (frete devolvido ao comprador): ${fmtNum(devol.length)} pedido(s), ${fmtBRL(devol.reduce((a, x) => a + (Number(base.get(x[0]).frete) || 0) - x[3], 0))} (entra como frete reembolsado ao cliente)</li>
+              <li>Frete do Tiny diferente do pago pelo comprador (sem devolução): ${fmtNum(div.length)} pedido(s)${div.length ? ': ' + div.slice(0, 8).map(x => `${esc(x[0])} (Tiny ${fmtBRL(base.get(x[0]).frete)} × Shopee ${fmtBRL(x[3])})`).join(' · ') + (div.length > 8 ? ' · …' : '') : ''}</li>
+              <li>Ignoradas: ${fmtNum(outras)} linha(s) de Shopee Express/retirada e ${fmtNum(naoPago)} não pago(s). Guardo só pedido, data e os 4 valores de frete; nada do comprador.</li></ul>
+            <div class="small muted">Confira e clique em Gravar. Reimportar substitui os mesmos pedidos. O reembolso fixo da Shopee deixa de valer para os pedidos do relatório; os que ainda não estão nele usam a média dos últimos 60 dias como estimativa.</div>`;
+          pronto = () => gravarItens('shopeeFrete', x => String(x[0]), itens, `${itens.length} pedidos Shopee (frete no checkout, pago, desconto Shopee e parte da loja; ${files.map(f => f.name).join(', ')})`, 2500);
         } else if (tipo === 'amazon') {
           const itens = [];
           for (const rows of todas) {
@@ -6991,7 +7157,8 @@ document.addEventListener('click', e => {
     const cidades = [...grp(e => [e.t, e.uf, e.reg, normCid(e.r.cidade || '')].join('|'))].filter(([, es]) => es.length >= 5).map(([k, es]) => { const ceps = es.map(e => digits(e.r.cep).padStart(8, '0')).filter(c => c !== '00000000').sort(); return [...k.split('|'), H(es), ceps[0] || '', ceps[ceps.length - 1] || '']; });
     const ok = await saveDoc('pzAnalise', 'ultima', { de: PZ.ini, ate: PZ.hoje, cobertura: PZ.cob, janelaDias: PZ.dias, envios: ev.length, regioes: JSON.stringify(regioes), cidades: JSON.stringify(cidades) }, ['enviou a análise de prazo adicional', `${ev.length} envios de ${PZ.ini} a ${PZ.hoje}`]);
     if (ok) toast('Análise enviada. Avise o Claude no chat.'); })(); return; }
-  if (t.id === 'pzExport') { const csv = ['transportadora;uf;regiao;envios;pct_no_prazo_tabela;adicional_atual;pct_no_prazo_com_atual;adicional_sugerido;base;acao;regra_intelipost'].concat((PZ.linhas || []).map(o => [trNome(o.t) || o.t, o.uf, o.reg, o.es.length, o.pNo == null ? '' : num(Math.round(o.pNo * 10) / 10), o.atual == null ? '' : o.atual, o.pAtual == null ? '' : num(Math.round(o.pAtual * 10) / 10), o.sug == null ? '' : o.sug, o.fonte, o.acao[0], o.regra].map(csvCell).join(';'))); download('prazo_adicional_sugerido.csv', csv.join('\n')); return; }
+  if (t.id === 'pzRel') { PZ.rel = !PZ.rel; try { localStorage.setItem('sbx.pzAdic', JSON.stringify({ cob: PZ.cob, dias: PZ.dias, so: PZ.so, rel: PZ.rel })); } catch (x) {} render(); return; }
+  if (t.id === 'pzExport') { const r1 = v => v == null ? '' : num(Math.round(v * 10) / 10); const csv = ['transportadora;uf;regiao;envios;pct_no_prazo_tabela;prazo_medio_tabela_du;envios_com_relatorio;prazo_medio_relatorio_du;diferenca_relatorio_menos_tabela_du;pct_no_prazo_relatorio;adicional_atual;pct_no_prazo_com_regra_de_hoje;adicional_sugerido;base;acao;regra_intelipost'].concat((PZ.linhas || []).map(o => [trNome(o.t) || o.t, o.uf, o.reg, o.es.length, o.pNo == null ? '' : num(Math.round(o.pNo * 10) / 10), r1(o.przTab), o.nRel || 0, r1(o.przRel), r1(o.przDif), r1(o.pRel), o.atual == null ? '' : o.atual, o.pAtual == null ? '' : num(Math.round(o.pAtual * 10) / 10), o.sug == null ? '' : o.sug, o.fonte, o.acao[0], o.regra].map(csvCell).join(';'))); download('prazo_adicional_sugerido.csv', csv.join('\n')); return; }
   { const ex = t.closest('[data-en-exp]'); if (ex) { const k = ex.dataset.enExp; EN.abertos.has(k) ? EN.abertos.delete(k) : EN.abertos.add(k); render(); return; } }
   { const tr = t.closest('[data-en-transp]'); if (tr) { EN.transps = new Set([tr.dataset.enTransp]); render(); return; } }
   if (t.id === 'enExport') { const rs = EN.lstVis || []; const csv = ['situacao;nf;pedido;canal;transportadora;cidade;uf;praca;envio;previsao_transportadora;entrega;dias_uteis_apos_prazo;fonte_prazo'].concat(rs.map(r => [ST[r.st][0], r.nf, r.pedido, r.canal, trNome(r.transp), r.cidade, r.uf, regiaoCap(r), r.dtEnvio, r.prevTransp || '', r.dtEntrega || '', r._atr ?? '', r.fonteRef || ''].map(csvCell).join(';'))); download(`entregas_${EN.lst}_${EN.de || 'inicio'}_${EN.ate || 'fim'}.csv`, csv.join('\n')); return; }
@@ -7027,14 +7194,16 @@ document.addEventListener('click', e => {
   if (t.closest('#amCmpCard') && !t.closest('details.info')) { openCmpAM(); return; }
   if (t.dataset && (t.dataset.paSave || t.dataset.paRm)) {
     const nf = t.dataset.paSave || t.dataset.paRm;
-    if (t.dataset.paRm) { saveDoc('pedidoAjustes', nf, { nf: Number(nf), cep: '', peso: null, medidas: '', motivo: '' }, ['removeu correção do pedido', `NF ${nf}`]).then(ok => { if (ok) { toast('Correção removida.'); closeDrawer(); } }); return; }
-    const cep = digits($('#paCep').value), pt = $('#paPeso').value.trim(), peso = pt ? parseNum(pt) : null, med = $('#paMed').value.trim().replace(/\s+/g, ''), mot = $('#paMot').value.trim();
+    const nfN = /^\d+$/.test(nf) ? Number(nf) : null, ref = nfN ? `NF ${nf}` : `CT-e ${nf.slice(4)}`;
+    if (t.dataset.paRm) { saveDoc('pedidoAjustes', nf, { nf: nfN, cep: '', peso: null, medidas: '', valor: null, motivo: '' }, ['removeu correção do pedido', ref]).then(ok => { if (ok) { toast('Correção removida.'); closeDrawer(); } }); return; }
+    const cep = digits($('#paCep').value), pt = $('#paPeso').value.trim(), peso = pt ? parseNum(pt) : null, med = $('#paMed').value.trim().replace(/\s+/g, ''), mot = $('#paMot').value.trim(), vt = $('#paVal') ? $('#paVal').value.trim() : '', valor = vt ? parseNum(vt) : null;
+    if (vt && !(valor > 0)) { toast('Valor da NF inválido.'); $('#paVal').focus(); return; }
     if (cep && !cepValido(cep)) { toast('CEP inválido.'); $('#paCep').focus(); return; }
     if (pt && !(peso > 0)) { toast('Peso inválido.'); $('#paPeso').focus(); return; }
     if (med && !/^\d+([.,]\d+)?x\d+([.,]\d+)?x\d+([.,]\d+)?$/i.test(med)) { toast('Medidas no formato A x L x C, em cm (ex.: 90x60x65).'); $('#paMed').focus(); return; }
-    if (!cep && !peso && !med) { toast('Informe ao menos um dado.'); return; }
+    if (!cep && !peso && !med && !valor) { toast('Informe ao menos um dado.'); return; }
     if (!mot) { toast('Informe o motivo da correção.'); $('#paMot').focus(); return; }
-    saveDoc('pedidoAjustes', nf, { nf: Number(nf), cep, peso, medidas: med ? med.replace(/,/g, ',') + ' cm' : '', motivo: mot }, ['corrigiu dados do pedido', `NF ${nf}${cep ? ' · CEP ' + fmtCEP(cep) : ''}${peso ? ' · ' + fmtNum(peso) + ' kg' : ''}${med ? ' · ' + med + ' cm' : ''} · ${mot}`]).then(ok => { if (ok) { toast('Correção salva.'); closeDrawer(); } });
+    saveDoc('pedidoAjustes', nf, { nf: nfN, cep, peso, medidas: med ? med.replace(/,/g, ',') + ' cm' : '', valor, motivo: mot }, ['corrigiu dados do pedido', `${ref}${valor ? ' · valor ' + fmtBRL(valor) : ''}${cep ? ' · CEP ' + fmtCEP(cep) : ''}${peso ? ' · ' + fmtNum(peso) + ' kg' : ''}${med ? ' · ' + med + ' cm' : ''} · ${mot}`]).then(ok => { if (ok) { toast('Correção salva.'); closeDrawer(); } });
     return;
   }
   if (t.dataset && (t.dataset.dtSave || t.dataset.dtRm)) {
@@ -7223,8 +7392,8 @@ function waterfall(steps) {
   });
   return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Composição do lucro do frete">${g}</svg></div>`;
 }
-function demonstrativo({ cliente, custo, reemb, recup, fReemb, lucro, temCte, dupExp = 0, difal = 0 }) {
-  const linhas = [['', 'Cobrado do cliente', cliente, 'base'], ['(−)', dupExp ? 'Custo CT-e (envios válidos)' : 'Custo CT-e', custo - dupExp, 'menos']].concat(dupExp ? [['(−)', 'Envio em duplicidade (expedição)', dupExp, 'menos']] : []).concat([ ['(+)', 'Reembolso marketplace', reemb, 'mais'], ['(+)', 'Valor recuperado', recup, 'mais'], ['(−)', 'Frete reembolsado', fReemb, 'menos']]).concat(difal ? [['(−)', 'DIFAL (guias pagas)', difal, 'menos']] : []);
+function demonstrativo({ cliente, custo, reemb, reShp, recup, fReemb, lucro, temCte, dupExp = 0, difal = 0 }) {
+  const linhas = [['', 'Cobrado do cliente', cliente, 'base'], ['(−)', dupExp ? 'Custo CT-e (envios válidos)' : 'Custo CT-e', custo - dupExp, 'menos']].concat(dupExp ? [['(−)', 'Envio em duplicidade (expedição)', dupExp, 'menos']] : []).concat([ ...(reShp != null ? [['(+)', 'Desconto de frete Shopee (cupom pago pela Shopee)', reShp, 'mais'], ['(+)', 'Reembolso Amazon', reemb - reShp, 'mais']] : [['(+)', 'Reembolso marketplace', reemb, 'mais']]), ['(+)', 'Valor recuperado', recup, 'mais'], ['(−)', 'Frete reembolsado', fReemb, 'menos']]).concat(difal ? [['(−)', 'DIFAL (guias pagas)', difal, 'menos']] : []);
   const max = Math.max(1, ...linhas.map(l => Math.abs(l[2] || 0)), Math.abs(lucro));
   const w = v => Math.max(0, Math.min(100, 100 * Math.abs(v || 0) / max)).toFixed(1) + '%';
   const cls = lucro < 0 ? 'bad' : 'ok';
@@ -7471,19 +7640,19 @@ function acPedidos() {
       if (r.troca || l.dupExp) { T += v; continue; }
       A += a; if (l.tipo === 'normal') I += v - a; else R += v - a;
     }
-    out.push({ x, r, dIda, sem: acSeg(dIda), I, R, A, T, C: Number(r.frete) || 0, M: Number(x.reemb) || 0, Rec: Number(x.recuperado) || 0, E: Number(x.freteReemb) || 0, shp: r.canal === 'Shopee' ? 1 : 0, praca: regiaoCap(r), km: 1 + acMetaDe(r) / 100 });
+    out.push({ x, r, dIda, sem: acSeg(dIda), I, R, A, T, C: (Number(r.frete) || 0) + (r.canal === 'Shopee' ? Number(x.reemb) || 0 : 0), M: r.canal === 'Shopee' ? 0 : Number(x.reemb) || 0, Rec: (Number(x.recuperado) || 0) + (Number(x.aprovRec) || 0), E: Number(x.freteReemb) || 0, D: Number(x.difal) || Number(x.difalAberto) || 0, cupom: Number(x.shpLoja) || 0, shp: r.canal === 'Shopee' ? 1 : 0, praca: regiaoCap(r), km: 1 + acMetaDe(r) / 100 });
   }
   return out;
 }
 function acAg(ps) {
-  const o = { n: ps.length, I: 0, R: 0, A: 0, T: 0, C: 0, M: 0, Rec: 0, E: 0, shp: 0, K: 0 };
-  for (const p of ps) { o.K += p.km * (p.I + p.R + p.A + p.T); o.I += p.I; o.R += p.R; o.A += p.A; o.T += p.T; o.C += p.C; o.M += p.M; o.Rec += p.Rec; o.E += p.E; o.shp += p.shp; }
+  const o = { n: ps.length, I: 0, R: 0, A: 0, T: 0, C: 0, M: 0, Rec: 0, E: 0, D: 0, cupom: 0, shp: 0, K: 0 };
+  for (const p of ps) { o.K += p.km * (p.I + p.R + p.A + p.T); o.I += p.I; o.R += p.R; o.A += p.A; o.T += p.T; o.C += p.C; o.M += p.M; o.Rec += p.Rec; o.E += p.E; o.D += p.D || 0; o.cupom += p.cupom || 0; o.shp += p.shp; }
   const cus = o.I + o.R + o.A + o.T;
   o.meta = cus > 0 ? 100 * (o.K / cus - 1) : AC_META; // meta ponderada pelo custo (Total Express 30%, demais 20%)
-  o.nec = o.I > 0 ? 100 * ((o.K - o.M - o.Rec + o.E) / o.I - 1) : null;
+  o.nec = o.I > 0 ? 100 * ((o.K - o.M - o.Rec + o.E + o.D) / o.I - 1) : null; // D: DIFAL pago em guia (imposto: entra sem meta)
   o.prat = o.I > 0 ? 100 * (o.C / o.I - 1) : null;
-  o.lucro = cus > 0 ? 100 * ((o.C + o.M + o.Rec - o.E) / cus - 1) : null;
-  o.lucroR = o.C + o.M + o.Rec - o.E - cus;
+  o.lucro = cus > 0 ? 100 * ((o.C + o.M + o.Rec - o.E - o.D) / cus - 1) : null;
+  o.lucroR = o.C + o.M + o.Rec - o.E - o.D - cus;
   return o;
 }
 const acCls = g => g == null ? '' : g < -AC_TOL ? 'bad' : g > AC_TOL ? 'warn' : 'ok';
@@ -7548,7 +7717,7 @@ function renderFCAcr(el) {
   }
   // composição do acréscimo necessário (pontos)
   const k = 1 + tot.meta / 100, I = tot.I || 1;
-  const comp = [[`Lucro desejado (meta ${AC_META_TXT}; na seleção ${pc1(tot.meta)})`, tot.meta], ['Retornos e outros CT-e (devolução, reversa, reentrega, complemento, TFD)', 100 * k * tot.R / I], ['Cobrado a mais', 100 * k * tot.A / I], ['Trocas e envio duplicado da expedição', 100 * k * tot.T / I], ['Frete devolvido ao cliente (cancelado após o envio)', 100 * tot.E / I], ['Valor recuperado', -100 * tot.Rec / I], ['Reembolso marketplace', -100 * tot.M / I]];
+  const comp = [[`Lucro desejado (meta ${AC_META_TXT}; na seleção ${pc1(tot.meta)})`, tot.meta], ['Retornos e outros CT-e (devolução, reversa, reentrega, complemento, TFD)', 100 * k * tot.R / I], ['Cobrado a mais', 100 * k * tot.A / I], ['Trocas e envio duplicado da expedição', 100 * k * tot.T / I], ['Frete devolvido ao cliente (cancelado após o envio)', 100 * tot.E / I], ...(tot.D ? [['DIFAL pago em guia', 100 * tot.D / I]] : []), ['Valor recuperado e aprovado', -100 * tot.Rec / I], ['Reembolso marketplace (sem Shopee: o desconto de frete da Shopee conta como frete pago)', -100 * tot.M / I]];
   // tendência: janela de 8 semanas terminando em cada semana
   const tend = fins.map(f => { const o = acAg(todos.filter(p => filt(p) && tselOk(p) && naJanela(p, f))); return { f, o, mat: f <= limMat }; }).filter(t => t.o.n);
   const tselTxt = !AC.tsel ? '' : [trNome(AC.tsel.t) || AC.tsel.t, AC.tsel.uf, AC.tsel.pr === 'Capital*' ? 'Capital + região metropolitana' : AC.tsel.pr].filter(Boolean).join(' › ');
@@ -7572,7 +7741,7 @@ function renderFCAcr(el) {
   </div>
   <div class="grid-cards">
     <div class="box"><div class="khead"><h3 style="margin:0">De onde vem o acréscimo necessário</h3>${info('Pontos percentuais sobre a ida pela tabela. Custos (retornos, cobrado a mais, trocas) entram multiplicados por (1 + meta), porque também precisam render a meta.')}</div>
-      <div class="tablebox"><table class="ctable"><thead><tr><th>Componente</th><th class="r">Pontos</th></tr></thead><tbody>${comp.map(([n, v]) => `<tr><td>${esc(n)}</td><td class="r">${pp(v).replace(' p.p.', '')}</td></tr>`).join('')}<tr class="tot"><td>Acréscimo necessário</td><td class="r">${pc1(tot.nec)}</td></tr><tr><td>Acréscimo praticado</td><td class="r">${pc1(tot.prat)}</td></tr></tbody></table></div></div>
+      <div class="tablebox"><table class="ctable"><thead><tr><th>Componente</th><th class="r">Pontos</th></tr></thead><tbody>${comp.map(([n, v]) => `<tr><td>${esc(n)}</td><td class="r">${pp(v).replace(' p.p.', '')}</td></tr>`).join('')}<tr class="tot"><td>Acréscimo necessário</td><td class="r">${pc1(tot.nec)}</td></tr><tr><td>Acréscimo praticado</td><td class="r">${pc1(tot.prat)}</td></tr></tbody></table></div>${tot.cupom ? `<div class="small muted" style="margin-top:6px">Cupom de frete Shopee — parte Sanbox: ${fmtBRL(tot.cupom)} em ${INT.format(tot.shp)} pedidos Shopee (já descontado: o frete recebido da Shopee é a cotação menos essa parte).</div>` : ''}</div>
     <div class="box" style="grid-column:1/-1"><div class="khead"><h3 style="margin:0">Tendência${tselTxt ? ': ' + esc(tselTxt) : ''}</h3>${tselTxt ? ' <button type="button" class="link" data-ac-tend="*">voltar ao total</button>' : ''}${info(`Cada linha é uma janela de ${AC_SEM} semanas terminando na data, com os filtros aplicados. Recalculada com os dados atuais (cancelamentos e retornos que chegaram depois entram na janela da ida).`)}</div>
       <div class="tablebox"><table class="ctable"><thead><tr><th>Janela até</th><th class="r">Envios</th><th class="r">Lucro</th><th class="r">Necessário</th><th class="r">Praticado</th><th class="r">Diferença</th></tr></thead><tbody>${tend.length ? '' : `<tr><td colspan="6" class="muted">Sem envios para esta seleção${AC.tsel ? ' (o Acréscimo necessário é só Frete padrão: UFs da DIFAL e Amazon não entram)' : ''}.</td></tr>`}${tend.slice().reverse().map(t => { const g = t.o.prat - t.o.nec; const pq = t.o.n < AC_MIN; return `<tr${t.f === AC.fim ? ' style="font-weight:600"' : ''}${pq ? ' class="muted" title="Menos de ' + AC_MIN + ' envios: amostra pequena"' : ''}><td>${fmtDate(t.f)}${t.mat ? '' : ' <span class="chip">em maturação</span>'}${pq ? ' <span class="chip">amostra pequena</span>' : ''}</td><td class="r">${INT.format(t.o.n)}</td><td class="r">${pc1(t.o.lucro)}</td><td class="r">${pc1(t.o.nec)}</td><td class="r">${pc1(t.o.prat)}</td><td class="r"><span class="chip ${acCls(g)}">${pp(g)}</span></td></tr>`; }).join('')}</tbody></table></div></div>
   </div>
@@ -7585,7 +7754,7 @@ function renderFCAcr(el) {
 /* ===== Análises › Frete ao cliente › Adicional sugerido (10/12/2026, Rafaele) =====
    Uma linha por transportadora × UF × Capital/Interior (Capital inclui a região metropolitana). Sem Amazon (tabela própria).
    Mesma conta do Acréscimo necessário (janela de AC_SEM semanas, mínimo AC_MIN envios, maturação AC_MAT dias), com duas diferenças:
-   - entram as UFs da DIFAL, com a regra de imposto (% da NF) tratada como neutra: a receita dela é tirada do frete pago (= imposto pago);
+   - entram as UFs da DIFAL: frete pago inteiro e DIFAL pago em guia como custo sem meta (16/12/2026; antes: % da NF tratado como neutro);
    - Margem aplicada = média, ponderada pela ida, das regras de MARGEM (% sobre a cotação) que valiam na data de cada pedido
      (pedido anterior à 1ª versão cadastrada usa a 1ª versão).
    Sugerido = margem aplicada + (necessário − praticado), arredondado para cima em 0,5 p.p.; com amostra pequena a diferença vem da UF
@@ -7608,7 +7777,7 @@ function asPedidos() {
     cache.set(d, o); return o; };
   const out = [];
   for (const x of (CC.rows || [])) {
-    const r = x.r; if (!r.logVend || x.semEfeito || x.soCusto || anaAmazon(r)) continue;
+    const r = x.r; if (!r.logVend || x.semEfeito || x.soCusto || r.canal === 'Amazon') continue; // Amazon usa tabela própria (aba Frete Amazon)
     const ls = x.cteLines || []; const norm1 = ls.find(l => l.tipo === 'normal'); if (!norm1) continue;
     const dIda = (r.dtEnvio || String(norm1.c.emissao || '').slice(0, 10) || x.dataRef || '').slice(0, 10); if (!dIda) continue;
     let I = 0, R = 0, A = 0, T = 0;
@@ -7617,7 +7786,9 @@ function asPedidos() {
     let mg = 0, pNf = 0; const nomes = [];
     for (const g of rs) { if (g.natureza === 'margem' && g.tipo === 'pct_cot') { mg += Number(g.valor) || 0; nomes.push(g.nome || ''); } if (g.natureza === 'imposto' && g.tipo === 'pct_nf') pNf += Number(g.valor) || 0; }
     const C0 = Number(r.frete) || 0; const dif = pNf ? Math.max(0, (Number(r.total) || 0) - C0) * pNf / 100 : 0;
-    out.push({ x, r, dIda, sem: acSeg(dIda), I, R, A, T, C: Math.max(0, C0 - dif), dif, M: Number(x.reemb) || 0, Rec: Number(x.recuperado) || 0, E: Number(x.freteReemb) || 0,
+    // DIFAL: frete pago inteiro (inclui o % da NF) e o imposto pago em guia entra como custo (sem meta); sem guia paga: guia em aberto; sem guia: estimativa pela regra (16/12/2026)
+    const D = Number(x.difal) || Number(x.difalAberto) || dif;
+    out.push({ x, r, dIda, sem: acSeg(dIda), I, R, A, T, C: C0 + (r.canal === 'Shopee' ? Number(x.reemb) || 0 : 0), dif, D, cupom: Number(x.shpLoja) || 0, M: r.canal === 'Shopee' ? 0 : Number(x.reemb) || 0, Rec: (Number(x.recuperado) || 0) + (Number(x.aprovRec) || 0), E: Number(x.freteReemb) || 0,
       shp: r.canal === 'Shopee' ? 1 : 0, km: 1 + acMetaDe(r) / 100, mg, reg: regiaoCap(r) === 'Interior' ? 'Interior' : 'Capital' });
   }
   return out;
@@ -7666,8 +7837,8 @@ function asCalc() {
     o.ini = o.nova ? o.vig : addDays(hoje, -AS_PRAT + 1);
     const desde = rec.filter(p => p.dPed >= o.ini);
     const pOwn = desde.filter(p => k3(p) === kk3), pUF = desde.filter(p => k2(p) === kk2), pT = desde.filter(p => p.r.transp === o.t);
-    o.pAg = acAg(pOwn); o.pn = pOwn.length;
-    o.eAg = eAg(2, kk3); o.en = o.eAg.n;
+    o.pAg = acAg(pOwn); o.pn = pOwn.length; o.pCh = pOwn.map(p => ccChave(p.x));
+    o.eAg = eAg(2, kk3); o.en = o.eAg.n; o.eCh = (E[2].get(kk3) || []).map(p => ccChave(p.x));
     const eU = eAg(1, kk2), eT = eAg(0, o.t);
     o.eNivel = o.en >= AC_MIN ? 'própria' : eU.n >= AC_MIN ? 'UF' : eT.n >= AC_MIN ? 'transportadora' : '';
     const eRef = o.en >= AC_MIN ? o.eAg : eU.n >= AC_MIN ? eU : eT.n >= AC_MIN ? eT : null;
@@ -7716,12 +7887,13 @@ function asHist(o, todos, hoje) {
     const ped = todos.filter(p => p.r.transp + '|' + (p.r.uf || '—') + '|' + p.reg === k3 && em(p)); const a = acAg(ped);
     const tod = todos.filter(p => p.r.uf === o.uf && p.reg === o.reg && em(p));
     const mg = sg.rs.filter(v => v.natureza === 'margem').reduce((x, v) => x + (Number(v.valor) || 0), 0), rp = sg.rs.filter(v => v.natureza === 'repasse').reduce((x, v) => x + (Number(v.valor) || 0), 0);
-    return { ini: sg.ini, fim: sg.fim, sem: !sg.rs.length, mg, rp, nome: sg.rs.map(v => v.nome || '').filter((x, i, A) => x && A.indexOf(x) === i).join(' + '), n: a.n, ag: a,
+    return { ch: ped.map(p => ccChave(p.x)), ini: sg.ini, fim: sg.fim, sem: !sg.rs.length, mg, rp, nome: sg.rs.map(v => v.nome || '').filter((x, i, A) => x && A.indexOf(x) === i).join(' + '), n: a.n, ag: a,
       fechado: !!sg.fim && addDays(sg.fim, AC_MAT) <= todayISO(), sh: tod.length ? 100 * ped.length / tod.length : null, shN: tod.length };
   }).reverse();
 }
 function renderFCAdic(el) {
-  const c = asCalc(); AS.linhas = c.L;
+  const c = asCalc(); AS.linhas = c.L; AS.cc = new Map();
+  const ccBtn = (id, rot, ch, txt) => { if (!ch || !ch.length) return txt; AS.cc.set(id, { rot, ch }); return `<button type="button" class="link" style="padding:0" data-as-cc="${esc(id)}" title="Ver estes pedidos na Conciliação">${txt}</button>`; };
   const opts = f => [...new Set(c.todos.map(f).filter(Boolean))].sort();
   const vis = AS.so === 'mudar' ? c.L.filter(o => ['bad', 'warn'].includes(o.acao[1])) : c.L;
   const cnt = cl => c.L.filter(o => o.acao[1] === cl).length;
@@ -7736,39 +7908,185 @@ function renderFCAdic(el) {
       <td class="r">${o.intelCfg == null ? '—' : `<b style="font-size:15px">${pc1(o.intelCfg)}</b>${o.limitado ? `<div class="small muted" title="Passo máximo de ${AS_PASSO} p.p. por ajuste">ideal ${pc1(o.ideal + o.rep)} · passo limitado</div>` : sub(o.cfg)}`}</td>
       <td><span class="chip ${o.acao[1]}">${esc(o.acao[0])}</span></td><td>${confChip(o)}</td><td class="r">${sh(o)}</td></tr>`;
     if (ab) h += `<tr class="sub"><td colspan="8" style="padding-left:28px"><div class="small" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 18px">
-      <div><b>Margem necessária (custo estrutural)</b><br>Acréscimo necessário ${pc1(o.nec)} sobre a ida · ${INT.format(o.en)} envios de ${fmtDate(c.estIni)} a ${fmtDate(c.estFim)}${o.eNivel && o.eNivel !== 'própria' ? ` · usa ${o.eNivel}` : ''}<br>Lucro do frete nesse período ${o.en ? pc1(o.eAg.lucro) : '—'} (meta ${o.en ? pc1(o.eAg.meta) : AC_META + '%'})</div>
-      <div><b>Praticado com a regra atual</b><br>${o.pn ? `${pc1(o.pAg.prat)} sobre a ida · ${INT.format(o.pn)} pedidos desde ${fmtDate(o.ini)}` : `nenhum pedido com CT-e desde ${fmtDate(o.ini)}`}${o.aplic != null ? `<br>Margem aplicada ${pc1(o.aplic)}` : ''}</div>
+      <div><b>Margem necessária (custo estrutural)</b><br>Acréscimo necessário ${pc1(o.nec)} sobre a ida · ${ccBtn(k + '|e', `${trNome(o.t)} · ${o.uf} ${o.reg} · envios de ${fmtDate(c.estIni)} a ${fmtDate(c.estFim)}`, o.eCh, INT.format(o.en) + ' envios')} de ${fmtDate(c.estIni)} a ${fmtDate(c.estFim)}${o.eNivel && o.eNivel !== 'própria' ? ` · usa ${o.eNivel}` : ''}<br>Lucro do frete nesse período ${o.en ? pc1(o.eAg.lucro) : '—'} (meta ${o.en ? pc1(o.eAg.meta) : AC_META + '%'})</div>
+      <div><b>Praticado com a regra atual</b><br>${o.pn ? `${pc1(o.pAg.prat)} sobre a ida · ${ccBtn(k + '|p', `${trNome(o.t)} · ${o.uf} ${o.reg} · pedidos desde ${fmtDate(o.ini)}`, o.pCh, INT.format(o.pn) + ' pedidos')} desde ${fmtDate(o.ini)}` : `nenhum pedido com CT-e desde ${fmtDate(o.ini)}`}${o.aplic != null ? `<br>Margem aplicada ${pc1(o.aplic)}` : ''}</div>
       <div><b>Diferença</b> (praticado − necessário): ${o.gap == null ? '—' : pp(o.gap)}${o.gNivel && o.gNivel !== 'própria' ? ` · nível ${o.gNivel}` : ''}<br>Regra na Intelipost: ${esc(o.regra || '—')}${o.vig ? ` · desde ${fmtDate(o.vig > RFC_CARGA_INI ? o.vig : RFC_CARGA_INI)}${o.nova ? '' : ' (ou antes)'}` : ''}<br><button type="button" class="link" data-as-tend="${esc(k)}" style="padding-left:0">ver na Tendência (Acréscimo necessário) ›</button></div></div>
       ${(() => { const H = asHist(o, c.todos, c.hoje); const todas = AS.histAll.has(k); const V = todas ? H : H.slice(0, 4);
-        return `<div class="small" style="margin-top:8px"><b>Histórico da regra</b> (mais recente primeiro)</div><div class="tablebox"><table class="ctable small"><thead><tr><th>Período</th><th class="r">Na Intelipost</th><th class="r">Pedidos</th><th class="r">Praticado</th><th class="r">Lucro do frete (com perdas)</th><th class="r">Participação na UF</th><th>Regra</th></tr></thead><tbody>${V.map(h => `<tr><td style="white-space:nowrap">${h.ini ? fmtDate(h.ini) : 'início da base'} a ${h.fim ? fmtDate(h.fim) : (AS.ref ? fmtDate(c.hoje) : 'hoje')}</td><td class="r">${h.sem ? '<span class="muted">sem regra</span>' : pc1(h.mg + h.rp) + (h.rp ? ` <span class="muted">(${pc1(h.mg)} + TEC ${pc1(h.rp)})</span>` : '')}</td><td class="r">${INT.format(h.n)}</td><td class="r">${h.n ? pc1(h.ag.prat) : '—'}</td><td class="r">${h.n ? `<span class="${h.ag.lucro != null && h.ag.lucro < h.ag.meta - 0.05 ? 'neg' : ''}">${pc1(h.ag.lucro)}</span> <span class="chip ${h.fechado ? 'ok' : ''}" title="${h.fechado ? 'Período terminou há mais de ' + AC_MAT + ' dias: retornos e reembolsos já entraram' : 'Retornos e reembolsos ainda podem entrar: o lucro tende a cair'}">${h.fechado ? 'fechado' : 'em maturação'}</span>` : '—'}</td><td class="r">${h.sh == null ? '—' : INT.format(Math.round(h.sh)) + '%'}</td><td class="small muted">${esc(h.nome || '—')}</td></tr>`).join('')}</tbody></table></div>${H.length > 4 ? `<button type="button" class="link" data-as-hall="${esc(k)}" style="padding-left:0">${todas ? 'mostrar só as 4 mais recentes' : `mostrar todas (${H.length})`}</button>` : ''}${H.length < 2 ? '<div class="small muted">Antes de ' + fmtDate(RFC_CARGA_INI) + ' o cadastro tem uma só versão (vale desde o início da base). Cadastre versões antigas com a data certa no Adicional de frete para separá-las.</div>' : ''}`; })()}</td></tr>`;
+        return `<div class="small" style="margin-top:8px"><b>Histórico da regra</b> (mais recente primeiro)</div><div class="tablebox"><table class="ctable small"><thead><tr><th>Período</th><th class="r">Na Intelipost</th><th class="r">Pedidos</th><th class="r">Praticado</th><th class="r">Lucro do frete (com perdas)</th><th class="r">Participação na UF</th><th>Regra</th></tr></thead><tbody>${V.map((h, hi) => `<tr><td style="white-space:nowrap">${h.ini ? fmtDate(h.ini) : 'início da base'} a ${h.fim ? fmtDate(h.fim) : (AS.ref ? fmtDate(c.hoje) : 'hoje')}</td><td class="r">${h.sem ? '<span class="muted">sem regra</span>' : pc1(h.mg + h.rp) + (h.rp ? ` <span class="muted">(${pc1(h.mg)} + TEC ${pc1(h.rp)})</span>` : '')}</td><td class="r">${ccBtn(k + '|h' + hi, `${trNome(o.t)} · ${o.uf} ${o.reg} · pedidos de ${h.ini ? fmtDate(h.ini) : 'início da base'} a ${h.fim ? fmtDate(h.fim) : 'hoje'}`, h.ch, INT.format(h.n))}</td><td class="r">${h.n ? pc1(h.ag.prat) : '—'}</td><td class="r">${h.n ? `<span class="${h.ag.lucro != null && h.ag.lucro < h.ag.meta - 0.05 ? 'neg' : ''}">${pc1(h.ag.lucro)}</span> <span class="chip ${h.fechado ? 'ok' : ''}" title="${h.fechado ? 'Período terminou há mais de ' + AC_MAT + ' dias: retornos e reembolsos já entraram' : 'Retornos e reembolsos ainda podem entrar: o lucro tende a cair'}">${h.fechado ? 'fechado' : 'em maturação'}</span>` : '—'}</td><td class="r">${h.sh == null ? '—' : INT.format(Math.round(h.sh)) + '%'}</td><td class="small muted">${esc(h.nome || '—')}</td></tr>`).join('')}</tbody></table></div>${H.length > 4 ? `<button type="button" class="link" data-as-hall="${esc(k)}" style="padding-left:0">${todas ? 'mostrar só as 4 mais recentes' : `mostrar todas (${H.length})`}</button>` : ''}${H.length < 2 ? '<div class="small muted">Antes de ' + fmtDate(RFC_CARGA_INI) + ' o cadastro tem uma só versão (vale desde o início da base). Cadastre versões antigas com a data certa no Adicional de frete para separá-las.</div>' : ''}`; })()}</td></tr>`;
     return h; }).join('');
   el.insertAdjacentHTML('beforeend', `
   <div class="vg-head"><div class="ph"><h2>Adicional sugerido (regras da Intelipost)${AS.ref ? ' · situação em ' + fmtDate(AS.ref) : ''}</h2>${info(`Valor a configurar na regra da Intelipost (margem + TEC, % sobre a cotação) por transportadora, UF e Capital/Interior, para o lucro do frete chegar à meta (${AC_META_TXT} sobre o custo CT-e).`)}</div></div>
-  <section class="fbox" aria-label="Filtros do adicional sugerido"><div class="fgrid3">
-    <label class="field"><span class="flab">Situação em</span><input type="date" id="asRef" value="${esc(AS.ref || todayISO())}" max="${todayISO()}"></label>
+  <section class="fbox${FOPEN.as ? ' aberto' : ''}" aria-label="Filtros do adicional sugerido">
+    <div class="fbox-head"><button type="button" class="fbtn" data-fbtn="as" aria-expanded="${!!FOPEN.as}">${ICO_FIL}Filtros${(() => { const n = [AS.ref, AS.transps.size, AS.ufs.size, AS.so].filter(Boolean).length; return n ? ` (${n})` : ''; })()}</button><span class="fbox-t">${ICO_FIL}Filtros</span><button class="link" id="asLimpar">Limpar filtros</button></div>
+    <div class="fgrid3">
+    <div class="field ms-field"><span class="flab">Situação em</span><details class="ms dp"><summary>${ICO_CAL}<span class="sl">Situação em:</span><span>${AS.ref ? fmtDate(AS.ref) : 'hoje'}</span></summary><div class="ms-pop dp-pop">
+      <label class="field"><span class="small muted">Data</span><input type="date" id="asRef" value="${esc(AS.ref || todayISO())}" max="${todayISO()}"></label>
+      <div class="dp-row"><button type="button" class="link" data-as-hoje="1">Hoje</button></div></div></details></div>
     ${multiSel('asTransp', 'Transportadora', opts(p => p.r.transp).map(t => [t, trNome(t)]), AS.transps)}
     ${multiSel('asUf', 'UF', opts(p => p.r.uf).map(u => [u, u]), AS.ufs)}
-    <label class="field"><span class="flab">Mostrar</span><select id="asSo"><option value=""${AS.so ? '' : ' selected'}>Todas as regiões</option><option value="mudar"${AS.so === 'mudar' ? ' selected' : ''}>Só o que muda</option></select></label>
+    <div class="field ms-field"><span class="flab">Mostrar</span><details class="ms"><summary><span class="sl">Mostrar:</span><span>${AS.so === 'mudar' ? 'Só o que muda' : 'Todas as regiões'}</span></summary><div class="ms-pop">
+      <label class="check"><input type="radio" name="asSo" value=""${AS.so ? '' : ' checked'}> Todas as regiões</label><label class="check"><input type="radio" name="asSo" value="mudar"${AS.so === 'mudar' ? ' checked' : ''}> Só o que muda</label></div></details></div>
   </div></section>
   ${AS.ref ? `<div class="callout">Situação em ${fmtDate(AS.ref)}: regras vigentes nesse dia, praticado dos pedidos até essa data e custo estrutural dos ${AS_EST} dias maduros anteriores, calculados com os dados de hoje (retornos e CT-e que chegaram depois entram). <button type="button" class="link" data-as-hoje="1">voltar para hoje</button></div>` : ''}
   <div class="box"><div class="ctg-ctl"><button type="button" id="asExport">Exportar CSV</button></div>
     <p class="cem-frase" style="font-size:15px">${INT.format(c.L.length)} regiões: <b style="color:var(--bad)">${INT.format(nAum)}</b> para aumentar ou criar regra, <b style="color:var(--warn)">${INT.format(nRed)}</b> para reduzir, <b style="color:var(--ok)">${INT.format(nOk)}</b> para manter, ${INT.format(nEsp)} aguardando a regra nova completar ${AS_ESPERA} dias e ${INT.format(nPouca)} com pouca amostra.</p>
     <div class="tablebox cc-scroll"><table class="ctable"><thead><tr><th>Transportadora</th><th>UF</th><th>Região</th><th class="r">Na Intelipost hoje</th><th class="r">Configurar</th><th>Ação</th><th>Confiança</th><th class="r">Participação na UF</th></tr></thead>
     <tbody>${linhas || '<tr><td colspan="8" class="muted">Nenhum envio.</td></tr>'}</tbody></table></div>
-    <div class="small muted" style="margin-top:6px">Clique na linha para ver o cálculo. <b>Configurar</b> = valor da regra na Intelipost (margem + TEC, % sobre a cotação) = margem atual + (acréscimo necessário − praticado), arredondado para cima em 0,5 p.p.; cada ajuste muda no máximo ${AS_PASSO} p.p. ("ideal" mostra o valor sem limite). <b>Necessário</b>: custo estrutural com ${AS_EST} dias de envios já maduros (${fmtDate(c.estIni)} a ${fmtDate(c.estFim)}): retornos, cobrado a mais, trocas e reembolsos. <b>Praticado</b>: frete pago ÷ ida pela tabela, só pedidos com a regra atual (regra anterior a ${fmtDate(RFC_CARGA_INI)}: últimos ${AS_PRAT} dias), sem esperar maturação. <b>Ação</b>: "manter" até ±${AC_TOL} p.p.; regra mudada há menos de ${AS_ESPERA} dias fica em "aguardar". <b>Confiança</b>: firme = ${AC_MIN}+ pedidos com a regra atual e custo com amostra própria; preliminar = ${AS_PMIN} a ${AC_MIN - 1} pedidos ou custo da UF/transportadora; pouca amostra = diferença da UF ou da transportadora. <b>Participação</b>: % dos envios da UF × região que foram com a transportadora, ${AS_PRAT} dias antes × depois do início da regra; ⚠ = queda de mais de 5 p.p. (possível perda de competitividade; não prova a causa). Amazon fora; na DIFAL, o % da NF é tratado como neutro.</div></div>
+    <div class="small muted" style="margin-top:6px">Clique na linha para ver o cálculo. <b>Configurar</b> = valor da regra na Intelipost (margem + TEC, % sobre a cotação) = margem atual + (acréscimo necessário − praticado), arredondado para cima em 0,5 p.p.; cada ajuste muda no máximo ${AS_PASSO} p.p. ("ideal" mostra o valor sem limite). <b>Necessário</b>: custo estrutural com ${AS_EST} dias de envios já maduros (${fmtDate(c.estIni)} a ${fmtDate(c.estFim)}): retornos, cobrado a mais, trocas e reembolsos. <b>Praticado</b>: frete pago ÷ ida pela tabela, só pedidos com a regra atual (regra anterior a ${fmtDate(RFC_CARGA_INI)}: últimos ${AS_PRAT} dias), sem esperar maturação. <b>Ação</b>: "manter" até ±${AC_TOL} p.p.; regra mudada há menos de ${AS_ESPERA} dias fica em "aguardar". <b>Confiança</b>: firme = ${AC_MIN}+ pedidos com a regra atual e custo com amostra própria; preliminar = ${AS_PMIN} a ${AC_MIN - 1} pedidos ou custo da UF/transportadora; pouca amostra = diferença da UF ou da transportadora. <b>Participação</b>: % dos envios da UF × região que foram com a transportadora, ${AS_PRAT} dias antes × depois do início da regra; ⚠ = queda de mais de 5 p.p. (possível perda de competitividade; não prova a causa). Amazon fora. DIFAL: frete pago inteiro e imposto pago em guia (Tiny › contas a pagar, via Kondado) como custo, sem meta; sem guia paga usa a guia em aberto e, sem guia, 10% da NF. Contestações aprovadas contam como recuperadas.</div></div>
   <div class="foot-src">Fonte: pedidos do Kondado (Tiny) × XML de CT-e × recotação pela tabela vigente × reembolsos e recuperações × cadastro Adicional de frete. Custo estrutural: envios de ${fmtDate(c.estIni)} a ${fmtDate(c.estFim)}; praticado: pedidos até ${fmtDate(c.hoje)}. Calculado em ${esc(new Date().toLocaleString('pt-BR'))}.</div>`);
 }
-document.addEventListener('change', e => { if (e.target.id === 'asRef') { const v = e.target.value; AS.ref = !v || v >= todayISO() ? '' : v; render(); return; } if (e.target.id === 'asFim') { AS.fim = e.target.value; render(); } else if (e.target.id === 'asSo') { AS.so = e.target.value; render(); } });
+document.addEventListener('change', e => { if (e.target.id === 'asRef') { const v = e.target.value; AS.ref = !v || v >= todayISO() ? '' : v; render(); return; } if (e.target.id === 'asFim') { AS.fim = e.target.value; render(); } else if (e.target.id === 'asSo' || e.target.name === 'asSo') { AS.so = e.target.value; render(); } });
 document.addEventListener('click', e => {
   const at = e.target.closest('[data-as-tend]'); if (at) { const [t, uf, reg] = at.dataset.asTend.split('|'); AC.tsel = { t, uf, pr: reg === 'Interior' ? 'Interior' : reg === 'Capital' ? 'Capital*' : '' }; FC.aba = 'acr'; try { localStorage.setItem('sbx.fcAba', 'acr'); } catch (err) {} render(); return; }
   const ha = e.target.closest('[data-as-hall]'); if (ha) { const k = ha.dataset.asHall; if (AS.histAll.has(k)) AS.histAll.delete(k); else AS.histAll.add(k); render(); return; }
   if (e.target.closest('[data-as-hoje]')) { AS.ref = ''; render(); return; }
+  if (e.target.id === 'asLimpar') { Object.assign(AS, { ref: '', so: '', transps: new Set(), ufs: new Set() }); render(); return; }
+  const cb = e.target.closest('[data-as-cc]'); if (cb) { const o = AS.cc && AS.cc.get(cb.dataset.asCc); if (!o) return; modulo = 'conc'; try { localStorage.setItem('sbx.mod', modulo); } catch (err) {}
+    Object.assign(CC, { sel: { id: 'as' + Date.now(), rotulo: o.rot, chaves: new Set(o.ch) }, sts: new Set(), transps: new Set(), canais: new Set(), ufs: new Set(), fretes: new Set(), difs: new Set(), anas: new Set(), tipos: new Set(), q: '', lim: 50, rendered: '' }); render(); window.scrollTo({ top: 0 }); return; }
   const tr = e.target.closest('[data-as-exp]'); if (tr) { const k = tr.dataset.asExp; if (AS.exp.has(k)) AS.exp.delete(k); else AS.exp.add(k); render(); return; }
   if (!e.target.closest('#asExport')) return;
   const f = v => v == null || !isFinite(v) ? '' : num(Math.round(v * 10) / 10);
   const csv = ['transportadora;uf;regiao;intelipost_hoje_pct;margem_atual_pct;tec_repasse_pct;configurar_intelipost_pct;configurar_margem_pct;ideal_margem_pct;acao;confianca;necessario_pct;envios_custo_estrutural;base_custo;praticado_pct;pedidos_regra_atual;desde;diferenca_pp;margem_aplicada_pct;participacao_antes_pct;participacao_depois_pct;regra_intelipost'].concat((AS.linhas || []).map(o => [trNome(o.t) || o.t, o.uf, o.reg, f(o.intelAtual), f(o.atual), f(o.rep || null), f(o.intelCfg), f(o.cfg), f(o.ideal), o.acao[0], o.conf, f(o.nec), o.en, o.eNivel, f(o.pn ? o.pAg.prat : null), o.pn, o.ini, f(o.gap), f(o.aplic), f(o.shA), f(o.shD), o.regra].map(csvCell).join(';')));
   download(`adicional_sugerido_${todayISO()}.csv`, csv.join('\n')); });
-const FC_ABAS = [['adic', 'Adicional sugerido'], ['acr', 'Acréscimo necessário'], ['ped', 'Pedido a pedido']];
+/* ===== Análises › Frete ao cliente › Frete Amazon (18/12/2026, Rafaele) =====
+   Tabela da Amazon por tara (modelo de envio "*", faixa do peso cubado do anúncio) × UF × capital/interior (DF região única),
+   lida da planilha Frete_Amazon_Top20_20-30pct (linhas "Amazon hoje") pela tarefa acionada no botão; versões em amzTabela/v-AAAA-MM-DD.
+   Pedidos Amazon com frete pago pelo cliente (Tiny > 0) e um só item (a Amazon cobra o valor da tara uma vez por pedido; pedido com
+   vários itens fica fora da conta). Tara do pedido = tara atual do anúncio do SKU (aba Revisão taras). Capital = capital (RM e interior = Interior).
+   Meta = mesma das outras análises (lucro do frete 20% sobre o custo; Total 30%), com retornos, cobrado a mais, trocas, ressarcimento e DIFAL.
+   Sugerido (R$) = ida média × (1 + acréscimo necessário). Ida média: últimos 60 dias (3+ envios) ou o período estrutural; acréscimo
+   necessário: 120 dias maduros. Amostra < 3 na tara: R$/kg e acréscimo do grupo de peso (0–20, 20–45, 45–95, 95+ kg) na UF × região. */
+const AMZ = { transp: new Set(), ufs: new Set(), so: '', exp: new Set() };
+const AMZ_EST = 120, AMZ_REC = 60, AMZ_MIN = 5, AMZ_PRE = 3, AMZ_TOL = 5;
+const amzVers = () => (AUX.amzTab || []).slice().sort((a, b) => String(a.vigInicio || '').localeCompare(String(b.vigInicio || '')));
+function amzVerEm(d) { const V = amzVers(); let v = null; for (const x of V) if (!x.vigInicio || x.vigInicio <= d) v = x; return v || V[0] || null; }
+function amzIdx(v) { if (!v) return null; if (v._idx) return v._idx; const m = new Map(); for (const x of (v.valores || [])) m.set(x[0] + '|' + x[2] + '|' + x[3], x); const s = new Map((v.skus || []).map(x => [String(x[0]).toUpperCase(), x]));
+  const taras = [...new Set((v.valores || []).map(x => x[0] + '|' + x[1]))].map(k => k.split('|').map(Number)).sort((a, b) => a[0] - b[0]); v._idx = { m, s, taras }; return v._idx; }
+const amzReg = r => r.uf === 'DF' ? 'Todas' : regiaoCap(r) === 'Capital' ? 'Capital' : 'Interior';
+const amzTaraDe = (taras, kg) => kg == null ? null : taras.find(t => kg >= t[0] && kg < t[1]) || null;
+const amzGrupo = kg => kg == null ? '—' : kg < 20 ? '0–20 kg' : kg < 45 ? '20–45 kg' : kg < 95 ? '45–95 kg' : '95+ kg';
+const amzKg = v => (v || 0).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+function amzPedidos() {
+  const out = []; let multi = 0, semSku = 0;
+  for (const x of (CC.rows || [])) {
+    const r = x.r; if (r.canal !== 'Amazon' || !(Number(r.frete) > 0) || !r.logVend || x.semEfeito || x.soCusto) continue;
+    const ls = x.cteLines || []; const n1 = ls.find(l => l.tipo === 'normal'); if (!n1) continue;
+    const its = r.itens || []; if (its.length !== 1 || (Number(its[0].qtd) || 1) !== 1) { multi++; continue; }
+    const dIda = (r.dtEnvio || String(n1.c.emissao || '').slice(0, 10) || '').slice(0, 10); if (!dIda) continue;
+    const dPed = String(r.dtPedido || r.emissao || dIda).slice(0, 10);
+    const v = amzVerEm(dPed), ix = amzIdx(v); if (!ix) continue;
+    const sku = String(its[0].sku || '').toUpperCase(); const s = ix.s.get(sku);
+    if (!s || s[2] == null) { semSku++; continue; }
+    let I = 0, R = 0, A = 0, T = 0;
+    for (const l of ls) { const vv = Number(l.valor) || 0, a = Number(l.acima) || 0; if (r.troca || l.dupExp) { T += vv; continue; } A += a; if (l.tipo === 'normal') I += vv - a; else R += vv - a; }
+    const reg = amzReg(r); const tab = ix.m.get(s[2] + '|' + r.uf + '|' + reg); const correta = amzTaraDe(ix.taras, s[1]);
+    out.push({ x, r, dIda, dPed, sku, peso: s[1], de: s[2], ate: s[3], correta, reg, tab: tab ? tab[4] : null, situ: s[4] || '',
+      I, R, A, T, C: Number(r.frete) || 0, M: Number(x.reemb) || 0, Rec: (Number(x.recuperado) || 0) + (Number(x.aprovRec) || 0), E: Number(x.freteReemb) || 0,
+      D: Number(x.difal) || Number(x.difalAberto) || 0, cupom: 0, shp: 0, km: 1 + acMetaDe(r) / 100 });
+  }
+  return { L: out, multi, semSku };
+}
+function amzCalc() {
+  const P = amzPedidos(); const hoje = todayISO(); const estFim = addDays(hoje, -AC_MAT), estIni = addDays(estFim, -AMZ_EST + 1), recIni = addDays(hoje, -AMZ_REC + 1);
+  const vH = amzVerEm(hoje), ixH = amzIdx(vH);
+  const filt = p => (!AMZ.transp.size || AMZ.transp.has(p.r.transp)) && (!AMZ.ufs.size || AMZ.ufs.has(p.r.uf));
+  const ps = P.L.filter(filt); const k3 = p => p.de + '|' + p.r.uf + '|' + p.reg, kG = p => amzGrupo(p.peso) + '|' + p.r.uf + '|' + p.reg;
+  const G = new Map(); for (const p of ps) (G.get(k3(p)) || G.set(k3(p), []).get(k3(p))).push(p);
+  const GG = new Map(); for (const p of ps) if (p.dIda >= estIni && p.dIda <= estFim) (GG.get(kG(p)) || GG.set(kG(p), []).get(kG(p))).push(p);
+  const L = [];
+  for (const [k, arr] of G) {
+    const [de, uf, reg] = k.split('|'); const o = { de: Number(de), uf, reg }; o.ate = arr[0].ate;
+    const est = arr.filter(p => p.dIda >= estIni && p.dIda <= estFim), rec = arr.filter(p => p.dIda >= recIni);
+    o.est = acAg(est); o.rec = acAg(rec); o.n = arr.length; o.nEst = est.length; o.nRec = rec.length;
+    const tb = ixH && ixH.m.get(o.de + '|' + uf + '|' + reg); o.atual = tb ? tb[4] : null;
+    const pesoMed = arr.reduce((a, p) => a + (p.peso || 0), 0) / arr.length; o.pesoMed = pesoMed;
+    if (o.nEst >= AMZ_PRE) { o.nec = o.est.nec; o.conf = o.nEst >= AMZ_MIN ? 'firme' : 'preliminar';
+      o.ida = o.nRec >= AMZ_PRE ? o.rec.I / o.nRec : o.est.I / o.nEst; o.idaFonte = o.nRec >= AMZ_PRE ? `últimos ${AMZ_REC} dias (${o.nRec})` : `período estrutural (${o.nEst})`; }
+    else { const g = GG.get(amzGrupo(pesoMed) + '|' + uf + '|' + reg) || []; const a = acAg(g); const kg = g.reduce((s, p) => s + (p.peso || 0), 0);
+      if (g.length >= AMZ_MIN && kg > 0) { o.nec = a.nec; o.ida = a.I / kg * pesoMed; o.conf = 'pouca amostra'; o.idaFonte = `R$/kg do grupo ${amzGrupo(pesoMed)} em ${uf} ${reg} (${g.length} envios) × ${amzKg(pesoMed)} kg`; }
+      else { o.nec = null; o.ida = null; o.conf = ''; o.idaFonte = ''; } }
+    o.sug = o.ida != null && o.nec != null ? Math.round(o.ida * (1 + o.nec / 100) * 100) / 100 : null;
+    const d = o.sug == null || o.atual == null ? null : o.sug - o.atual;
+    o.acao = o.sug == null ? ['pouca amostra: aguardar', ''] : o.atual == null ? ['sem valor na tabela', 'bad'] : Math.abs(d) <= AMZ_TOL ? ['manter', 'ok'] : d > 0 ? [`aumentar para ${fmtBRL(o.sug)}`, 'bad'] : [`reduzir para ${fmtBRL(o.sug)}`, 'warn'];
+    // sinal 2: cobrança diferente da tabela (valor da tara do anúncio na data do pedido)
+    o.cobDif = arr.filter(p => p.tab != null && Math.abs(p.C - p.tab) > 0.05); o.semTab = arr.filter(p => p.tab == null).length;
+    // tara errada (peso cubado fora da faixa do anúncio)
+    o.skusErr = [...new Set(arr.filter(p => p.correta && p.correta[0] !== p.de).map(p => p.sku + ` (peso ${amzKg(p.peso)} kg → tara ${amzKg(p.correta[0])} a ${amzKg(p.correta[1])})`))];
+    // sinal 3: custo recente × custo implícito no valor da tabela (+20% capital/DF, +30% interior)
+    const mk = reg === 'Interior' ? 1.3 : 1.2; o.custoTab = o.atual != null ? o.atual / mk : null; o.idaRec = o.nRec >= AMZ_PRE ? o.rec.I / o.nRec : null;
+    o.custoVar = o.custoTab && o.idaRec ? 100 * (o.idaRec / o.custoTab - 1) : null; o.custoAlerta = o.custoVar != null && Math.abs(o.custoVar) > 10;
+    o.skus = [...new Set(arr.map(p => p.sku))]; o.lucro = o.est.n ? o.est.lucro : null;
+    L.push(o);
+  }
+  L.sort((a, b) => a.de - b.de || a.uf.localeCompare(b.uf) || a.reg.localeCompare(b.reg));
+  return { L, P, estIni, estFim, recIni, vH, ps };
+}
+function amzRunTxt() {
+  const rs = [...(AUX.amzTabRuns || new Map()).values()].sort((a, b) => String(b.solicitadoEm || b.iniciadoEm || '').localeCompare(String(a.solicitadoEm || a.iniciadoEm || ''))); const r = rs[0]; if (!r) return '';
+  const h = v => v ? new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+  if (r.status === 'concluido') return ` <span class="muted" title="${esc((r.exemplos || []).join(' · '))}">· última leitura ${h(r.concluidoEm)}: ${r.gravou ? `versão nova de ${fmtDate(r.vigInicio)} (${INT.format(r.alterados || 0)} alterados, ${INT.format(r.novos || 0)} novos)` : 'sem mudança'}</span>`;
+  if (r.status === 'erro') return ` <span style="color:var(--bad)" title="${esc(r.mensagem || '')}">· erro na leitura da planilha</span>`;
+  return ` <span style="color:var(--warn)">· lendo a planilha…</span>`;
+}
+async function amzLer() {
+  const trig = AUX.amzTabCfg && AUX.amzTabCfg.triggerId; if (!trig) { toast('A tarefa de leitura da tabela Amazon ainda não está configurada.'); return; }
+  const mcp = window.claude && await window.claude.use('mcp'); if (!mcp) { toast('Esta visualização não aciona a tarefa. Abra o painel no Claude.'); return; }
+  const vig = ($('#amzVig') && $('#amzVig').value) || todayISO();
+  const runId = 'a' + Date.now().toString(36);
+  await saveDoc('amzTabRuns', runId, { runId, status: 'solicitado', vigInicio: vig, solicitadoEm: new Date().toISOString(), solicitadoPor: myId || null, origem: 'botão do painel' });
+  try { await mcp.callTool('Claude Code Remote', 'fire_trigger', { trigger_id: trig, text: JSON.stringify({ runId, vigInicio: vig }) }, { cache: false }); toast('Leitura da planilha da Amazon solicitada: a tabela se atualiza em alguns minutos.'); }
+  catch (e) { const msg = e && e.message ? String(e.message).slice(0, 120) : 'falha ao acionar a tarefa'; await saveDoc('amzTabRuns', runId, { runId, status: 'erro', mensagem: msg, solicitadoEm: new Date().toISOString() }); toast('A tarefa não foi acionada agora (' + msg + ').'); }
+}
+function amzHist(o, P) {
+  const V = amzVers(); const hoje = todayISO();
+  return V.map((v, i) => { const ini = v.vigInicio || '', fim = V[i + 1] ? addDays(V[i + 1].vigInicio, -1) : ''; const ix = amzIdx(v); const tb = ix && ix.m.get(o.de + '|' + o.uf + '|' + o.reg);
+    const arr = P.L.filter(p => p.de === o.de && p.r.uf === o.uf && p.reg === o.reg && (!ini || p.dPed >= ini) && (!fim || p.dPed <= fim)); const a = acAg(arr);
+    return { ini, fim, valor: tb ? tb[4] : null, n: arr.length, a, fechado: !!fim && addDays(fim, AC_MAT) <= hoje }; }).reverse();
+}
+function renderFCAmz(el) {
+  const c = amzCalc(); AMZ.linhas = c.L;
+  if (!amzVers().length) { el.insertAdjacentHTML('beforeend', `<div class="box"><h2>Frete Amazon</h2><p>Nenhuma versão da tabela da Amazon no painel.</p><p><button type="button" id="amzLer">Ler planilha da Amazon</button>${amzRunTxt()}</p></div>`); return; }
+  const vis = AMZ.so === 'mudar' ? c.L.filter(o => ['bad', 'warn'].includes(o.acao[1]) || o.cobDif.length || o.custoAlerta || o.skusErr.length) : c.L;
+  const nAum = c.L.filter(o => o.acao[1] === 'bad').length, nRed = c.L.filter(o => o.acao[1] === 'warn').length, nCob = c.L.reduce((a, o) => a + o.cobDif.length, 0), nCus = c.L.filter(o => o.custoAlerta).length;
+  const errs = (c.vH && c.vH.skus || []).filter(s => /faixa errada/i.test(s[4] || ''));
+  const conf = o => !o.conf ? '<span class="muted">—</span>' : `<span class="chip ${o.conf === 'firme' ? 'ok' : o.conf === 'preliminar' ? 'warn' : ''}">${o.conf}</span>`;
+  const linhas = vis.map(o => { const k = o.de + '|' + o.uf + '|' + o.reg, ab = AMZ.exp.has(k);
+    const al = [o.cobDif.length ? `<span class="chip bad" title="Frete pago diferente do valor da tara na tabela vigente no dia do pedido">${o.cobDif.length} cobrança(s) ≠ tabela</span>` : '', o.custoAlerta ? `<span class="chip warn" title="Ida média dos últimos ${AMZ_REC} dias × custo implícito no valor da tabela (valor ÷ ${o.reg === 'Interior' ? '1,30' : '1,20'})">custo ${o.custoVar > 0 ? '+' : ''}${pctFmt(o.custoVar)}</span>` : '', o.skusErr.length ? `<span class="chip warn" title="${esc(o.skusErr.join(' · '))}">tara errada</span>` : ''].filter(Boolean).join(' ');
+    let h = `<tr class="click${ab ? ' exp' : ''}" data-amz-exp="${esc(k)}" tabindex="0"><td><span class="chev" aria-hidden="true">▸</span>${amzKg(o.de)} a ${amzKg(o.ate)} kg</td><td>${esc(o.uf)}</td><td>${esc(o.reg)}</td><td class="r">${INT.format(o.nEst)}</td>
+      <td class="r">${o.atual == null ? '—' : fmtBRL(o.atual)}</td><td class="r"><b>${o.sug == null ? '—' : fmtBRL(o.sug)}</b></td><td><span class="chip ${o.acao[1]}">${esc(o.acao[0])}</span></td><td>${conf(o)}</td><td class="r">${o.lucro == null ? '—' : `<span class="${o.lucro < o.est.meta - 0.05 ? 'neg' : ''}">${pc1(o.lucro)}</span>`}</td><td>${al || '<span class="muted">—</span>'}</td></tr>`;
+    if (ab) { const H = amzHist(o, c.P);
+      h += `<tr class="sub"><td colspan="10" style="padding-left:28px"><div class="small" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 18px">
+        <div><b>Valor sugerido</b> = ida média ${o.ida == null ? '—' : fmtBRL(o.ida)} × (1 + acréscimo necessário ${o.nec == null ? '—' : pc1(o.nec)})<br>Ida média: ${esc(o.idaFonte || '—')}<br>Acréscimo necessário: ${o.conf === 'pouca amostra' ? 'grupo de peso' : `${INT.format(o.nEst)} envios de ${fmtDate(c.estIni)} a ${fmtDate(c.estFim)}`}</div>
+        <div><b>Resultado no período estrutural</b><br>${o.nEst ? `lucro do frete ${pc1(o.est.lucro)} (meta ${pc1(o.est.meta)}) · frete pago médio ${fmtBRL(o.est.C / o.nEst)} · ressarcimento ${fmtBRL(o.est.M)}` : 'sem envios maduros'}<br>Custo implícito na tabela: ${o.custoTab == null ? '—' : fmtBRL(o.custoTab)}${o.idaRec != null ? ` · ida recente ${fmtBRL(o.idaRec)}` : ''}</div>
+        <div><b>SKUs</b>: ${esc(o.skus.join(', '))}${o.skusErr.length ? `<br><span class="neg">Tara errada: ${esc(o.skusErr.join(' · '))}</span>` : ''}${o.cobDif.length ? `<br><span class="neg">Cobrança ≠ tabela: ${o.cobDif.slice(0, 6).map(p => `${esc(p.r.pedido)} pagou ${fmtBRL(p.C)} × tabela ${fmtBRL(p.tab)}`).join(' · ')}${o.cobDif.length > 6 ? ' · …' : ''}</span>` : ''}</div></div>
+        <div class="small" style="margin-top:8px"><b>Histórico da tabela</b></div><div class="tablebox"><table class="ctable small"><thead><tr><th>Vigência</th><th class="r">Valor na Amazon</th><th class="r">Pedidos</th><th class="r">Frete pago médio</th><th class="r">Lucro do frete</th></tr></thead><tbody>${H.slice(0, 4).map(x => `<tr><td>${x.ini ? fmtDate(x.ini) : 'início'} a ${x.fim ? fmtDate(x.fim) : 'hoje'}</td><td class="r">${x.valor == null ? '—' : fmtBRL(x.valor)}</td><td class="r">${INT.format(x.n)}</td><td class="r">${x.n ? fmtBRL(x.a.C / x.n) : '—'}</td><td class="r">${x.n ? `${pc1(x.a.lucro)} <span class="chip ${x.fechado ? 'ok' : ''}">${x.fechado ? 'fechado' : 'em maturação'}</span>` : '—'}</td></tr>`).join('')}</tbody></table></div></td></tr>`; }
+    return h; }).join('');
+  const opts = f => [...new Set(c.P.L.map(f).filter(Boolean))].sort();
+  el.insertAdjacentHTML('beforeend', `
+  <div class="vg-head"><div class="ph"><h2>Frete Amazon (tabela por tara)</h2>${info('Valor de frete da Amazon por tara (modelo de envio "*") × UF × capital/interior: o painel compara com o custo real dos envios e sinaliza onde ajustar. Meta: lucro do frete de 20% sobre o custo (Total 30%), já com retornos, cobrado a mais, trocas, ressarcimento e DIFAL.')}</div></div>
+  <section class="fbox" aria-label="Filtros do frete Amazon"><div class="fgrid3">
+    ${multiSel('amzTransp', 'Transportadora', opts(p => p.r.transp).map(t => [t, trNome(t)]), AMZ.transp)}
+    ${multiSel('amzUf', 'UF', opts(p => p.r.uf).map(u => [u, u]), AMZ.ufs)}
+    <label class="field"><span class="flab">Mostrar</span><select id="amzSo"><option value=""${AMZ.so ? '' : ' selected'}>Todas as taras com venda</option><option value="mudar"${AMZ.so === 'mudar' ? ' selected' : ''}>Só o que precisa de ação</option></select></label>
+  </div></section>
+  <div class="box"><div class="ctg-ctl">${readOnly ? '' : `<label class="small">Vale na Amazon a partir de <input type="date" id="amzVig" value="${todayISO()}"></label> <button type="button" id="amzLer">Ler planilha da Amazon</button>`} <button type="button" id="amzExport">Exportar CSV</button></div>
+    <p class="small muted" style="margin:0 0 6px">Tabela vigente: ${c.vH ? `versão de ${fmtDate(c.vH.vigInicio)} (lida em ${new Date(c.vH.lidoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })})` : '—'}${amzRunTxt()}</p>
+    <p class="cem-frase" style="font-size:15px">${INT.format(c.L.length)} taras × destino com venda: <b style="color:var(--bad)">${INT.format(nAum)}</b> para aumentar, <b style="color:var(--warn)">${INT.format(nRed)}</b> para reduzir, ${INT.format(nCus)} com custo recente mais de 10% longe do custo da tabela e ${INT.format(nCob)} pedido(s) com frete pago diferente da tabela.</p>
+    <div class="tablebox cc-scroll"><table class="ctable"><thead><tr><th>Tara</th><th>UF</th><th>Região</th><th class="r">Envios (${AMZ_EST} d)</th><th class="r">Na Amazon hoje</th><th class="r">Sugerido</th><th>Ação</th><th>Confiança</th><th class="r">Lucro do frete</th><th>Alertas</th></tr></thead>
+    <tbody>${linhas || '<tr><td colspan="10" class="muted">Nenhum pedido Amazon com frete pago e um só item.</td></tr>'}</tbody></table></div>
+    <div class="small muted" style="margin-top:6px">Clique na linha para ver o cálculo e o histórico. <b>Sugerido</b> = ida média × (1 + acréscimo necessário), com o acréscimo dos envios de ${fmtDate(c.estIni)} a ${fmtDate(c.estFim)} (maduros) e a ida média dos últimos ${AMZ_REC} dias (com 3+ envios). "Manter" até ±R$ ${AMZ_TOL}. <b>Confiança</b>: firme = ${AMZ_MIN}+ envios na tara e destino; preliminar = ${AMZ_PRE} a ${AMZ_MIN - 1}; pouca amostra = R$/kg e acréscimo do grupo de peso na UF e região. <b>Alertas</b>: frete pago diferente do valor da tara na data do pedido; ida recente mais de 10% longe do custo implícito na tabela (valor ÷ 1,20 capital/DF ou ÷ 1,30 interior); SKU com peso cubado fora da faixa da tara do anúncio. Entram pedidos Amazon com frete pago pelo cliente e um só item (${INT.format(c.P.multi)} com vários itens e ${INT.format(c.P.semSku)} com SKU fora da planilha ficaram de fora). Tara do pedido = tara atual do anúncio (aba Revisão taras); capital = só a capital (região metropolitana conta como interior).</div></div>
+  ${errs.length ? `<div class="box"><h3 style="margin:0 0 6px">Anúncios em tara errada (planilha, aba Revisão taras)</h3><div class="small">${errs.map(s => `${esc(s[0])}: peso cubado ${amzKg(s[1])} kg, anúncio em ${amzKg(s[2])} a ${amzKg(s[3])} kg`).join(' · ')}</div></div>` : ''}
+  <div class="foot-src">Fonte: tabela Amazon (planilha Frete_Amazon_Top20_20-30pct) × pedidos do Kondado (Tiny) × XML de CT-e × ressarcimento Amazon × DIFAL. Período estrutural: envios de ${fmtDate(c.estIni)} a ${fmtDate(c.estFim)}; ida recente: desde ${fmtDate(c.recIni)}. Calculado em ${esc(new Date().toLocaleString('pt-BR'))}.</div>`);
+}
+document.addEventListener('change', e => { if (e.target.id === 'amzSo') { AMZ.so = e.target.value; render(); } });
+document.addEventListener('click', e => {
+  if (e.target.closest('#amzLer')) { amzLer(); return; }
+  const tr = e.target.closest('[data-amz-exp]'); if (tr) { const k = tr.dataset.amzExp; if (AMZ.exp.has(k)) AMZ.exp.delete(k); else AMZ.exp.add(k); render(); return; }
+  if (!e.target.closest('#amzExport')) return;
+  const f = v => v == null || !isFinite(v) ? '' : num(Math.round(v * 100) / 100);
+  const csv = ['tara_de_kg;tara_ate_kg;uf;regiao;envios_estrutural;envios_60d;valor_amazon;sugerido;acao;confianca;acrescimo_necessario_pct;ida_media;lucro_frete_pct;cobrancas_diferentes;custo_var_pct;skus;skus_tara_errada'].concat((AMZ.linhas || []).map(o => [f(o.de), f(o.ate), o.uf, o.reg, o.nEst, o.nRec, f(o.atual), f(o.sug), o.acao[0], o.conf, f(o.nec), f(o.ida), f(o.lucro), o.cobDif.length, f(o.custoVar), o.skus.join(' '), o.skusErr.join(' | ')].map(csvCell).join(';')));
+  download(`frete_amazon_${todayISO()}.csv`, csv.join('\n')); });
+const FC_ABAS = [['adic', 'Adicional sugerido'], ['amz', 'Frete Amazon'], ['acr', 'Acréscimo necessário'], ['ped', 'Pedido a pedido']];
 const fcTabs = () => `<div class="atabs" role="tablist" style="margin-bottom:12px">${FC_ABAS.map(([k, n]) => `<button role="tab" aria-selected="${FC.aba === k}" data-fc-aba="${k}">${n}</button>`).join('')}</div>`;
 function renderFC() {
   const el = $('#fc');
@@ -7778,6 +8096,7 @@ function renderFC() {
   if (FC.aba === 'ped') return renderFCPed();
   el.innerHTML = fcTabs();
   if (FC.aba === 'adic') return renderFCAdic(el);
+  if (FC.aba === 'amz') return renderFCAmz(el);
   if (FC.aba === 'regra') {
     el.insertAdjacentHTML('beforeend', `<div class="vg-head"><div class="ph"><h2>Regra aplicada</h2></div></div>
     <div class="callout">Em construção. Vai conferir se a Intelipost aplica a regra como configurada, pela <b>Lista de Cotações</b> (frete que o cliente viu no checkout): frete exibido ÷ custo de envio por transportadora × UF, separando as taxas que completam o custo (TEC, taxas de praça, DIFAL) do acréscimo de margem, e comparando com Cadastros › Frete ao cliente. Aguarda a forma de leitura da Lista de Cotações (a tela da Intelipost não traz o ID da cotação no pedido).</div>`);
@@ -7932,7 +8251,7 @@ function renderVG() {
   const n = (v, cls) => `<span class="${cls || ''}">${v}</span>`;
   const dupE = lv.filter(x => x.custoDupExp > 0); GV.dupERows = dupE;
   const tfdR = lv.filter(x => x.custoTfd > 0); GV.tfdRows = tfdR;
-  const DV = { cliente, custo, reemb, recup, fReemb, lucro, temCte, dupExp: soma(dupE, x => x.custoDupExp), tfd: soma(tfdR, x => x.custoTfd), difal: soma(lv, x => x.difal) };
+  const DV = { cliente, custo, reemb, reShp: reShopee, recup, fReemb, lucro, temCte, dupExp: soma(dupE, x => x.custoDupExp), tfd: soma(tfdR, x => x.custoTfd), difal: soma(lv, x => x.difal) };
   // cards iguais aos da Conciliação (mesmo padrão e pop-ups), sobre os pedidos desta análise
   const C = ccCardMap(lv, { origem: 'Análises › ' + ANA_NOME[ANA], per: periodoTxt, dv: DV });
   // pendências: fichas compactas logo abaixo dos indicadores; só as que têm ocorrência, críticas primeiro e por valor
@@ -7958,7 +8277,7 @@ function renderVG() {
   el.innerHTML = `
   <div class="vg-head">
     <div class="ph"><h2>${esc(ANA_NOME[ANA])} · ${esc(periodoTxt)} · <span class="muted" style="font-weight:400">${DT_POR[DT.base]}</span></h2>${info((ANA_DESC[ANA] ? ANA_DESC[ANA] + ' ' : '') + 'Resultado do frete no período, pela data de emissão do CT-e (pedido ainda sem CT-e: data de envio). Todos os números são só dos pedidos com logística do vendedor (os que geram CT-e para a Sanbox). Clique nos cards com "ver composição" para abrir o detalhe.')}</div>
-    <div class="ph-r"><span class="src-mini">Base desde ${fmtDate(BASE_INI())} · Kondado ${esc(lido)} · CT-e ${esc(cteTxt)}</span>
+    <div class="ph-r"><span class="src-mini">Base desde ${fmtDate(BASE_INI())} · Kondado ${esc(lido)} · CT-e ${esc(cteTxt)}${ctesIncTxt()}</span>
     <span class="cob-badge ${cobertura == null || !temCte ? '' : cobertura >= 95 ? 'ok' : cobertura >= 80 ? 'warn' : 'bad'}" title="Pedidos do período que já têm CT-e. Com cobertura baixa, o custo e o lucro ainda estão incompletos."><span class="dot"></span>Cobertura CT-e <b>${temCte ? pctFmt(cobertura) : '—'}</b> <span class="muted small">${INT.format(comCte.length)} de ${INT.format(lvE.length)}</span></span></div>
   </div>
   <div class="stick">
@@ -7984,7 +8303,7 @@ function renderVG() {
   </div>
   <div class="kpi-grp">Ajustes</div>
   <div class="kpis">
-    ${kpiCard({ lbl: 'Reembolso marketplace', val: BRL0.format(reemb), sub: `Shopee ${BRL0.format(reShopee)} · Amazon ${BRL0.format(reAmz)}${(AUX.amz || []).length ? '' : ' (planilha pendente)'}`, cls: reemb > 0 ? 'ok' : '', inf: `Shopee: ${fmtBRL(((AUX.cfg && AUX.cfg.shopee) || { valor: 30 }).valor)} por pedido enviado. Amazon: planilha do Seller Central, pelo número do pedido.` })}
+    ${kpiCard({ lbl: 'Reembolso marketplace', val: BRL0.format(reemb), sub: `Shopee ${BRL0.format(reShopee)} · Amazon ${BRL0.format(reAmz)}${(AUX.amz || []).length ? '' : ' (planilha pendente)'}`, cls: reemb > 0 ? 'ok' : '', inf: `Shopee: desconto de frete (cupom) pago pela Shopee, pelo relatório de pedidos da Shopee; pedido ainda fora do relatório usa a média dos últimos 60 dias${(AUX.shpF || []).length ? '' : ` (relatório não importado: ${fmtBRL(((AUX.cfg && AUX.cfg.shopee) || { valor: 30 }).valor)} por pedido)`}. Amazon: planilha do Seller Central, pelo número do pedido.` })}
     ${C.fReemb}
     ${C.acima}
     ${C.recup}
@@ -8017,7 +8336,7 @@ function renderVG() {
 }
 document.addEventListener('change', e => {
   const id = e.target.id;
-  if (e.target.matches && e.target.matches('select[data-pz]')) { const k = e.target.dataset.pz; PZ[k] = k === 'so' ? e.target.value : Number(e.target.value); try { localStorage.setItem('sbx.pzAdic', JSON.stringify({ cob: PZ.cob, dias: PZ.dias, so: PZ.so })); } catch (err) {} render(); return; }
+  if (e.target.matches && e.target.matches('select[data-pz]')) { const k = e.target.dataset.pz; PZ[k] = k === 'so' ? e.target.value : Number(e.target.value); try { localStorage.setItem('sbx.pzAdic', JSON.stringify({ cob: PZ.cob, dias: PZ.dias, so: PZ.so, rel: PZ.rel })); } catch (err) {} render(); return; }
   if (e.target.matches && e.target.matches('input[data-dm]')) { const v = Number(e.target.value); if (isFinite(v) && v >= 0) { DM[e.target.dataset.dm] = v; try { localStorage.setItem('sbx.difalMeta', JSON.stringify(DM)); } catch (err) {} render(); } return; }
   if (e.target.matches && e.target.matches('select[data-ctg-sel]')) { const k = e.target.dataset.ctgSel; CTG[k] = e.target.value; render(); return; }
   const dpb = e.target.dataset && e.target.dataset.dpbase;
@@ -8033,7 +8352,7 @@ document.addEventListener('change', e => {
   if (false) { const v = e.target.value; if (!v) return; if (id === 'gvDe') GV.de = v; else GV.ate = v; if (GV.de > GV.ate) { if (id === 'gvDe') GV.ate = v; else GV.de = v; } GV.mes = (GV.de.slice(0, 7) === GV.ate.slice(0, 7) && GV.de.endsWith('-01') && GV.ate === fimDoMes(GV.de.slice(0, 7))) ? GV.de.slice(0, 7) : ''; render(); return; }
   const ms = e.target.dataset && e.target.dataset.ms;
   if (ms) {
-    const [O, key] = { gvCanal: [GV, 'canais'], gvTransp: [GV, 'transps'], gvUf: [GV, 'ufs'], ccSt: [CC, 'sts'], ccTipo: [CC, 'tipos'], ccTransp: [CC, 'transps'], ccCanal: [CC, 'canais'], ccUf: [CC, 'ufs'], ccFrete: [CC, 'fretes'], ccDif: [CC, 'difs'], ccPeso: [CC, 'pesos'], ccNat: [CC, 'nats'], ccAna: [CC, 'anas'], cpTransp: [CP, 'transps'], cpForn: [CP, 'forns'], ctTransp: [CT, 'transps'], ctSt: [CT, 'sts'], ctTipo: [CT, 'tipos'], ctPct: [CT, 'pcts'], fcTransp: [FC, 'transps'], fcCanal: [FC, 'canais'], fcUf: [FC, 'ufs'], fcSt: [FC, 'sts'], acTransp: [AC, 'transps'], acCanal: [AC, 'canais'], acUf: [AC, 'ufs'], asTransp: [AS, 'transps'], asUf: [AS, 'ufs'], amSt: [AM, 'sts'], amUf: [AM, 'ufs'], enCanal: [EN, 'canais'], enTransp: [EN, 'transps'], enUf: [EN, 'ufs'], enPraca: [EN, 'pracas'], enLog: [EN, 'logs'], ftTransp: [FT, 'transps'], ftSt: [FT, 'sts'] }[ms]; const box = e.target.closest('.ms-pop');
+    const [O, key] = { gvCanal: [GV, 'canais'], gvTransp: [GV, 'transps'], gvUf: [GV, 'ufs'], ccSt: [CC, 'sts'], ccTipo: [CC, 'tipos'], ccTransp: [CC, 'transps'], ccCanal: [CC, 'canais'], ccUf: [CC, 'ufs'], ccFrete: [CC, 'fretes'], ccDif: [CC, 'difs'], ccPeso: [CC, 'pesos'], ccNat: [CC, 'nats'], ccAna: [CC, 'anas'], cpTransp: [CP, 'transps'], cpForn: [CP, 'forns'], ctTransp: [CT, 'transps'], ctSt: [CT, 'sts'], ctTipo: [CT, 'tipos'], ctPct: [CT, 'pcts'], fcTransp: [FC, 'transps'], fcCanal: [FC, 'canais'], fcUf: [FC, 'ufs'], fcSt: [FC, 'sts'], acTransp: [AC, 'transps'], acCanal: [AC, 'canais'], acUf: [AC, 'ufs'], asTransp: [AS, 'transps'], asUf: [AS, 'ufs'], amzTransp: [AMZ, 'transp'], amzUf: [AMZ, 'ufs'], amSt: [AM, 'sts'], amUf: [AM, 'ufs'], enCanal: [EN, 'canais'], enTransp: [EN, 'transps'], enUf: [EN, 'ufs'], enPraca: [EN, 'pracas'], enLog: [EN, 'logs'], ftTransp: [FT, 'transps'], ftSt: [FT, 'sts'] }[ms]; const box = e.target.closest('.ms-pop');
     const itens = $$('input[data-ms]:not([data-all])', box);
     if (e.target.dataset.all) itens.forEach(i => { i.checked = e.target.checked; });
     const marcados = itens.filter(i => i.checked).map(i => i.value);
@@ -8103,6 +8422,4 @@ async function boot() {
 }
 boot();
 })();
-</script>
-
-</body></html>
+</script></body></html>
