@@ -4197,7 +4197,7 @@ function allCtes() {
   // chave de 44 dígitos não duplica: a parte mais nova (importação automática do Drive grava partes extras) substitui a anterior;
   // eventos de cancelamento gravados à parte (campo cancel) marcam o CT-e original
   const by = new Map(), canc = new Set();
-  for (const [mes, pm] of AUX.ctesPartes) for (const p of [...pm.values()].sort((a, b) => (a.parte || 0) - (b.parte || 0))) { for (const c of ccRowsOf(p.rows)) by.set(c.chave, c); (p.cancel || []).forEach(k => canc.add(k)); }
+  for (const [mes, pm] of [...AUX.ctesPartes].sort((a, b) => a[0].localeCompare(b[0]))) for (const p of [...pm.values()].sort((a, b) => (a.parte || 0) - (b.parte || 0))) { for (const c of ccRowsOf(p.rows)) by.set(c.chave, c); (p.cancel || []).forEach(k => canc.add(k)); }
   for (const k of canc) { const c = by.get(k); if (c) c.cancelado = 1; }
   // tipo de serviço e tomador levantados depois para CT-e importados antes dessas colunas (coleção cteServ: só os diferentes de normal/Sanbox)
   // NFS-e municipal (Brasil Web em Serra/ES): documento de frete ligado à NF pelo texto da nota (NFISCAIS); custo = valor do serviço
@@ -4429,7 +4429,7 @@ async function buildConc() {
     const emitentes = new Set(normais.map(c => c.cnpj));
     const dup = normais.length > emitentes.size;
     const temCte = links.length > 0;
-    const cteData = (normais[0] || links[0] || {}).emissao || '';
+    const cteData = ((normais.length ? normais : links).map(c => c.emissao || '').filter(Boolean).sort()[0]) || ''; // data da ida = CT-e mais antigo (29/12/2026: não depende da ordem de leitura dos meses)
     // recotação (pela transportadora do pedido; CT-e de outra transportadora é recotado pela tabela dela)
     const cotar = async tid => {
     let recot = null, recErro = '', q = null, qpX = null;
