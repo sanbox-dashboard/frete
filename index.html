@@ -890,7 +890,10 @@ async function exportarBase(btn) {
   const txt0 = btn.textContent; btn.disabled = true;
   try {
     const docs = [], contagem = {}, add = (k, p, d) => { docs.push([p, d]); contagem[k] = (contagem[k] || 0) + 1; };
-    for (const c of SBX_COLS) {
+    // além da lista fixa, entra toda coleção citada no próprio código da página (coleções novas entram sozinhas)
+    const colsExp = new Set([...SBX_COLS, 'cotacoes', 'cotVinculo']);
+    try { for (const m of SBX_FONTE.matchAll(/(?:collection|saveDoc|watch|watchParts|gravarItens)\(\s*'([A-Za-z_]\w*)['\/]/g)) if (m[1] !== 'partes' && m[1] !== 'codigo') colsExp.add(m[1]); } catch (e) {}
+    for (const c of colsExp) {
       let snap; try { snap = await db.collection(c).get(); } catch (e) { continue; }
       for (const d of snap.docs) {
         add(c, c + '/' + d.id, d.data());
@@ -2767,13 +2770,21 @@ function subscribePedidos() {
     const m = new Map();
     snap.docs.forEach(d => { if (d.exists) m.set(d.id, d.data()); });
     P.metas = m; P.loadedMeta = true;
-    for (const mes of m.keys()) {
-      if (P.watched.has(mes)) continue;
-      P.watched.add(mes);
-      db.collection('pedidos/' + mes + '/partes').onSnapshot(ps => {
-        const pm = new Map(); ps.docs.forEach(d => { if (d.exists) pm.set(d.id, d.data()); });
-        P.partes.set(mes, pm); VG.key = ''; scheduleRender();
-      }, () => { P.partes.set(mes, new Map()); scheduleRender(); });
+    // 29/12/2026 (Rafaele: CT-e de 01/10 voltaram para "CT-e sem pedido"): o listener das partes de um mês podia falhar ao abrir o painel
+    // e o erro deixava o mês vazio até recarregar (aconteceu com pedidos/2026-09, complemento de 22–30/09). Agora, como nos CT-e (16/12/2026):
+    // leitura única por mês, refeita quando o resumo do mês muda, e nova tentativa automática se falhar ou vier com menos partes que o resumo.
+    P.sig = P.sig || new Map();
+    const lerPed = (mes, sig, tent) => db.collection('pedidos/' + mes + '/partes').get().then(ps => {
+      if (P.sig.get(mes) !== sig) return;
+      const pm = new Map(); ps.docs.forEach(d => { if (d.exists) pm.set(d.id, d.data()); });
+      const meta = P.metas.get(mes) || {};
+      if (pm.size < (Number(meta.partes) || 0) && (tent || 0) < 8) { setTimeout(() => lerPed(mes, sig, (tent || 0) + 1), Math.min(60000, 4000 * ((tent || 0) + 1))); return; }
+      P.partes.set(mes, pm); P.erro && P.erro.delete(mes); VG.key = ''; scheduleRender();
+    }, () => { if (P.sig.get(mes) !== sig) return; (P.erro || (P.erro = new Set())).add(mes); scheduleRender(); setTimeout(() => lerPed(mes, sig, (tent || 0) + 1), Math.min(60000, 4000 * ((tent || 0) + 1))); });
+    for (const [mes, meta] of m) {
+      const sig = [meta.lidoEm || '', meta.gravadoEm || '', meta.atualizadoEm || '', meta.n || 0, meta.partes || 0].join('|');
+      if (P.sig.get(mes) === sig) continue; P.sig.set(mes, sig); P.watched.add(mes);
+      lerPed(mes, sig, 0);
     }
     VG.key = ''; scheduleRender();
   }, () => { P.loadedMeta = true; scheduleRender(); });
